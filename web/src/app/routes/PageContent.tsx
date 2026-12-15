@@ -50,6 +50,8 @@ export interface PageContentProps {
    */
   embedded?: boolean;
   startInEditMode?: boolean;
+  /** Optional replacement for the right-hand OutlinePanel (e.g. Journal calendar). */
+  rightPanel?: React.ReactNode;
 }
 
 /**
@@ -99,7 +101,7 @@ export async function fetchPage(id: string): Promise<PageDoc> {
  * route (id from the URL) so the fetch/dispatch logic exists in exactly one
  * place.
  */
-export function PageContent({ id, embedded = false, startInEditMode = false }: PageContentProps) {
+export function PageContent({ id, embedded = false, startInEditMode = false, rightPanel }: PageContentProps) {
   const { t } = useTranslation('app');
   // The space comes from the URL, not from `data`: when a page did not open
   // (403/404), the page itself is exactly what is missing — and the 403
@@ -509,7 +511,7 @@ export function PageContent({ id, embedded = false, startInEditMode = false }: P
             />
           </div>
         </div>
-        {!embedded && <OutlinePanel markdown={data.markdown ?? ''} pageId={data.id} title={data.title} />}
+        {!embedded && (rightPanel ?? <OutlinePanel markdown={data.markdown ?? ''} pageId={data.id} title={data.title} />)}
       </div>
     </div>
   );

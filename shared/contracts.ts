@@ -3797,3 +3797,57 @@ export interface SsoTestResult {
   mapped?: { subject: string; email: string | null; emailVerified: boolean; name: string | null; groups: unknown };
   error?: string;
 }
+
+// ---------------------------------------------------------------------------
+// Daily Journals (`journals/YYYY-MM-DD.md`)
+// ---------------------------------------------------------------------------
+
+export const journalDateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'date must be YYYY-MM-DD');
+
+export interface JournalEntrySummary {
+  date: string;
+  pageId: string;
+  path: string;
+  title: string;
+  updatedAt: string;
+  backlinkCount: number;
+}
+
+/** GET /api/spaces/:space/journals */
+export interface JournalListResponse {
+  space: string;
+  entries: JournalEntrySummary[];
+  hasMore: boolean;
+  nextCursor: string | null;
+  /** All visible journal dates in the space (YYYY-MM-DD, descending) for calendar indicators. */
+  dates: string[];
+}
+
+/** POST /api/spaces/:space/journals/ensure */
+export const ensureJournalBodySchema = z.object({
+  date: journalDateSchema,
+  initialText: z.string().max(100_000).optional(),
+});
+export type EnsureJournalBody = z.infer<typeof ensureJournalBodySchema>;
+
+export interface EnsureJournalResponse {
+  date: string;
+  page: PageMeta;
+  created: boolean;
+}
+
+/** POST /api/spaces/:space/journals/append */
+export const appendJournalBodySchema = z.object({
+  date: journalDateSchema.optional(),
+  text: z.string().trim().min(1, 'text is required').max(100_000),
+  heading: z.string().trim().min(1).max(200).optional(),
+});
+export type AppendJournalBody = z.infer<typeof appendJournalBodySchema>;
+
+export interface AppendJournalResponse {
+  date: string;
+  page: PageMeta;
+  created: boolean;
+}

@@ -16,6 +16,13 @@ import {
   updateUserBodySchema,
 } from '@shared/contracts';
 import type {
+  AppendJournalBody,
+  AppendJournalResponse,
+  EnsureJournalBody,
+  EnsureJournalResponse,
+  JournalListResponse,
+} from '@shared/contracts';
+import type {
   CommentThread,
   CommentThreadStatus,
   CreateCommentThreadBody,
@@ -1679,6 +1686,31 @@ export const api = {
   /** POST /api/access-requests/:id/decision — `role` is mandatory for `approve`; 403 for a non-admin, 409 for an already decided one. */
   decideAccessRequest: (id: string, body: DecideAccessRequestBody) =>
     request<{ request: AccessRequestSummary }>(`/api/access-requests/${encodeURIComponent(id)}/decision`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  // ---------- daily journals (`journals/YYYY-MM-DD.md`) ----------
+
+  /** GET /api/spaces/:space/journals — visible daily journal entries newest-first, plus all visible dates for calendar dots. */
+  listJournals: (space: string, params?: { before?: string; limit?: number }) => {
+    const qs = new URLSearchParams();
+    if (params?.before) qs.set('before', params.before);
+    if (params?.limit !== undefined) qs.set('limit', String(params.limit));
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return request<JournalListResponse>(`/api/spaces/${encodeURIComponent(space)}/journals${suffix}`);
+  },
+
+  /** POST /api/spaces/:space/journals/ensure — lazy-create a day's journal page. */
+  ensureJournal: (space: string, body: EnsureJournalBody) =>
+    request<EnsureJournalResponse>(`/api/spaces/${encodeURIComponent(space)}/journals/ensure`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  /** POST /api/spaces/:space/journals/append — append Markdown text to a day's journal (creates if missing). */
+  appendJournal: (space: string, body: AppendJournalBody) =>
+    request<AppendJournalResponse>(`/api/spaces/${encodeURIComponent(space)}/journals/append`, {
       method: 'POST',
       body: JSON.stringify(body),
     }),

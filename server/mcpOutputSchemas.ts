@@ -465,4 +465,25 @@ export const outputSchemas = {
     url: z.string().describe('Link to the page in Folio'),
     warnings: z.array(z.string()).describe('Non-fatal notes (e.g. a capability Folio does not provide)'),
   },
+  read_journals: {
+    entries: z
+      .array(
+        z.looseObject({
+          date: z.string().describe('Journal date (YYYY-MM-DD)'),
+          pageId: z.string().describe('Page id'),
+          path: z.string().describe('Path relative to the space root (journals/YYYY-MM-DD.md)'),
+          title: z.string().describe('Page title'),
+          updatedAt: z.string().describe('ISO timestamp of last modification'),
+          url: z.string().describe('Link to the page in Folio'),
+          markdown: z.string().describe('Markdown content of the journal entry'),
+        }),
+      )
+      .describe('Daily journal entries in reverse chronological order'),
+  },
+  append_journal: {
+    date: z.string().describe('Journal date (YYYY-MM-DD)'),
+    created: z.boolean().describe('True when a new journal page was created for that date'),
+    page: pageMetaOutput.describe('The journal page metadata'),
+    url: z.string().describe('Link to the journal page in Folio'),
+  },
 } as const;
