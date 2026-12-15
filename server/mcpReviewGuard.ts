@@ -46,6 +46,7 @@ export const REVIEW_REFUSED_TOOL_NAMES: ReadonlySet<string> = new Set([
   'folio_table_delete_view',
   'convert_canvas_to_board',
   'publish_artifact',
+  'append_journal',
 ]);
 
 /** The caller's own visibility checks (server/mcp.ts): `space` answers null when the space is visible, `page` gives the entry of a visible page. */

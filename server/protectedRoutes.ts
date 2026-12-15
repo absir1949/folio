@@ -33,6 +33,7 @@ import { registerAuditRoutes } from './auditRoutes.js';
 import { registerAuthProviderRoutes } from './auth/providerRoutes.js';
 import { registerScimAdminRoutes } from './scim/routes.js';
 import { registerArtifactRoutes } from './artifact/routes.js';
+import { registerJournalRoutes } from './journal/routes.js';
 
 export function registerProtectedRoutes(protectedScope: FastifyInstance): void {
   protectedScope.addHook('onRequest', session.requireSession);
@@ -83,4 +84,6 @@ export function registerProtectedRoutes(protectedScope: FastifyInstance): void {
   registerProposalRoutes(protectedScope);
   // Chat link previews: the person's own links, and the instance admin's status page.
   registerChatIntegrationProtectedRoutes(protectedScope);
+  // Daily journals (`journals/YYYY-MM-DD.md`).
+  registerJournalRoutes(protectedScope);
 }

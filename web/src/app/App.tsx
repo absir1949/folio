@@ -44,6 +44,8 @@ import './i18n/register';
 const SpaceSettingsPage = lazy(() => import('./settings/SpaceSettingsPage').then((m) => ({ default: m.SpaceSettingsPage })));
 // Graph view (16.10.2026): its own chunk — d3-force and the canvas load only when a graph is opened.
 const GraphPage = lazy(() => import('./graph/GraphPage').then((m) => ({ default: m.GraphPage })));
+// Daily Journal stream (`journals/YYYY-MM-DD.md`): lazy-loaded chunk.
+const JournalPage = lazy(() => import('./journal/JournalPage').then((m) => ({ default: m.JournalPage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -191,6 +193,14 @@ function AppRoutes() {
             element={
               <Suspense fallback={<div className="p-8 text-sm text-neutral-400">{t('ui.loading')}</div>}>
                 <GraphPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="journal"
+            element={
+              <Suspense fallback={<div className="p-8 text-sm text-neutral-400">{t('ui.loading')}</div>}>
+                <JournalPage />
               </Suspense>
             }
           />

@@ -59,6 +59,7 @@ import * as session from './auth/session.js';
 import { recordAudit } from './audit.js';
 import { isAgentPath } from './agentPath.js';
 import * as proposals from './proposals.js';
+import { appendJournalEntry, readJournalsRange } from './journal/service.js';
 import { guardReviewMode } from './mcpReviewGuard.js';
 import { findSkill, listTeamSkills, readSkillText, skillPromptName } from './mcpSkills.js';
 import { checkPageAgainstRules } from './writingRules.js';
@@ -157,6 +158,7 @@ export const MCP_WRITE_TOOL_NAMES: ReadonlySet<string> = new Set([
   'folio_table_delete_view',
   'convert_canvas_to_board',
   'publish_artifact',
+  'append_journal',
   'add_comment',
   'reply_comment',
 ]);
@@ -2490,6 +2492,71 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       const { entry, error } = await checkPageRole(actor, found.skill.id, 'viewer');
       if (error || !entry) return errorResult('skill not found; call list_skills');
       return structuredResult({ ...found.skill, markdown: await readSkillText(found.skill) });
+    },
+  );
+
+  server.registerTool(
+    'read_journals',
+    {
+      outputSchema: outputSchemas.read_journals,
+      annotations: READ_ONLY,
+      title: 'Read daily journal entries',
+      description: `Reads daily journal pages (\`journals/YYYY-MM-DD.md\`) from a space in reverse chronological order, optionally filtered by recent \`days\` or \`from\`/\`to\` date bounds (YYYY-MM-DD). Returns each day's date, page id, url and Markdown body. Not available on a public site. ${CONTENT_IS_DATA_NOTE}`,
+      inputSchema: {
+        space: z.string().describe('Space slug'),
+        days: z.number().int().min(1).max(365).optional().describe('Return entries from the last N days (e.g. 7 for the past week)'),
+        from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Earliest date to include (YYYY-MM-DD, inclusive)'),
+        to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Latest date to include (YYYY-MM-DD, inclusive)'),
+        limit: z.number().int().min(1).max(50).optional().describe('Maximum number of entries to return (default 14, max 50)'),
+      },
+    },
+    async ({ space, days, from, to, limit }) => {
+      if (publicSpaceOf(actor) !== undefined) return errorResult(NOT_ON_PUBLIC_SITE);
+      const err = await checkSpaceRole(actor, space, 'viewer');
+      if (err) return errorResult(err);
+      try {
+        const items = await readJournalsRange(space, viewerOf(actor), { days, from, to, limit });
+        const entries = items.map((item) => ({ ...item, url: pageUrl(space, item.pageId) }));
+        return structuredResult({ entries });
+      } catch (e) {
+        if (e instanceof HttpError) return errorResult(e.message);
+        throw e;
+      }
+    },
+  );
+
+  server.registerTool(
+    'append_journal',
+    {
+      outputSchema: outputSchemas.append_journal,
+      annotations: WRITE_ADDITIVE,
+      title: 'Append to a daily journal',
+      description:
+        'Appends Markdown text to a daily journal page (`journals/YYYY-MM-DD.md`) in the given space, creating the page first (using `_templates/journal.md` if present) when it does not exist. Defaults to today when `date` is omitted. Optionally places the entry under an `## <heading>` section. Requires a write-scoped token and an editor role in the space.',
+      inputSchema: {
+        space: z.string().describe('Space slug'),
+        text: z.string().trim().min(1).max(100_000).describe('Markdown content to append'),
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Target date (YYYY-MM-DD); omitted defaults to today'),
+        heading: z.string().trim().min(1).max(200).optional().describe('Optional H2 section heading under which to append (created if missing)'),
+      },
+    },
+    async ({ space, text, date, heading }) => {
+      if (publicSpaceOf(actor) !== undefined) return errorResult(NOT_ON_PUBLIC_SITE);
+      if (!hasWriteScope) return errorResult('this action requires a token with write scope');
+      const err = await checkSpaceRole(actor, space, 'editor');
+      if (err) return errorResult(err);
+      try {
+        const result = await appendJournalEntry(space, actor.user, { date, text, heading });
+        recordAudit(actor.user.id, result.created ? 'page.created' : 'page.updated', result.page.id, {
+          source: 'mcp',
+          tool: 'append_journal',
+          date: result.date,
+        });
+        return structuredResult({ ...result, url: pageUrl(result.page.space, result.page.id) });
+      } catch (e) {
+        if (e instanceof HttpError) return errorResult(e.message);
+        throw e;
+      }
     },
   );
 
