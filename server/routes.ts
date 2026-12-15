@@ -536,6 +536,7 @@ export function registerRoutes(app: FastifyInstance): void {
       space = await storage.createSpace(body.name, user.id, {
         starterTemplates: true,
         language: uiLanguageSchema.parse(resolveTextLanguage(user.lang, request.headers['accept-language'])),
+        vaultBacked: body.vault === true,
       });
     }
     await authStore.setMembership(space.slug, user.id, 'admin');

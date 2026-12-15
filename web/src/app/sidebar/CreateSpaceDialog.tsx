@@ -194,7 +194,7 @@ export function CreateSpaceDialog({ onClose, initialTab = 'empty' }: CreateSpace
               // untouched = let the server decide (light unless the repository is empty or already a Folio space)
               lightFootprint: rootPathSet || lightChoice === null ? undefined : lightChoice,
             }
-          : { name: name.trim() },
+          : { name: name.trim(), vault: true },
       ),
     onSuccess: (space) => {
       queryClient.invalidateQueries({ queryKey: ['spaces'] });

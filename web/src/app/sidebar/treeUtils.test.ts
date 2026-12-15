@@ -3,6 +3,7 @@ import type { PageKind, TreeNode } from '@shared/contracts';
 import {
   collectDirectories,
   dirname,
+  excludeJournalsFolder,
   excludeTemplatesFolder,
   childDirOf,
   findNode,
@@ -299,5 +300,13 @@ describe('siblingsAtDir', () => {
     const a = node('a', 'guide.md');
     const root = node('dir:', '', [a], 'folder');
     expect(siblingsAtDir({ tree: [root] }, '')).toEqual([a]);
+  });
+});
+
+describe('excludeJournalsFolder', () => {
+  it('removes only the top-level journals folder', () => {
+    const journals = node('dir:journals', 'journals', [node('j1', 'journals/2026-12-16.md')], 'folder');
+    const notes = node('n1', 'notes.md');
+    expect(excludeJournalsFolder([journals, notes])).toEqual([notes]);
   });
 });

@@ -9,7 +9,7 @@ import { mergeLocalPages } from '../offline/treeMerge';
 import { VirtualTreeRows } from './VirtualTreeRows';
 import { ancestorIds, clearTreeReveal, useTreeRevealRequest } from './treeReveal';
 import type { DraggedNode } from './TreeRow';
-import { collectDirectories, excludeAgentFolder, excludeTemplatesFolder, getTopLevelNodes } from './treeUtils';
+import { collectDirectories, excludeAgentFolder, excludeJournalsFolder, excludeTemplatesFolder, getTopLevelNodes } from './treeUtils';
 import '../i18n/register';
 
 export interface PageTreeProps {
@@ -121,7 +121,10 @@ export function PageTree({ space, activeId, activeFolderPath, canEdit }: PageTre
   // indicator is local state in TreeRow, so a dragover does not re-render
   // the tree.
   const [dragged, setDragged] = useState<DraggedNode | null>(null);
-  const nodes = useMemo(() => data ? excludeAgentFolder(excludeTemplatesFolder(getTopLevelNodes(data))) : [], [data]);
+  const nodes = useMemo(
+    () => (data ? excludeJournalsFolder(excludeAgentFolder(excludeTemplatesFolder(getTopLevelNodes(data)))) : []),
+    [data],
+  );
   // The server's getTree returns exactly one node, the root index it picked; read before local pages are merged in beside it.
   const root = serverTree?.tree.length === 1 ? serverTree.tree[0] : undefined;
   const rootId = root && isDirIndexName(root.path) ? root.id : undefined;
