@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
-import { useParams } from 'react-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocation, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { JournalEntrySummary } from '@shared/contracts';
 import { localJournalDate } from '@shared/journal';
@@ -20,6 +20,7 @@ import { JournalCalendar } from './JournalCalendar';
  */
 export function JournalPage() {
   const { space = '' } = useParams();
+  const location = useLocation();
   const role = useSpaceRole(space);
   const canEdit = canEditContent(role);
   const queryClient = useQueryClient();
@@ -28,6 +29,12 @@ export function JournalPage() {
   const today = useMemo(() => localJournalDate(), []);
   const [selectedDate, setSelectedDate] = useState<string>(today);
   const [creatingDate, setCreatingDate] = useState<string | null>(null);
+
+  // Cmd/Ctrl+Shift+J or clicking the sidebar Journal link snaps back to Today.
+  const jumpToToday = (location.state as { jumpToToday?: number } | null)?.jumpToToday;
+  useEffect(() => {
+    if (jumpToToday) setSelectedDate(today);
+  }, [jumpToToday, today]);
 
   const journalsQuery = useQuery({
     queryKey: ['journals', space],

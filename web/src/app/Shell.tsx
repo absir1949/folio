@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { Outlet, useLocation, useParams } from 'react-router';
+import { Outlet, useLocation, useNavigate, useParams } from 'react-router';
 import { Sidebar } from './sidebar/Sidebar';
 import { Header } from './header/Header';
 import { ConflictBanner } from './git/ConflictBanner';
@@ -68,6 +68,7 @@ export function useSetHeaderInfo(info: HeaderInfo | null) {
 export function Shell() {
   const { space = '' } = useParams<{ space: string }>();
   const location = useLocation();
+  const navigate = useNavigate();
   const [collapsed, setCollapsed] = useLocalStorage('folio:sidebar-collapsed', false);
   // Round 14: <md off-canvas drawer — plain, non-persisted state, deliberately
   // separate from `collapsed` above (a desktop preference saved across
@@ -117,6 +118,12 @@ export function Shell() {
         openSwitcher();
         return;
       }
+      // Cmd+Shift+J / Ctrl+Shift+J: jump straight to Today's Journal in the current space.
+      if ((event.metaKey || event.ctrlKey) && event.shiftKey && !event.altKey && event.code === 'KeyJ' && space) {
+        event.preventDefault();
+        navigate(`/s/${encodeURIComponent(space)}/journal`, { state: { jumpToToday: Date.now() } });
+        return;
+      }
       // Cmd+B / Ctrl+B: toggle the sidebar (owner, 15.09; Alt+T below is the
       // everywhere-alternative). Inside a text
       // field or the editor the same keys already mean something — bold in
@@ -148,7 +155,7 @@ export function Shell() {
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('keydown', handleAltT, true);
     };
-  }, [setCollapsed, openSwitcher]);
+  }, [setCollapsed, openSwitcher, navigate, space]);
 
   // Closes the <md drawer on every navigation, regardless of which of the
   // many click handlers scattered across Sidebar/PageTree/TreeRow/

@@ -12,11 +12,11 @@ export function JournalLink({ space, onNavigate }: { space: string; onNavigate?:
     <button
       type="button"
       onClick={() => {
-        navigate(href);
+        navigate(href, { state: { jumpToToday: Date.now() } });
         onNavigate?.();
       }}
       aria-current={active ? 'page' : undefined}
-      title="Daily journal stream (journals/YYYY-MM-DD.md)"
+      title="Daily journal (⌘⇧J / Ctrl+Shift+J)"
       className={`flex w-full items-center gap-2 rounded-md py-2 pl-1 pr-2 text-left text-[13px] leading-5 md:py-[3px] ${
         active
           ? 'bg-white font-medium text-neutral-950 shadow-[0_1px_2px_rgb(0_0_0/0.06)] ring-1 ring-neutral-200/90 dark:bg-white/[0.08] dark:text-white dark:shadow-none dark:ring-white/10'

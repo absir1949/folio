@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { localJournalDate } from '@shared/journal';
 
@@ -33,6 +33,15 @@ export function JournalCalendar({ existingDates, selectedDate, today = localJour
   const initialMonth = (Number(selectedDate.slice(5, 7)) || Number(today.slice(5, 7))) - 1;
   const [viewYear, setViewYear] = useState(initialYear);
   const [viewMonth, setViewMonth] = useState(initialMonth);
+
+  useEffect(() => {
+    const y = Number(selectedDate.slice(0, 4));
+    const m = Number(selectedDate.slice(5, 7)) - 1;
+    if (Number.isFinite(y) && Number.isFinite(m) && m >= 0 && m <= 11) {
+      setViewYear(y);
+      setViewMonth(m);
+    }
+  }, [selectedDate]);
 
   const cells = useMemo(() => {
     const firstDay = new Date(Date.UTC(viewYear, viewMonth, 1));
