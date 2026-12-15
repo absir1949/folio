@@ -66,6 +66,8 @@ const matter = (typeof matterNS === 'function' ? matterNS : (matterNS as unknown
 const SERVER_DIR = path.dirname(fileURLToPath(import.meta.url));
 const APP_ROOT = path.resolve(SERVER_DIR, '..');
 export const REPOS_DIR = path.join(APP_ROOT, 'data', 'repos');
+/** Shared single-Vault Git repository (`data/vault/`): Vault spaces live as `<slug>/` subfolders inside it. */
+export const VAULT_DIR = path.join(APP_ROOT, 'data', 'vault');
 const LEGACY_SPACES_DIR = path.join(APP_ROOT, 'data', 'spaces');
 const TEMPLATES_DIR_NAME = '_templates';
 
@@ -119,22 +121,28 @@ export interface PageIndexEntry {
 const rootPathCache = new Map<string, string>();
 /** Slugs whose `spaces.light_footprint` is set (migration 041): a space whose content root is the repository root that is still "light" — an Obsidian vault. Kept beside rootPathCache, same lifecycle. */
 const lightFootprintCache = new Set<string>();
+/** Slugs whose `spaces.vault_backed` is true (migration 071): their repoDir is the shared `VAULT_DIR` and content root is `VAULT_DIR/<rootPath>`. */
+const vaultBackedCache = new Set<string>();
 
-function rememberSpaceCaches(space: string, rootPath: string, lightFootprint: boolean): void {
+function rememberSpaceCaches(space: string, rootPath: string, lightFootprint: boolean, vaultBacked = false): void {
   rootPathCache.set(space, rootPath);
   if (lightFootprint) lightFootprintCache.add(space);
   else lightFootprintCache.delete(space);
+  if (vaultBacked) vaultBackedCache.add(space);
+  else vaultBackedCache.delete(space);
 }
 
 function forgetSpaceCaches(space: string): void {
   rootPathCache.delete(space);
   lightFootprintCache.delete(space);
+  vaultBackedCache.delete(space);
 }
 
 function repoDir(space: string): string {
   if (!space || space.includes('/') || space.includes('\\') || space === '.' || space === '..' || space.includes('\0')) {
     throw badRequest('invalid space');
   }
+  if (vaultBackedCache.has(space)) return VAULT_DIR;
   return path.join(REPOS_DIR, space);
 }
 
@@ -936,10 +944,15 @@ export async function registerReposOnBoot(onlySlugs?: readonly string[]): Promis
 }
 
 async function refreshRootPathCache(): Promise<void> {
-  const rows = await query<{ slug: string; root_path: string; light_footprint: boolean }>('SELECT slug, root_path, light_footprint FROM spaces');
+  const rows = await query<{ slug: string; root_path: string; light_footprint: boolean; vault_backed: boolean }>(
+    'SELECT slug, root_path, light_footprint, vault_backed FROM spaces',
+  );
   rootPathCache.clear();
   lightFootprintCache.clear();
-  for (const row of rows) rememberSpaceCaches(row.slug, row.root_path ?? '', row.light_footprint === true);
+  vaultBackedCache.clear();
+  for (const row of rows) {
+    rememberSpaceCaches(row.slug, row.root_path ?? '', row.light_footprint === true, row.vault_backed === true);
+  }
 }
 
 /** A native Folio space's metadata file (`<slug>.folio`, not the light dotfile `.<slug>.folio`) sits at `dirAbs`: the repository was a Folio space before. */
@@ -3336,16 +3349,34 @@ const undecidedInserts = new WeakSet<object>();
 async function insertSpaceRow(
   slug: string,
   name: string,
-  opts: { repoUrl?: string | null; branch?: string; rootPath?: string; status: string; createdBy: string | null; lightFootprint?: boolean },
+  opts: {
+    repoUrl?: string | null;
+    branch?: string;
+    rootPath?: string;
+    status: string;
+    createdBy: string | null;
+    lightFootprint?: boolean;
+    vaultBacked?: boolean;
+  },
 ): Promise<void> {
   let inserted: { slug: string }[];
   try {
     // The slug was picked before a clone that can take minutes: refuse it if the trash took it meanwhile.
     inserted = await query<{ slug: string }>(
-      `INSERT INTO spaces (slug, name, repo_url, branch, root_path, status, created_by, light_footprint)
-       SELECT $1::text, $2::text, $3::text, $4::text, $5::text, $6::text, $7::uuid, $8::boolean
+      `INSERT INTO spaces (slug, name, repo_url, branch, root_path, status, created_by, light_footprint, vault_backed)
+       SELECT $1::text, $2::text, $3::text, $4::text, $5::text, $6::text, $7::uuid, $8::boolean, $9::boolean
        WHERE NOT EXISTS (SELECT 1 FROM trash_items WHERE space_slug = $1) RETURNING slug`,
-      [slug, name, opts.repoUrl ?? null, opts.branch ?? 'main', opts.rootPath ?? '', opts.status, opts.createdBy, opts.lightFootprint === true],
+      [
+        slug,
+        name,
+        opts.repoUrl ?? null,
+        opts.branch ?? 'main',
+        opts.rootPath ?? '',
+        opts.status,
+        opts.createdBy,
+        opts.lightFootprint === true,
+        opts.vaultBacked === true,
+      ],
     );
   } catch (err) {
     if (isUniqueViolation(err)) throw conflict('a space with this slug already exists (try again)');
@@ -3353,7 +3384,7 @@ async function insertSpaceRow(
     throw err;
   }
   if (inserted.length === 0) throw conflict('a space with this slug already exists (try again)');
-  rememberSpaceCaches(slug, opts.rootPath ?? '', opts.lightFootprint === true);
+  rememberSpaceCaches(slug, opts.rootPath ?? '', opts.lightFootprint === true, opts.vaultBacked === true);
   // The personal "Undo" history (page_change_history) is keyed by slug and has no
   // foreign key, on purpose. Deleting a space leaves its rows alone — the space sits
   // in the trash and a restore puts it back under the same slug, where they are valid
@@ -3540,11 +3571,61 @@ export async function renameSpace(space: string, name: string): Promise<SpaceInf
   return info;
 }
 
-/** Empty space (round 1/2 behavior, now git-initialized instead of a plain directory). */
-export async function createSpace(name: string, createdBy: string | null, opts: { starterTemplates?: boolean; language?: StarterLanguage } = {}): Promise<SpaceInfo> {
+/** Empty space (round 1/2 behavior, now git-initialized instead of a plain directory; optionally stored inside the shared Vault repo). */
+export async function createSpace(
+  name: string,
+  createdBy: string | null,
+  opts: { starterTemplates?: boolean; language?: StarterLanguage; vaultBacked?: boolean } = {},
+): Promise<SpaceInfo> {
   const trimmed = singleLine(name).trim();
   if (!trimmed) throw badRequest('space name is required');
   const slug = await uniqueSpaceSlug(trimmed);
+
+  if (opts.vaultBacked) {
+    const contentDir = path.join(VAULT_DIR, slug);
+    try {
+      await removeSpaceToken(slug);
+      await fs.mkdir(VAULT_DIR, { recursive: true });
+      if (!(await git.isGitRepo(VAULT_DIR))) {
+        await git.initWithCommit(VAULT_DIR, 'init: create vault');
+      }
+      await fs.mkdir(contentDir, { recursive: true });
+      await fs.writeFile(path.join(contentDir, 'index.md'), `# ${trimmed}\n`, 'utf8');
+      if (opts.starterTemplates) {
+        const templatesDir = path.join(contentDir, TEMPLATES_DIR_NAME);
+        await fs.mkdir(templatesDir, { recursive: true });
+        for (const t of starterTemplates(opts.language)) {
+          const described = `---\n${TEMPLATE_DESCRIPTION_KEY}: ${JSON.stringify(t.description)}\n---\n`;
+          await persistDocFrontmatter(
+            path.join(templatesDir, `${t.stem}.md`),
+            { icon: t.icon },
+            t.markdown,
+            { raw: described },
+          );
+        }
+      }
+      await writeFolioMeta(path.join(contentDir, `.${slug}${FOLIO_META_EXT}`), trimmed);
+      await git.commitAll(VAULT_DIR, `init: create space ${slug}`, { name: 'Orbia', email: 'orbia@local' });
+      await insertSpaceRow(slug, trimmed, {
+        status: 'local',
+        createdBy,
+        rootPath: slug,
+        lightFootprint: true,
+        vaultBacked: true,
+      });
+      // Release the empty reservation directory under data/repos/<slug> now that the space lives in data/vault/<slug>.
+      await fs.rmdir(path.join(REPOS_DIR, slug)).catch(() => {});
+    } catch (err) {
+      await fs.rm(contentDir, { recursive: true, force: true }).catch(() => {});
+      await discardSpaceReservation(slug, err);
+      throw err;
+    }
+    await scanSpace(slug);
+    const info = await getSpaceInfo(slug);
+    if (!info) throw new Error('internal: space created but not indexed');
+    return info;
+  }
+
   const dir = repoDir(slug);
   // Until the row exists, any failure (a 409 included) gives back the reserved directory and the token.
   try {
@@ -5920,7 +6001,8 @@ export async function deleteSpace(space: string, deletedBy: string | null = null
 
     // Row first, as deletePage: files never sit in the trash without a row.
     const trashId = await insertTrashRow(record, deletedBy);
-    const repoAbs = repoDir(space);
+    // For a vault-backed space, move only its own subfolder (`data/vault/<slug>`) rather than the shared Vault repo.
+    const repoAbs = vaultBackedCache.has(space) ? spaceDir(space) : repoDir(space);
     // The connection is taken before the repo moves: a database out of reach then undoes cleanly instead of leaving an unknown state.
     let client: PoolClient | undefined;
     // A checked-out client has no 'error' listener: a dropped connection would otherwise be an uncaught exception.
@@ -6128,15 +6210,15 @@ export async function setSpaceAssetMode(space: string, assetMode: SpaceAssetMode
  */
 export async function setSpaceScanSettings(space: string, change: { scanIgnore?: string[]; lightFootprint?: boolean }): Promise<SpaceInfo> {
   return withSpaceLock(space, async () => {
-    const before = await queryOne<{ scan_ignore: string[] | null; light_footprint: boolean; root_path: string }>(
-      'SELECT scan_ignore, light_footprint, root_path FROM spaces WHERE slug = $1',
+    const before = await queryOne<{ scan_ignore: string[] | null; light_footprint: boolean; root_path: string; vault_backed: boolean }>(
+      'SELECT scan_ignore, light_footprint, root_path, vault_backed FROM spaces WHERE slug = $1',
       [space],
     );
     if (!before) throw notFound('space');
     const scanIgnore = change.scanIgnore ?? before.scan_ignore ?? [];
     const lightFootprint = change.lightFootprint ?? before.light_footprint;
     await query('UPDATE spaces SET scan_ignore = $2, light_footprint = $3 WHERE slug = $1', [space, scanIgnore, lightFootprint]);
-    rememberSpaceCaches(space, before.root_path ?? '', lightFootprint);
+    rememberSpaceCaches(space, before.root_path ?? '', lightFootprint, before.vault_backed === true);
     const listChanged = JSON.stringify(scanIgnore) !== JSON.stringify(before.scan_ignore ?? []);
     if (listChanged) await scanSpace(space);
     const info = await getSpaceInfo(space);

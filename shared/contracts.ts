@@ -1943,6 +1943,8 @@ export const createSpaceGit = z.object({
   importId: z.string().uuid().optional(), // an id for polling the progress of a long git import
   /** Light footprint (no ids in files). Omitted = on for a repository that brings its own files (an Obsidian vault, a notes repo, a wiki), off for an empty repository and for one that already is a Folio space (a `<slug>.folio` at its root); a non-empty rootPath is light regardless. */
   lightFootprint: z.boolean().optional(),
+  /** Place a new local space as a subfolder inside the shared Vault Git repository (`data/vault/<slug>/`). */
+  vault: z.boolean().optional(),
 });
 export type CreateSpaceGitBody = z.infer<typeof createSpaceGit>;
 

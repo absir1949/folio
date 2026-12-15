@@ -56,6 +56,7 @@ import { AgentSection } from './AgentSection';
 import { TagsSection } from './TagsSection';
 import { GraphLink } from './GraphLink';
 import { JournalLink } from '../journal/JournalLink';
+import { SpacesList } from './SpacesList';
 import { RowIconBox, kindIconProps } from './PageGlyph';
 import { SectionLabel } from './SectionLabel';
 import { MembersDialog } from './MembersDialog';
@@ -692,6 +693,7 @@ export function Sidebar({ space, desktopCollapsed, mobileOpen, onMobileClose, on
           <div className="mb-3">
             <JournalLink space={space} onNavigate={onMobileClose} />
           </div>
+          <SpacesList current={space} onNavigate={onMobileClose} />
           <SectionLabel>{t('sidebar.tree.title')}</SectionLabel>
           <PageTree space={space} activeId={id} activeFolderPath={folderPath} canEdit={canEditContent(role)} />
           {/* .agent — admin-only rules pages for the AI assistant (owner spec,

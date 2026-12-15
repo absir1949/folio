@@ -19,12 +19,27 @@ import { JournalCalendar } from './JournalCalendar';
  * graph for instant switching to any date.
  */
 export function JournalPage() {
-  const { space = '' } = useParams();
+  const { space: routeSpace = '' } = useParams();
   const location = useLocation();
-  const role = useSpaceRole(space);
-  const canEdit = canEditContent(role);
   const queryClient = useQueryClient();
   const toast = useToast();
+
+  // Global Journal: always resolves to the Vault's primary space (`home` when
+  // present, otherwise the first accessible space), so switching spaces never
+  // fragments or hides the user's daily journal.
+  const { data: spacesData } = useQuery({
+    queryKey: ['spaces'],
+    queryFn: api.listSpaces,
+  });
+  const journalSpace = useMemo(() => {
+    const spaces = spacesData?.spaces ?? [];
+    if (spaces.some((s) => s.slug === 'home')) return 'home';
+    if (spaces.length > 0) return spaces[0].slug;
+    return routeSpace;
+  }, [spacesData, routeSpace]);
+
+  const role = useSpaceRole(journalSpace);
+  const canEdit = canEditContent(role);
 
   const today = useMemo(() => localJournalDate(), []);
   const [selectedDate, setSelectedDate] = useState<string>(today);
@@ -37,9 +52,9 @@ export function JournalPage() {
   }, [jumpToToday, today]);
 
   const journalsQuery = useQuery({
-    queryKey: ['journals', space],
-    queryFn: () => api.listJournals(space, { limit: 50 }),
-    enabled: Boolean(space),
+    queryKey: ['journals', journalSpace],
+    queryFn: () => api.listJournals(journalSpace, { limit: 50 }),
+    enabled: Boolean(journalSpace),
   });
 
   const entryByDate = useMemo(() => {
@@ -52,13 +67,13 @@ export function JournalPage() {
 
   const ensureDate = useCallback(
     async (date: string) => {
-      if (!canEdit || creatingDate) return;
+      if (!canEdit || creatingDate || !journalSpace) return;
       setCreatingDate(date);
       try {
-        await api.ensureJournal(space, { date });
+        await api.ensureJournal(journalSpace, { date });
         await Promise.all([
-          queryClient.invalidateQueries({ queryKey: ['journals', space] }),
-          queryClient.invalidateQueries({ queryKey: ['tree', space] }),
+          queryClient.invalidateQueries({ queryKey: ['journals', journalSpace] }),
+          queryClient.invalidateQueries({ queryKey: ['tree', journalSpace] }),
         ]);
       } catch (err) {
         toast(err instanceof Error ? err.message : 'Failed to create journal page', 'error');
@@ -66,7 +81,7 @@ export function JournalPage() {
         setCreatingDate(null);
       }
     },
-    [space, canEdit, creatingDate, queryClient, toast],
+    [journalSpace, canEdit, creatingDate, queryClient, toast],
   );
 
   const activeEntry = entryByDate.get(selectedDate);

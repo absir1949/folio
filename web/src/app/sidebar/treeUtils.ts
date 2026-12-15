@@ -202,6 +202,11 @@ export function excludeTemplatesFolder(nodes: TreeNode[]): TreeNode[] {
   return nodes.filter((n) => n.path !== TEMPLATES_FOLDER);
 }
 
+/** Drops the `journals` top-level folder from the normal page tree (daily logs live under the global Journal entry). */
+export function excludeJournalsFolder(nodes: TreeNode[]): TreeNode[] {
+  return nodes.filter((n) => n.path !== 'journals');
+}
+
 /**
  * Drops the `.agent` top-level node (if any) from the normal tree — it gets
  * its own distinct section instead (Sidebar.tsx's AgentSection), admin-only
