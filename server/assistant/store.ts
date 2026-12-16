@@ -11,7 +11,12 @@
 import { randomUUID } from 'node:crypto';
 import { query, queryOne, withTransaction } from '../db/pool.js';
 import type { PoolClient } from 'pg';
-import type { DeskStatus, WorkThreadKind } from '../../shared/contracts.js';
+import type {
+  ActionGate,
+  ActionGateButton,
+  DeskStatus,
+  WorkThreadKind,
+} from '../../shared/contracts.js';
 import { decryptSecret, encryptSecret, hasSecretConfigured } from '../secretCrypto.js';
 import { normalizeAssistantModelPreference } from './models.js';
 
@@ -401,4 +406,96 @@ export async function listAgentRecentSessions(
     [userId, agentId, capped],
   );
   return rows.map(toConversationRow);
+}
+
+interface RawActionGateRow {
+  id: string;
+  conversation_id: string;
+  user_id: string;
+  agent_id: string | null;
+  title: string;
+  summary: string;
+  page_id: string | null;
+  actions: ActionGateButton[] | null;
+  status: string;
+  chosen_action_id: string | null;
+  resolution_note: string | null;
+  webhook_result: string | null;
+  created_at: Date;
+  resolved_at: Date | null;
+}
+
+function toActionGate(row: RawActionGateRow): ActionGate {
+  return {
+    id: row.id,
+    conversationId: row.conversation_id,
+    agentId: row.agent_id,
+    title: row.title,
+    summary: row.summary ?? '',
+    pageId: row.page_id,
+    actions: Array.isArray(row.actions) ? row.actions : [],
+    status: row.status === 'resolved' ? 'resolved' : 'pending',
+    chosenActionId: row.chosen_action_id,
+    resolutionNote: row.resolution_note,
+    webhookResult: row.webhook_result,
+    createdAt: row.created_at.toISOString(),
+    resolvedAt: row.resolved_at ? row.resolved_at.toISOString() : null,
+  };
+}
+
+export async function insertActionGate(input: {
+  conversationId: string;
+  userId: string;
+  agentId?: string | null;
+  title: string;
+  summary?: string;
+  pageId?: string | null;
+  actions: ActionGateButton[];
+}): Promise<ActionGate> {
+  const row = await queryOne<RawActionGateRow>(
+    `INSERT INTO ai_action_gates (id, conversation_id, user_id, agent_id, title, summary, page_id, actions)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb) RETURNING *`,
+    [
+      randomUUID(),
+      input.conversationId,
+      input.userId,
+      input.agentId ?? null,
+      input.title,
+      input.summary ?? '',
+      input.pageId ?? null,
+      JSON.stringify(input.actions),
+    ],
+  );
+  return toActionGate(row!);
+}
+
+export async function listActionGates(conversationId: string): Promise<ActionGate[]> {
+  const rows = await query<RawActionGateRow>(
+    'SELECT * FROM ai_action_gates WHERE conversation_id = $1 ORDER BY created_at ASC',
+    [conversationId],
+  );
+  return rows.map(toActionGate);
+}
+
+export async function findActionGate(id: string, userId: string): Promise<ActionGate | null> {
+  const row = await queryOne<RawActionGateRow>(
+    'SELECT * FROM ai_action_gates WHERE id = $1 AND user_id = $2',
+    [id, userId],
+  );
+  return row ? toActionGate(row) : null;
+}
+
+export async function resolveActionGate(
+  id: string,
+  userId: string,
+  input: { chosenActionId: string; resolutionNote?: string | null; webhookResult?: string | null },
+): Promise<ActionGate | null> {
+  const row = await queryOne<RawActionGateRow>(
+    `UPDATE ai_action_gates
+     SET status = 'resolved', chosen_action_id = $3, resolution_note = $4, webhook_result = $5, resolved_at = now()
+     WHERE id = $1 AND user_id = $2
+     RETURNING *`,
+    [id, userId, input.chosenActionId, input.resolutionNote ?? null, input.webhookResult ?? null],
+  );
+  return row ? toActionGate(row) : null;
 }

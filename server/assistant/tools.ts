@@ -122,6 +122,7 @@ export const READ_SKILL_TOOL = 'read_skill';
 export const LIST_DESK_ITEMS_TOOL = 'list_desk_items';
 export const LIST_AGENTS_TOOL = 'list_agents';
 export const CREATE_DISCUSSION_TOOL = 'create_discussion';
+export const REQUEST_HUMAN_ACTION_TOOL = 'request_human_action';
 
 /**
  * Built-in (not MCP) tool: lets the assistant flag a question the space's
@@ -360,6 +361,85 @@ export async function buildAssistantTools(user: User, runMode: AssistantRunMode,
         });
         const url = `/s/${encodeURIComponent(targetSpace)}/desk/${encodeURIComponent(created.id)}`;
         return JSON.stringify({ conversationId: created.id, title: created.title, space: targetSpace, url }, null, 2);
+      },
+    };
+
+    tools[REQUEST_HUMAN_ACTION_TOOL] = {
+      description:
+        'Pauses for human decision ("Needs You") by posting an interactive Action Gate card in the current conversation with custom buttons. ' +
+        'Optionally attach a doc or interactive HTML Artifact (`pageId`) for the user to preview, and optionally configure a button to trigger an external executor webhook (`webhookUrl` or `useAgentEndpoint: true`) when clicked.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          title: { type: 'string', description: 'Short headline for the decision card (e.g. "Approve today\'s product tweet").' },
+          summary: { type: 'string', description: 'Concise Markdown preview or context for the decision.' },
+          pageId: { type: 'string', description: 'Optional page or Artifact ID to link for side-by-side preview.' },
+          actions: {
+            type: 'array',
+            description: 'Custom buttons shown on the card (1 to 6 buttons).',
+            items: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', description: 'Stable action identifier (e.g. "approve", "revise", "skip").' },
+                label: { type: 'string', description: 'Button label shown to the user.' },
+                style: { type: 'string', enum: ['primary', 'secondary', 'danger'] },
+                webhookUrl: { type: 'string', description: 'Optional HTTP endpoint to POST to when this button is clicked.' },
+                useAgentEndpoint: { type: 'boolean', description: 'When true, POST to this agent\'s configured externalEndpoint.' },
+                payload: { type: 'object', description: 'Optional structured JSON payload sent to the external executor.' },
+              },
+              required: ['id', 'label'],
+            },
+          },
+        },
+        required: ['title', 'actions'],
+      },
+      async execute(args) {
+        const a = (args ?? {}) as {
+          title?: string;
+          summary?: string;
+          pageId?: string;
+          actions?: Array<{
+            id?: string;
+            label?: string;
+            style?: 'primary' | 'secondary' | 'danger';
+            webhookUrl?: string;
+            useAgentEndpoint?: boolean;
+            payload?: Record<string, unknown>;
+          }>;
+        };
+        const title = typeof a.title === 'string' && a.title.trim() ? a.title.trim().slice(0, 160) : '';
+        if (!title) {
+          return { content: [{ type: 'text' as const, text: 'title is required' }], isError: true };
+        }
+        const rawActions = Array.isArray(a.actions) ? a.actions : [];
+        const actions = rawActions
+          .slice(0, 6)
+          .filter((btn) => typeof btn?.id === 'string' && btn.id.trim() && typeof btn?.label === 'string' && btn.label.trim())
+          .map((btn) => ({
+            id: btn.id!.trim().slice(0, 64),
+            label: btn.label!.trim().slice(0, 64),
+            style: btn.style === 'primary' || btn.style === 'danger' ? btn.style : ('secondary' as const),
+            ...(typeof btn.webhookUrl === 'string' && btn.webhookUrl.trim() ? { webhookUrl: btn.webhookUrl.trim() } : {}),
+            ...(btn.useAgentEndpoint === true ? { useAgentEndpoint: true } : {}),
+            ...(btn.payload && typeof btn.payload === 'object' ? { payload: btn.payload } : {}),
+          }));
+        if (actions.length === 0) {
+          return { content: [{ type: 'text' as const, text: 'At least one action button with id and label is required' }], isError: true };
+        }
+        const linkedPageId = typeof a.pageId === 'string' && a.pageId.trim() ? a.pageId.trim() : null;
+        const gate = await assistantStore.insertActionGate({
+          conversationId: context.conversationId,
+          userId: user.id,
+          title,
+          summary: typeof a.summary === 'string' ? a.summary.slice(0, 4000) : '',
+          pageId: linkedPageId,
+          actions,
+        });
+        if (linkedPageId) {
+          await assistantStore.mergeConversationContext(context.conversationId, { linkedPageIds: [linkedPageId] });
+        }
+        await assistantStore.setConversationDeskStatus(context.conversationId, 'needs_you');
+        return JSON.stringify({ gateId: gate.id, status: gate.status, actions: gate.actions.map((x) => x.label) }, null, 2);
       },
     };
   }

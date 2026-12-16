@@ -2859,6 +2859,44 @@ export const updateAgentRoutineBodySchema = z.object({
 });
 export type UpdateAgentRoutineBody = z.infer<typeof updateAgentRoutineBodySchema>;
 
+export type ActionGateButtonStyle = 'primary' | 'secondary' | 'danger';
+export type ActionGateStatus = 'pending' | 'resolved';
+
+export interface ActionGateButton {
+  id: string;
+  label: string;
+  style?: ActionGateButtonStyle;
+  /** Optional external webhook URL to POST to when the user clicks this button. */
+  webhookUrl?: string | null;
+  /** When true, POST to the owning agent's configured `externalEndpoint`. */
+  useAgentEndpoint?: boolean;
+  /** Optional structured JSON payload forwarded to the external executor. */
+  payload?: Record<string, unknown> | null;
+}
+
+export interface ActionGate {
+  id: string;
+  conversationId: string;
+  agentId: string | null;
+  title: string;
+  summary: string;
+  /** Optional linked doc or Artifact page id to preview alongside the card. */
+  pageId: string | null;
+  actions: ActionGateButton[];
+  status: ActionGateStatus;
+  chosenActionId: string | null;
+  resolutionNote: string | null;
+  webhookResult: string | null;
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+export const resolveActionGateBodySchema = z.object({
+  actionId: z.string().trim().min(1).max(80),
+  note: z.string().trim().max(2000).optional(),
+});
+export type ResolveActionGateBody = z.infer<typeof resolveActionGateBodySchema>;
+
 export interface DeskAdvisor {
   id: string;
   name: string;
@@ -2904,6 +2942,8 @@ export interface AssistantConversation {
   /** `openai` routes only: the host that conversation's runs talk to. */
   endpointHost?: string | null;
   messages: AssistantMessage[];
+  /** Human-in-the-loop decision cards ("Needs You") attached to this conversation. */
+  actionGates?: ActionGate[];
   /** Set when the "did it solve your question?" survey should be shown after `afterMessageId`. */
   surveyDue?: AssistantSurveyDue | null;
   /** The run in progress in this conversation (05.09.2026) — the UI subscribes to it instead of starting a new one. */

@@ -30,6 +30,7 @@ import { PageContent } from '../routes/PageContent';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { PageCrashed } from '../routes/PageCrashed';
 import { useToast } from '../ui/Toast';
+import { ActionGateCard } from './ActionGateCard';
 
 interface FlatPage {
   id: string;
@@ -161,6 +162,17 @@ export function DiscussionPage() {
       void queryClient.invalidateQueries({ queryKey: ['assistant', 'conversations'] });
     },
     onError: (err) => toast(err instanceof Error ? err.message : 'Update failed', 'error'),
+  });
+
+  const resolveGate = useMutation({
+    mutationFn: ({ gateId, actionId, note }: { gateId: string; actionId: string; note: string }) =>
+      api.resolveActionGate(gateId, { actionId, ...(note ? { note } : {}) }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['assistant', 'chat', conversationId] });
+      void queryClient.invalidateQueries({ queryKey: ['assistant', 'conversations', space] });
+      toast('Decision recorded');
+    },
+    onError: (err) => toast(err instanceof Error ? err.message : 'Failed to resolve decision', 'error'),
   });
 
   const isThisRunActive = Boolean(
@@ -552,6 +564,18 @@ export function DiscussionPage() {
                   </article>
                 );
               })}
+
+              {(chatQuery.data?.actionGates ?? []).map((gate) => (
+                <ActionGateCard
+                  key={gate.id}
+                  gate={gate}
+                  resolving={resolveGate.isPending && resolveGate.variables?.gateId === gate.id}
+                  onOpenPage={(pid) => setExpandedDocId(pid)}
+                  onResolve={(gateId, action, note) =>
+                    resolveGate.mutate({ gateId, actionId: action.id, note })
+                  }
+                />
+              ))}
 
               {isThisRunActive && (
                 <article className="mb-7">
