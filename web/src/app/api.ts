@@ -80,9 +80,12 @@ import type {
   SaveAssistantProviderKeyBody,
   AssistantProviderId,
   AssistantConversation,
+  AssistantConversationSummary,
   AssistantConversationsResponse,
   AssistantModelsResponse,
   AssistantSettings,
+  DeskAdvisorsResponse,
+  UpdateConversationBody,
   SharedAssistantKeyInfo,
   AuthState,
   AuthProviderBody,
@@ -1569,6 +1572,22 @@ export const api = {
     ),
 
   listAssistantConversations: () => request<AssistantConversationsResponse>('/api/assistant/conversations'),
+
+  listSpaceDeskItems: (space: string) =>
+    request<AssistantConversationsResponse>(`/api/assistant/conversations?space=${encodeURIComponent(space)}`),
+
+  listPageDiscussions: (space: string, pageId: string) =>
+    request<AssistantConversationsResponse>(
+      `/api/assistant/conversations?space=${encodeURIComponent(space)}&pageId=${encodeURIComponent(pageId)}`,
+    ),
+
+  listAssistantAdvisors: () => request<DeskAdvisorsResponse>('/api/assistant/advisors'),
+
+  updateAssistantConversation: (conversationId: string, body: UpdateConversationBody) =>
+    request<AssistantConversationSummary>(`/api/assistant/conversations/${encodeURIComponent(conversationId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
 
   /** POST /api/assistant/runs — starts a run (a server-side task) and returns immediately; see assistant/runState.tsx. */
   startAssistantRun: (body: SendAssistantMessageBody) =>

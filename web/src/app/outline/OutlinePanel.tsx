@@ -26,6 +26,7 @@ import '../i18n/register';
 import { useLiveDocText } from '../liveDocText';
 import { useParams } from 'react-router';
 import { LocalGraphSection } from '../graph/LocalGraphSection';
+import { PageDiscussionsSection } from '../desk/PageDiscussionsSection';
 import { PanelSection } from './PanelSection';
 
 /** One icon per NoteEntry.kind — a compact visual hint for what kind of entry a row is. */
@@ -477,6 +478,7 @@ export function OutlinePanel({ markdown, pageId, title }: OutlinePanelProps) {
       <div className="sticky top-0 max-h-screen overflow-x-hidden overflow-y-auto px-3 pb-6">
         <div className="flex flex-col gap-4">
           {hasGraph && <LocalGraphSection space={space!} pageId={pageId!} variant="docked" first trailing={hideButton} />}
+          {hasGraph && <PageDiscussionsSection space={space!} pageId={pageId!} variant="docked" />}
           {outlineSection('docked', !hasGraph)}
           {notesSection('docked', !hasGraph && !hasHeadings)}
           {todosSection('docked', !hasGraph && !hasHeadings && !hasNotes)}
@@ -538,6 +540,7 @@ export function OutlinePanel({ markdown, pageId, title }: OutlinePanelProps) {
                       {outlineSection('mobile')}
                 {notesSection('mobile')}
                 {todosSection('mobile')}
+                {hasGraph && <PageDiscussionsSection space={space!} pageId={pageId!} variant="mobile" onNavigate={() => setMobileOpen(false)} />}
                 {hasGraph && <LocalGraphSection space={space!} pageId={pageId!} variant="mobile" onNavigate={() => setMobileOpen(false)} />}
               </div>
             </div>
