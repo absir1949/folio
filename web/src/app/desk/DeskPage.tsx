@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, ChevronLeft, ChevronRight, MessageSquare, Plus, Zap } from 'lucide-react';
-import type { AssistantConversationSummary, DeskStatus } from '@shared/contracts';
+import { Check, ChevronLeft, ChevronRight, MessageSquare, Plus, Sparkles, X, Zap } from 'lucide-react';
+import type { ActionGate, AssistantConversationSummary, DeskStatus } from '@shared/contracts';
 import { api } from '../api';
 import { useToast } from '../ui/Toast';
+import { ActionGateCard } from './ActionGateCard';
 
 function formatRelative(iso: string): string {
   const diffMs = Date.now() - new Date(iso).getTime();
@@ -56,6 +57,43 @@ export function DeskPage() {
   const queryClient = useQueryClient();
   const toast = useToast();
   const [doneExpanded, setDoneExpanded] = useState(false);
+  const [activeGateModal, setActiveGateModal] = useState<{
+    gate: ActionGate;
+    conversationId: string;
+    sourceTitle: string;
+    sourceKind: 'discussion' | 'session' | 'steward';
+  } | null>(null);
+
+  const agentsQuery = useQuery({
+    queryKey: ['agents'],
+    queryFn: () => api.listAgents(),
+    staleTime: 60_000,
+  });
+  const agentMap = useMemo(
+    () => new Map((agentsQuery.data?.items ?? []).map((a) => [a.id, a])),
+    [agentsQuery.data],
+  );
+
+  useEffect(() => {
+    if (!activeGateModal) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setActiveGateModal(null);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeGateModal]);
+
+  const resolveGate = useMutation({
+    mutationFn: ({ gateId, actionId, note }: { gateId: string; actionId: string; note: string }) =>
+      api.resolveActionGate(gateId, { actionId, ...(note ? { note } : {}) }),
+    onSuccess: () => {
+      setActiveGateModal(null);
+      void queryClient.invalidateQueries({ queryKey: ['assistant', 'conversations', space] });
+      void queryClient.invalidateQueries({ queryKey: ['assistant', 'conversations'] });
+      toast('Decision recorded');
+    },
+    onError: (err) => toast(err instanceof Error ? err.message : 'Failed to resolve decision', 'error'),
+  });
 
   const deskQuery = useQuery({
     queryKey: ['assistant', 'conversations', space],
@@ -142,39 +180,85 @@ export function DeskPage() {
                     </div>
                   ) : (
                     <div className="flex flex-col gap-2">
-                      {items.map((item) => (
+                      {items.map((item) => {
+                        const gate = item.pendingGate ?? null;
+                        const gateAgent = gate ? (agentMap.get(gate.agentId ?? 'host') ?? null) : null;
+                        const gateAgentName = gateAgent?.name ?? (gate?.agentId || 'Host');
+                        const gateAgentColor = gateAgent?.color ?? '#2563eb';
+                        const sourceTitle = item.title || (item.kind === 'session' ? 'Routine task' : 'Untitled discussion');
+                        const handleCardClick = () => {
+                          if (gate) {
+                            setActiveGateModal({
+                              gate,
+                              conversationId: item.conversationId,
+                              sourceTitle,
+                              sourceKind: item.kind ?? 'discussion',
+                            });
+                          } else {
+                            openThread(item.conversationId);
+                          }
+                        };
+                        return (
                         <div
                           key={item.conversationId}
-                          onClick={() => openThread(item.conversationId)}
+                          onClick={handleCardClick}
                           role="button"
                           tabIndex={0}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
                               e.preventDefault();
-                              openThread(item.conversationId);
+                              handleCardClick();
                             }
                           }}
-                          className="group cursor-pointer rounded-lg border border-neutral-200/90 bg-white p-3 shadow-[0_1px_2px_rgb(0_0_0/0.03)] transition-colors hover:border-neutral-400 dark:border-white/10 dark:bg-neutral-900 dark:hover:border-white/25"
+                          className={`group cursor-pointer rounded-lg border p-3 shadow-[0_1px_2px_rgb(0_0_0/0.03)] transition-colors ${
+                            gate
+                              ? 'border-amber-300/80 bg-white hover:border-amber-400 dark:border-amber-500/35 dark:bg-neutral-900 dark:hover:border-amber-400/60'
+                              : 'border-neutral-200/90 bg-white hover:border-neutral-400 dark:border-white/10 dark:bg-neutral-900 dark:hover:border-white/25'
+                          }`}
                         >
                           <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px] text-neutral-400">
-                            <span className="inline-flex items-center gap-1 font-medium text-neutral-500 dark:text-neutral-400">
-                              {item.kind === 'session' ? (
-                                <Zap className="h-3 w-3 text-emerald-600" />
-                              ) : (
-                                <MessageSquare className="h-3 w-3 text-blue-600" />
-                              )}
-                              {item.kind === 'session' ? 'Session' : 'Discussion'}
-                            </span>
-                            <span>{formatRelative(item.updatedAt)}</span>
+                            {gate ? (
+                              <div className="flex min-w-0 items-center gap-2">
+                                <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-amber-700 dark:text-amber-300">
+                                  <Sparkles className="h-3 w-3" />
+                                  Approval
+                                </span>
+                                <span className="inline-flex min-w-0 items-center gap-1 truncate text-neutral-600 dark:text-neutral-300">
+                                  <span
+                                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                                    style={{ backgroundColor: gateAgentColor }}
+                                    aria-hidden="true"
+                                  />
+                                  <span className="truncate">{gateAgentName}</span>
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 font-medium text-neutral-500 dark:text-neutral-400">
+                                {item.kind === 'session' ? (
+                                  <Zap className="h-3 w-3 text-emerald-600" />
+                                ) : (
+                                  <MessageSquare className="h-3 w-3 text-blue-600" />
+                                )}
+                                {item.kind === 'session' ? 'Task' : 'Discussion'}
+                              </span>
+                            )}
+                            <span className="shrink-0">{formatRelative(item.updatedAt)}</span>
                           </div>
                           <div className="line-clamp-2 text-[13px] font-medium leading-snug text-neutral-900 dark:text-neutral-100">
-                            {item.title || 'Untitled discussion'}
+                            {gate ? gate.title : (item.title || 'Untitled discussion')}
                           </div>
+                          {gate?.summary && (
+                            <p className="mt-1 line-clamp-2 text-[11.5px] leading-snug text-neutral-500 dark:text-neutral-400">
+                              {gate.summary.replace(/[#>*_`]/g, '').trim()}
+                            </p>
+                          )}
                           <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-neutral-400">
-                            <span>
-                              {(item.linkedPageIds?.length ?? 0) > 0
-                                ? `${item.linkedPageIds!.length} linked doc${item.linkedPageIds!.length > 1 ? 's' : ''}`
-                                : 'No linked docs'}
+                            <span className="min-w-0 truncate">
+                              {gate
+                                ? `From: ${sourceTitle}`
+                                : (item.linkedPageIds?.length ?? 0) > 0
+                                  ? `${item.linkedPageIds!.length} linked doc${item.linkedPageIds!.length > 1 ? 's' : ''}`
+                                  : 'No linked docs'}
                             </span>
                             <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                               {col.key !== 'running' && (
@@ -193,7 +277,8 @@ export function DeskPage() {
                             </div>
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -265,6 +350,74 @@ export function DeskPage() {
           </div>
         )}
       </div>
+
+      {/* Direct Approval Modal — decide without entering a chat thread */}
+      {activeGateModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={() => setActiveGateModal(null)}
+        >
+          <div
+            className="w-full max-w-xl rounded-2xl border border-neutral-200 bg-white p-4 shadow-2xl dark:border-neutral-700 dark:bg-neutral-900"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2 pb-2">
+              <div className="flex min-w-0 items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+                {(() => {
+                  const ag = agentMap.get(activeGateModal.gate.agentId ?? 'host');
+                  return (
+                    <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-neutral-700 dark:text-neutral-200">
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: ag?.color ?? '#2563eb' }}
+                        aria-hidden="true"
+                      />
+                      {ag?.name ?? (activeGateModal.gate.agentId || 'Host')}
+                    </span>
+                  );
+                })()}
+                <span className="text-neutral-300 dark:text-neutral-700">·</span>
+                <span className="truncate">
+                  {activeGateModal.sourceKind === 'session' ? 'Task: ' : 'From: '}
+                  {activeGateModal.sourceTitle}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveGateModal(null)}
+                aria-label="Close"
+                className="shrink-0 rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <ActionGateCard
+              gate={activeGateModal.gate}
+              resolving={resolveGate.isPending}
+              onOpenPage={(pid) => {
+                setActiveGateModal(null);
+                navigate(`/s/${encodeURIComponent(space)}/p/${encodeURIComponent(pid)}`);
+              }}
+              onResolve={(gateId, action, note) =>
+                resolveGate.mutate({ gateId, actionId: action.id, note })
+              }
+            />
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const id = activeGateModal.conversationId;
+                  setActiveGateModal(null);
+                  openThread(id);
+                }}
+                className="text-[11px] text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+              >
+                Open full thread →
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

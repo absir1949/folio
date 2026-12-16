@@ -477,6 +477,27 @@ export async function listActionGates(conversationId: string): Promise<ActionGat
   return rows.map(toActionGate);
 }
 
+/** Returns the latest pending ActionGate per conversation id for the given user (for Desk cards). */
+export async function listPendingActionGatesByConversation(
+  userId: string,
+  conversationIds: readonly string[],
+): Promise<Map<string, ActionGate>> {
+  const map = new Map<string, ActionGate>();
+  if (conversationIds.length === 0) return map;
+  const rows = await query<RawActionGateRow>(
+    `SELECT * FROM ai_action_gates
+     WHERE user_id = $1 AND status = 'pending' AND conversation_id = ANY($2::uuid[])
+     ORDER BY created_at DESC`,
+    [userId, [...conversationIds]],
+  );
+  for (const row of rows) {
+    if (!map.has(row.conversation_id)) {
+      map.set(row.conversation_id, toActionGate(row));
+    }
+  }
+  return map;
+}
+
 export async function findActionGate(id: string, userId: string): Promise<ActionGate | null> {
   const row = await queryOne<RawActionGateRow>(
     'SELECT * FROM ai_action_gates WHERE id = $1 AND user_id = $2',

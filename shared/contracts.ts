@@ -2962,6 +2962,8 @@ export interface AssistantConversationSummary {
   updatedAt: string;
   /** The id of the active run in this conversation, if any (05.09.2026). */
   activeRunId?: string | null;
+  /** Latest pending "Needs You" ActionGate attached to this item, if any. */
+  pendingGate?: ActionGate | null;
 }
 /** GET /api/assistant/conversations — the latest 50, newest first. */
 export interface AssistantConversationsResponse {

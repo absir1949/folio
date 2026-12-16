@@ -745,6 +745,10 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
       'user',
       `[Decision: ${chosen.label}]${noteLine}${webhookLine}`,
     );
+    // Routine/task sessions complete automatically once the human decides on the gate.
+    if (conversation?.kind === 'session') {
+      await assistantStore.setConversationDeskStatus(gate.conversationId, 'done');
+    }
     return resolved!;
   });
 
@@ -772,12 +776,15 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
     if (rawSpace) {
       await requireAssistantSpaceAccess(user, rawSpace);
     }
-    const items = (
-      await assistantStore.listConversations(user.id, 50, {
-        ...(rawSpace ? { spaceSlug: rawSpace } : {}),
-        ...(rawPageId ? { pageId: rawPageId } : {}),
-      })
-    ).map((conversation) => {
+    const rows = await assistantStore.listConversations(user.id, 50, {
+      ...(rawSpace ? { spaceSlug: rawSpace } : {}),
+      ...(rawPageId ? { pageId: rawPageId } : {}),
+    });
+    const pendingGates = await assistantStore.listPendingActionGatesByConversation(
+      user.id,
+      rows.map((r) => r.id),
+    );
+    const items = rows.map((conversation) => {
       const activeRunId = runs.getActiveRunForConversation(conversation.id)?.runId ?? null;
       return {
         conversationId: conversation.id,
@@ -790,6 +797,7 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
         createdAt: conversation.createdAt.toISOString(),
         updatedAt: conversation.updatedAt.toISOString(),
         activeRunId,
+        pendingGate: pendingGates.get(conversation.id) ?? null,
       };
     });
     return { items } satisfies AssistantConversationsResponse;

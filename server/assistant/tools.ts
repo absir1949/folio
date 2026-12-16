@@ -102,6 +102,8 @@ export interface AssistantToolContext {
   conversationId: string;
   space: string | null;
   pageId: string | null;
+  /** Active agent id for this run (e.g. 'host', 'red_team', or custom agent id). */
+  agentId?: string | null;
   /**
    * Public sites: the published space an anonymous visitor's run is confined to
    * (server/assistant/publicRoutes.ts). Becomes McpActor.publicSpace — see its
@@ -430,6 +432,7 @@ export async function buildAssistantTools(user: User, runMode: AssistantRunMode,
         const gate = await assistantStore.insertActionGate({
           conversationId: context.conversationId,
           userId: user.id,
+          agentId: context.agentId ?? 'host',
           title,
           summary: typeof a.summary === 'string' ? a.summary.slice(0, 4000) : '',
           pageId: linkedPageId,
