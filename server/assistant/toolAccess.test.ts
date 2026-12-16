@@ -348,7 +348,7 @@ describe('assistant tools only return what the user may read (real PG, in-proces
         'folio_table_delete_column', 'folio_table_delete_view', 'folio_table_insert', 'folio_table_list', 'folio_table_query', 'folio_table_save_view', 'folio_table_schema',
         'folio_table_update', 'folio_table_update_column', 'get_backlinks', 'get_graph', 'get_page_metadata', 'get_skill', 'list_agents', 'list_comments', 'list_desk_items', 'list_orphans', 'list_properties', 'list_skills', 'list_spaces', 'list_tags',
         'list_templates', 'list_tree', 'list_unresolved_links', 'move_page', 'page_at_sha', 'page_history', 'promote_page_to_space', 'publish_artifact', 'query_base', 'read_journals', 'read_page', 'read_skill', 'rename_tag', 'reply_comment', 'report_unanswered_question', 'request_human_action',
-        'resolve_folio_url', 'save_base', 'save_page_as_template', 'search_pages', 'set_page_properties', 'update_board', 'update_form', 'update_page',
+        'resolve_folio_url', 'save_base', 'save_page_as_template', 'search_pages', 'set_page_properties', 'update_agent_memory', 'update_board', 'update_form', 'update_page',
       ].sort(),
     );
     // publish_artifact is offered, but without the two inputs that make Folio fetch or embed something foreign: no `url`, no `embedCode`.

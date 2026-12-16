@@ -54,6 +54,7 @@ import { registerArtifactServeRoutes } from './artifact/serve.js';
 import { ensureAskpassScript } from './gitCredentials.js';
 import { startPeriodicFetchForAllSpaces, stopAllPeriodicFetch, flushAllPendingSyncs } from './gitSync.js';
 import { startRoutineScheduler, stopRoutineScheduler } from './agents/scheduler.js';
+import { registerExternalAgentCallbackRoute } from './agents/externalRuntime.js';
 import { stopGitTreeCache } from './gitTree.js';
 import { shouldServeSpaFallback, spaStaticOptions } from './spaFallback.js';
 import { registerPwaKillSwitch } from './pwa.js';
@@ -343,6 +344,7 @@ async function main(): Promise<void> {
   // server/bootScan.ts.
   const spacesToIndex = await storage.prepareSpacesRegistry();
   await importJsonIfNeeded();
+  registerExternalAgentCallbackRoute(app);
   await startPeriodicFetchForAllSpaces();
   startRoutineScheduler();
 
