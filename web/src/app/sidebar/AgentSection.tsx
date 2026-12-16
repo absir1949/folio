@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Bot, FileText, LayoutDashboard, Plus, SpellCheck, Table2 } from 'lucide-react';
+import { FileText, LayoutDashboard, Plus, ScrollText, SpellCheck, Table2 } from 'lucide-react';
 import { ChevronGlyph, RowIconBox, kindIconProps } from './PageGlyph';
 import { AGENT_FOLDER } from '@shared/contracts';
 import type { PageKind } from '@shared/contracts';
@@ -90,16 +90,17 @@ export function AgentSection({ space, activeId, activeFolderPath }: AgentSection
     onError: (err) => showToast(errorText(err, 'sidebar.agent.createRulesFailed')),
   });
 
+  // Hide from the main sidebar when the space has no rules pages so it does not
+  // clutter navigation or compete with the top-level Agents section.
+  if (children.length === 0) return null;
+
   return (
     <div>
       <div
         role="button"
         tabIndex={0}
-        // The name ".agent" by itself tells nobody anything (the owner, 17.09:
-        // "it has to be clear what this is") — a hint on hover explains the
-        // section, and expanded it also explains itself with the text below.
         title={t('sidebar.agent.hint')}
-        aria-label={`${AGENT_FOLDER} — ${t('sidebar.agent.hint')}`}
+        aria-label={`Rules — ${t('sidebar.agent.hint')}`}
         onClick={() => setOpen((v) => !v)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -109,8 +110,8 @@ export function AgentSection({ space, activeId, activeFolderPath }: AgentSection
         }}
         className="group flex cursor-pointer items-center gap-2 rounded-md py-2 pl-1 pr-2 text-left text-[13px] leading-5 text-neutral-800 hover:bg-neutral-200/60 md:py-[3px] dark:text-neutral-200 dark:hover:bg-white/[0.06]"
       >
-        <RowIconBox><Bot {...kindIconProps} /></RowIconBox>
-        <span className="min-w-0 flex-1 truncate">{AGENT_FOLDER}</span>
+        <RowIconBox><ScrollText {...kindIconProps} /></RowIconBox>
+        <span className="min-w-0 flex-1 truncate">Rules</span>
         <span
           className="ml-auto shrink-0 opacity-0 focus-within:opacity-100 group-hover:opacity-100"
           onClick={(e) => e.stopPropagation()}
