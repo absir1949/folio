@@ -17,14 +17,19 @@ import {
 } from '@shared/contracts';
 import type {
   AgentDetail,
+  AgentRoutine,
+  AgentRoutinesResponse,
   AgentsListResponse,
   AppendJournalBody,
   AppendJournalResponse,
   CreateAgentBody,
+  CreateAgentRoutineBody,
   EnsureJournalBody,
   EnsureJournalResponse,
   JournalListResponse,
+  RunAgentRoutineResponse,
   UpdateAgentBody,
+  UpdateAgentRoutineBody,
 } from '@shared/contracts';
 import type {
   CommentThread,
@@ -1603,6 +1608,33 @@ export const api = {
 
   deleteAgent: (id: string) =>
     request<void>(`/api/agents/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  listAgentRoutines: (agentId: string) =>
+    request<AgentRoutinesResponse>(`/api/agents/${encodeURIComponent(agentId)}/routines`),
+
+  createAgentRoutine: (agentId: string, body: CreateAgentRoutineBody) =>
+    request<AgentRoutine>(`/api/agents/${encodeURIComponent(agentId)}/routines`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  updateAgentRoutine: (agentId: string, routineId: string, body: UpdateAgentRoutineBody) =>
+    request<AgentRoutine>(
+      `/api/agents/${encodeURIComponent(agentId)}/routines/${encodeURIComponent(routineId)}`,
+      { method: 'PATCH', body: JSON.stringify(body) },
+    ),
+
+  deleteAgentRoutine: (agentId: string, routineId: string) =>
+    request<void>(
+      `/api/agents/${encodeURIComponent(agentId)}/routines/${encodeURIComponent(routineId)}`,
+      { method: 'DELETE' },
+    ),
+
+  runAgentRoutine: (agentId: string, routineId: string) =>
+    request<RunAgentRoutineResponse>(
+      `/api/agents/${encodeURIComponent(agentId)}/routines/${encodeURIComponent(routineId)}/run`,
+      { method: 'POST', body: '{}' },
+    ),
 
   updateAssistantConversation: (conversationId: string, body: UpdateConversationBody) =>
     request<AssistantConversationSummary>(`/api/assistant/conversations/${encodeURIComponent(conversationId)}`, {

@@ -2813,6 +2813,52 @@ export const updateAgentBodySchema = z.object({
 });
 export type UpdateAgentBody = z.infer<typeof updateAgentBodySchema>;
 
+export interface AgentRoutine {
+  id: string;
+  name: string;
+  /** Standard 5-field cron expression (minute hour day-of-month month day-of-week), e.g. `0 9 * * *`. */
+  schedule: string;
+  /** Target space slug where the routine runs and creates its Desk session. */
+  space: string;
+  /** Task prompt sent to the agent when the routine triggers. */
+  prompt: string;
+  enabled: boolean;
+  /** User id that owns the scheduled run (used by the background scheduler). */
+  ownerUserId?: string | null;
+  lastRunAt?: string | null;
+  lastConversationId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AgentRoutinesResponse {
+  items: AgentRoutine[];
+}
+
+export interface RunAgentRoutineResponse {
+  conversationId: string;
+  runId: string;
+  space: string;
+}
+
+export const createAgentRoutineBodySchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  schedule: z.string().trim().min(5).max(100),
+  space: z.string().trim().min(1).max(120),
+  prompt: z.string().trim().min(1).max(12_000),
+  enabled: z.boolean().optional(),
+});
+export type CreateAgentRoutineBody = z.infer<typeof createAgentRoutineBodySchema>;
+
+export const updateAgentRoutineBodySchema = z.object({
+  name: z.string().trim().min(1).max(120).optional(),
+  schedule: z.string().trim().min(5).max(100).optional(),
+  space: z.string().trim().min(1).max(120).optional(),
+  prompt: z.string().trim().min(1).max(12_000).optional(),
+  enabled: z.boolean().optional(),
+});
+export type UpdateAgentRoutineBody = z.infer<typeof updateAgentRoutineBodySchema>;
+
 export interface DeskAdvisor {
   id: string;
   name: string;

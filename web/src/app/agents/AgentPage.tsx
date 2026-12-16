@@ -5,6 +5,7 @@ import {
   Bot,
   Brain,
   Check,
+  Clock,
   FileText,
   Globe,
   History,
@@ -17,6 +18,7 @@ import {
 import type { AgentRuntime, AgentScope } from '@shared/contracts';
 import { api } from '../api';
 import { useToast } from '../ui/Toast';
+import { AgentRoutinesTab } from './AgentRoutinesTab';
 
 const COLOR_SWATCHES = [
   '#2563eb',
@@ -29,7 +31,7 @@ const COLOR_SWATCHES = [
   '#525252',
 ] as const;
 
-type AgentTab = 'instructions' | 'memory' | 'activity';
+type AgentTab = 'instructions' | 'memory' | 'routines' | 'activity';
 
 /**
  * Dedicated Agent workbench (`/s/:space/agents/:agentId` or `/s/:space/agents/new`).
@@ -458,6 +460,20 @@ export function AgentPage() {
           {!isNew && (
             <button
               type="button"
+              onClick={() => setTab('routines')}
+              className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium transition-colors ${
+                tab === 'routines'
+                  ? 'border-neutral-900 text-neutral-900 dark:border-neutral-100 dark:text-neutral-100'
+                  : 'border-transparent text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
+              }`}
+            >
+              <Clock size={13} />
+              <span>Routines</span>
+            </button>
+          )}
+          {!isNew && (
+            <button
+              type="button"
               onClick={() => setTab('activity')}
               className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium transition-colors ${
                 tab === 'activity'
@@ -512,6 +528,10 @@ export function AgentPage() {
                 className="min-h-[340px] flex-1 resize-none rounded-lg border border-neutral-200 bg-white p-4 font-mono text-[13px] leading-relaxed text-neutral-800 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:bg-neutral-900/40 dark:text-neutral-200"
               />
             </div>
+          )}
+
+          {tab === 'routines' && !isNew && (
+            <AgentRoutinesTab agentId={rawId} currentSpace={space} spaces={allSpaces} />
           )}
 
           {tab === 'activity' && (
