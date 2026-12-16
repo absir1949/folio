@@ -110,7 +110,7 @@ export async function buildAgentContext(user: User, space: string, baseUrl: stri
   await requireAssistantSpaceAccess(user, space);
   const readable = await pageAccess.readablePageIds(user.id, space, true);
   const entries = (await storage.listEntries(space))
-    .filter((e) => isAgentPath(e.relPath) && readable.has(e.id))
+    .filter((e) => isAgentPath(e.relPath) && !e.relPath.startsWith('.agent/advisors/') && readable.has(e.id))
     .sort((a, b) => a.relPath.localeCompare(b.relPath));
   if (entries.length === 0) return { blob: '', pagesUsed: 0, truncated: false, totalPages: 0 };
 

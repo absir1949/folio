@@ -136,6 +136,7 @@ export const REVIEW_EXEMPT_ROUTES: ReadonlyMap<string, ReviewExemptReason> = new
     'PUT /api/assistant/messages/:messageId/feedback',
     'POST /api/assistant/conversations/:conversationId/survey',
     'PATCH /api/assistant/conversations/:conversationId',
+    'POST /api/spaces/:space/advisors/seed',
     'POST /api/assistant/runs',
     'POST /api/assistant/warm',
     'POST /api/assistant/runs/:runId/stop',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAdvisorDirective, findBuiltinAdvisor, listBuiltinAdvisors } from './advisors.js';
+import { applyAdvisorDirective, findBuiltinAdvisor, listBuiltinAdvisors, parseAdvisorFile } from './advisors.js';
 
 describe('server/assistant/advisors', () => {
   it('lists the four built-in advisors with Host as default', () => {
@@ -22,5 +22,17 @@ describe('server/assistant/advisors', () => {
     expect(result.speakerAgentId).toBe('red_team');
     expect(result.modelMessage).toContain('[Advisor turn: Red Team]');
     expect(result.modelMessage).toContain('Review this pricing model');
+  });
+
+  it('parses custom .agent/advisors/*.md frontmatter and body into a live advisor', () => {
+    const parsed = parseAdvisorFile(
+      'channel-partner',
+      `---\nname: Channel Partner\nrole: Skeptical distributor\ncolor: "#16a34a"\ndescription: Challenges pricing from a distributor view\n---\n\n# Channel Partner\n\nAsk tough margin questions.`,
+    );
+    expect(parsed.id).toBe('channel_partner');
+    expect(parsed.name).toBe('Channel Partner');
+    expect(parsed.role).toBe('Skeptical distributor');
+    expect(parsed.color).toBe('#16a34a');
+    expect(parsed.turnDirective).toContain('Ask tough margin questions.');
   });
 });

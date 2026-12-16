@@ -51,7 +51,7 @@ import * as storage from '../storage.js';
 import { recordAudit } from '../audit.js';
 import * as assistantStore from './store.js';
 import type { AssistantConversationRow, AssistantMessageRow, AssistantSettingsRow } from './store.js';
-import { listBuiltinAdvisors } from './advisors.js';
+import { listBuiltinAdvisors, listSpaceAdvisors, seedSpaceAdvisors } from './advisors.js';
 import * as runs from './runs.js';
 import * as analytics from './analytics.js';
 import { authorizeAssistantNavigation, requireAssistantSpaceAccess } from './access.js';
@@ -676,7 +676,22 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
 
   app.get('/api/assistant/advisors', async (request) => {
     session.requireCookieAuth(request);
+    const user = request.authUser!;
+    const rawSpace = queryString(request.query, 'space') || undefined;
+    if (rawSpace) {
+      return { items: await listSpaceAdvisors(user, rawSpace) } satisfies DeskAdvisorsResponse;
+    }
     return { items: listBuiltinAdvisors() } satisfies DeskAdvisorsResponse;
+  });
+
+  app.post('/api/spaces/:space/advisors/seed', async (request) => {
+    assertNotDemo('Initializing advisors');
+    session.requireCookieAuth(request);
+    const { space } = request.params as { space: string };
+    const user = await requireSpaceKeyAdmin(request, space);
+    const result = await seedSpaceAdvisors(space, { name: user.name, email: user.email });
+    const items = await listSpaceAdvisors(user, space);
+    return { created: result.created, items };
   });
 
   app.get('/api/assistant/conversations', async (request) => {
