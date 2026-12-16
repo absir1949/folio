@@ -575,6 +575,16 @@ function withoutSecret(err: unknown, secret: string): unknown {
   return new Error(message.split(secret).join('[redacted]'));
 }
 
+const FOLIO_PAGE_LINK_RE = /\/s\/[^/\s)#?]+\/p\/([A-Za-z0-9_-]{6,120})/g;
+
+function extractMentionedPageIds(text: string): string[] {
+  const ids = new Set<string>();
+  for (const match of text.matchAll(FOLIO_PAGE_LINK_RE)) {
+    if (match[1]) ids.add(match[1]);
+  }
+  return [...ids];
+}
+
 async function finishDone(run: RunState, replyText: string): Promise<void> {
   // Any text still sitting in the batcher's buffer becomes its own `delta`
   // event now, ahead of `complete` — a live subscriber's streamText should
@@ -584,6 +594,10 @@ async function finishDone(run: RunState, replyText: string): Promise<void> {
   replyText = reconcileFinalText(run.text, replyText);
   const saved = await assistantStore.insertMessage(run.conversationId, 'assistant', replyText, run.speakerAgentId);
   if (!run.isPublic) {
+    const mentionedIds = extractMentionedPageIds(replyText);
+    if (mentionedIds.length > 0) {
+      await assistantStore.mergeConversationContext(run.conversationId, { linkedPageIds: mentionedIds }).catch(() => {});
+    }
     await assistantStore.setConversationDeskStatus(run.conversationId, 'needs_you').catch(() => {});
   }
   run.status = 'done';

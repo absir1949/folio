@@ -46,6 +46,19 @@ function flattenTree(nodes: readonly TreeNode[], out: FlatPage[] = []): FlatPage
   return out;
 }
 
+const FOLIO_PAGE_LINK_RE = /\/s\/[^/\s)#?]+\/p\/([A-Za-z0-9_-]{6,120})/g;
+
+function extractPageIdsFromMessages(messages: readonly AssistantMessage[]): string[] {
+  const ids = new Set<string>();
+  for (const m of messages) {
+    if (m.role !== 'assistant') continue;
+    for (const match of m.content.matchAll(FOLIO_PAGE_LINK_RE)) {
+      if (match[1]) ids.add(match[1]);
+    }
+  }
+  return [...ids];
+}
+
 const FALLBACK_ADVISORS: readonly DeskAdvisor[] = [
   { id: 'host', name: 'Host', role: 'Discussion lead', color: '#2563eb', description: '', isDefault: true },
   { id: 'red_team', name: 'Red Team', role: 'Adversarial critic', color: '#dc2626', description: '' },
@@ -116,8 +129,9 @@ export function DiscussionPage() {
 
   const linkedPageIds = useMemo(() => {
     const serverIds = chatQuery.data?.linkedPageIds ?? [];
-    return [...new Set([...serverIds, ...localLinkedIds])];
-  }, [chatQuery.data?.linkedPageIds, localLinkedIds]);
+    const mentionedIds = isNew ? [] : extractPageIdsFromMessages(chatQuery.data?.messages ?? []);
+    return [...new Set([...serverIds, ...mentionedIds, ...localLinkedIds])];
+  }, [chatQuery.data?.linkedPageIds, chatQuery.data?.messages, isNew, localLinkedIds]);
 
   const updateThread = useMutation({
     mutationFn: (patch: { deskStatus?: DeskStatus; linkedPageIds?: string[]; title?: string }) => {
@@ -135,6 +149,18 @@ export function DiscussionPage() {
   const isThisRunActive = Boolean(
     conversationId && run.activeRun && run.activeRun.conversationId === conversationId && run.isRunning,
   );
+
+  // When a run finishes, refresh the space tree & conversation so any newly
+  // created/updated pages immediately show up with their titles in the right Docs rail.
+  const wasRunningRef = useRef(false);
+  useEffect(() => {
+    if (wasRunningRef.current && !isThisRunActive && conversationId) {
+      void queryClient.invalidateQueries({ queryKey: ['tree', space] });
+      void queryClient.invalidateQueries({ queryKey: ['assistant', 'chat', conversationId] });
+      void queryClient.invalidateQueries({ queryKey: ['assistant', 'conversations', space] });
+    }
+    wasRunningRef.current = isThisRunActive;
+  }, [isThisRunActive, conversationId, space, queryClient]);
 
   // Clear optimistic pending user message once the server snapshot includes it.
   useEffect(() => {
@@ -401,32 +427,35 @@ export function DiscussionPage() {
 
               {messages.map((msg) => {
                 const isUser = msg.role === 'user';
-                const speaker = !isUser
-                  ? (advisorMap.get(msg.speakerAgentId ?? 'host') ?? advisors[0]!)
-                  : null;
+                if (isUser) {
+                  return (
+                    <div key={msg.id} className="mb-6 flex justify-end">
+                      <div className="max-w-[78%] rounded-2xl border border-neutral-200/70 bg-neutral-100/90 px-4 py-2.5 text-[14px] leading-relaxed text-neutral-900 dark:border-white/[0.08] dark:bg-white/[0.07] dark:text-neutral-100">
+                        <p className="whitespace-pre-wrap">{msg.content}</p>
+                      </div>
+                    </div>
+                  );
+                }
+                const speaker = advisorMap.get(msg.speakerAgentId ?? 'host') ?? advisors[0]!;
                 return (
                   <article key={msg.id} className="mb-7">
                     <div className="mb-1.5 flex items-center gap-2">
                       <span
                         className="inline-block h-2 w-2 rounded-full"
-                        style={{ backgroundColor: isUser ? '#171717' : (speaker?.color ?? '#2563eb') }}
+                        style={{ backgroundColor: speaker?.color ?? '#2563eb' }}
                       />
                       <span className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
-                        {isUser ? 'You' : (speaker?.name ?? 'Host')}
+                        {speaker?.name ?? 'Host'}
                       </span>
-                      {!isUser && speaker?.role && (
+                      {speaker?.role && (
                         <span className="text-[11px] text-neutral-400">{speaker.role}</span>
                       )}
                     </div>
                     <div className={docFocused ? 'text-[13.5px] leading-relaxed' : 'pl-4 text-[14.5px] leading-7'}>
-                      {isUser ? (
-                        <p className="whitespace-pre-wrap text-neutral-800 dark:text-neutral-200">{msg.content}</p>
-                      ) : (
-                        <AssistantMessageContent
-                          text={msg.content}
-                          className="text-[14.5px] leading-7 [&_p]:my-2 [&_h2]:mt-4 [&_h3]:mt-3"
-                        />
-                      )}
+                      <AssistantMessageContent
+                        text={msg.content}
+                        className="text-[14.5px] leading-7 [&_p]:my-2 [&_h2]:mt-4 [&_h3]:mt-3"
+                      />
                     </div>
                   </article>
                 );
