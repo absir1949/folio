@@ -34,6 +34,7 @@ import { registerAuthProviderRoutes } from './auth/providerRoutes.js';
 import { registerScimAdminRoutes } from './scim/routes.js';
 import { registerArtifactRoutes } from './artifact/routes.js';
 import { registerJournalRoutes } from './journal/routes.js';
+import { registerAgentRoutes } from './agents/routes.js';
 
 export function registerProtectedRoutes(protectedScope: FastifyInstance): void {
   protectedScope.addHook('onRequest', session.requireSession);
@@ -86,4 +87,6 @@ export function registerProtectedRoutes(protectedScope: FastifyInstance): void {
   registerChatIntegrationProtectedRoutes(protectedScope);
   // Daily journals (`journals/YYYY-MM-DD.md`).
   registerJournalRoutes(protectedScope);
+  // Unified file-first Agents (`data/vault/agents/<id>/`).
+  registerAgentRoutes(protectedScope);
 }

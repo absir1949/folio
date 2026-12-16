@@ -49,6 +49,7 @@ const JournalPage = lazy(() => import('./journal/JournalPage').then((m) => ({ de
 // Space Desk and wide Discussion canvas: lazy-loaded chunks.
 const DeskPage = lazy(() => import('./desk/DeskPage').then((m) => ({ default: m.DeskPage })));
 const DiscussionPage = lazy(() => import('./desk/DiscussionPage').then((m) => ({ default: m.DiscussionPage })));
+const AgentPage = lazy(() => import('./agents/AgentPage').then((m) => ({ default: m.AgentPage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -220,6 +221,14 @@ function AppRoutes() {
             element={
               <Suspense fallback={<div className="p-8 text-sm text-neutral-400">{t('ui.loading')}</div>}>
                 <DiscussionPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="agents/:agentId"
+            element={
+              <Suspense fallback={<div className="p-8 text-sm text-neutral-400">{t('ui.loading')}</div>}>
+                <AgentPage />
               </Suspense>
             }
           />

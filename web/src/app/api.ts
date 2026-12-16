@@ -16,11 +16,15 @@ import {
   updateUserBodySchema,
 } from '@shared/contracts';
 import type {
+  AgentDetail,
+  AgentsListResponse,
   AppendJournalBody,
   AppendJournalResponse,
+  CreateAgentBody,
   EnsureJournalBody,
   EnsureJournalResponse,
   JournalListResponse,
+  UpdateAgentBody,
 } from '@shared/contracts';
 import type {
   CommentThread,
@@ -1582,6 +1586,20 @@ export const api = {
     ),
 
   listAssistantAdvisors: () => request<DeskAdvisorsResponse>('/api/assistant/advisors'),
+
+  listAgents: (space?: string) =>
+    request<AgentsListResponse>(space ? `/api/agents?space=${encodeURIComponent(space)}` : '/api/agents'),
+
+  getAgent: (id: string) => request<AgentDetail>(`/api/agents/${encodeURIComponent(id)}`),
+
+  createAgent: (body: CreateAgentBody) =>
+    request<AgentDetail>('/api/agents', { method: 'POST', body: JSON.stringify(body) }),
+
+  updateAgent: (id: string, body: UpdateAgentBody) =>
+    request<AgentDetail>(`/api/agents/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(body) }),
+
+  deleteAgent: (id: string) =>
+    request<void>(`/api/agents/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
   updateAssistantConversation: (conversationId: string, body: UpdateConversationBody) =>
     request<AssistantConversationSummary>(`/api/assistant/conversations/${encodeURIComponent(conversationId)}`, {

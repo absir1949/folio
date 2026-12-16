@@ -51,7 +51,7 @@ import * as storage from '../storage.js';
 import { recordAudit } from '../audit.js';
 import * as assistantStore from './store.js';
 import type { AssistantConversationRow, AssistantMessageRow, AssistantSettingsRow } from './store.js';
-import { listBuiltinAdvisors } from './advisors.js';
+import { listAgents } from '../agents/store.js';
 import * as runs from './runs.js';
 import * as analytics from './analytics.js';
 import { authorizeAssistantNavigation, requireAssistantSpaceAccess } from './access.js';
@@ -676,7 +676,18 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
 
   app.get('/api/assistant/advisors', async (request) => {
     session.requireCookieAuth(request);
-    return { items: listBuiltinAdvisors() } satisfies DeskAdvisorsResponse;
+    const space = queryString(request.query, 'space') || undefined;
+    const agents = await listAgents(space ? { space } : undefined);
+    return {
+      items: agents.map((a) => ({
+        id: a.id,
+        name: a.name,
+        role: a.role,
+        color: a.color,
+        description: a.description,
+        isDefault: a.isDefault,
+      })),
+    } satisfies DeskAdvisorsResponse;
   });
 
   app.get('/api/assistant/conversations', async (request) => {

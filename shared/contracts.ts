@@ -2742,6 +2742,77 @@ export const updateAssistantModelBodySchema = z.object({ model: z.string().trim(
 export type DeskStatus = 'needs_you' | 'to_review' | 'running' | 'done';
 export type WorkThreadKind = 'discussion' | 'session';
 
+export type AgentScope = 'global' | 'spaces';
+export type AgentRuntime = 'builtin' | 'external';
+
+export interface AgentSummary {
+  id: string;
+  name: string;
+  role: string;
+  color: string;
+  description: string;
+  scope: AgentScope;
+  /** Space slugs where this agent is available when `scope === 'spaces'`. */
+  spaces: string[];
+  runtime: AgentRuntime;
+  /** Reserved connector URL or identifier when `runtime === 'external'`. */
+  externalEndpoint?: string | null;
+  isDefault?: boolean;
+}
+
+export interface AgentRecentSession {
+  conversationId: string;
+  title: string | null;
+  spaceSlug: string | null;
+  deskStatus: DeskStatus;
+  updatedAt: string;
+}
+
+export interface AgentDetail extends AgentSummary {
+  /** Core instructions / persona stored in `AGENT.md`. */
+  instructions: string;
+  /** Long-term memory & self-reflection notes stored in `MEMORY.md`. */
+  memory: string;
+  updatedAt: string;
+  recentSessions: AgentRecentSession[];
+}
+
+export interface AgentsListResponse {
+  items: AgentSummary[];
+}
+
+export const AGENT_ID_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+
+export const createAgentBodySchema = z.object({
+  id: z.string().trim().regex(AGENT_ID_RE, 'Agent id must be lowercase letters, digits, hyphens, or underscores').optional(),
+  name: z.string().trim().min(1).max(80),
+  role: z.string().trim().max(120).optional(),
+  color: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  description: z.string().trim().max(300).optional(),
+  scope: z.enum(['global', 'spaces']).optional(),
+  spaces: z.array(z.string().trim().min(1).max(120)).max(100).optional(),
+  runtime: z.enum(['builtin', 'external']).optional(),
+  externalEndpoint: z.string().trim().max(500).nullable().optional(),
+  instructions: z.string().max(100_000).optional(),
+  memory: z.string().max(100_000).optional(),
+});
+export type CreateAgentBody = z.infer<typeof createAgentBodySchema>;
+
+export const updateAgentBodySchema = z.object({
+  name: z.string().trim().min(1).max(80).optional(),
+  role: z.string().trim().max(120).optional(),
+  color: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  description: z.string().trim().max(300).optional(),
+  scope: z.enum(['global', 'spaces']).optional(),
+  spaces: z.array(z.string().trim().min(1).max(120)).max(100).optional(),
+  runtime: z.enum(['builtin', 'external']).optional(),
+  externalEndpoint: z.string().trim().max(500).nullable().optional(),
+  isDefault: z.boolean().optional(),
+  instructions: z.string().max(100_000).optional(),
+  memory: z.string().max(100_000).optional(),
+});
+export type UpdateAgentBody = z.infer<typeof updateAgentBodySchema>;
+
 export interface DeskAdvisor {
   id: string;
   name: string;
