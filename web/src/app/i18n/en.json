@@ -533,6 +533,10 @@
         "trigger": "⌘K",
         "desc": "search and jump to"
       },
+      "journalToday": {
+        "trigger": "⌘J / Ctrl+J",
+        "desc": "jump to today's journal"
+      },
       "pageSearch": {
         "trigger": "⌘F",
         "desc": "search within the page"

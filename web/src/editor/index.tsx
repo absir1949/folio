@@ -124,6 +124,12 @@ export interface PageEditorProps {
    */
   defaultMode?: EditorMode;
   /**
+   * Monotonic token: when truthy (> 0) and the page is editable, switch to Live
+   * edit, move the caret to the end of the synced document, and focus the
+   * editor once per token value (used by Journal Today).
+   */
+  focusAtEnd?: number;
+  /**
    * Optional left-aligned content for the chrome row (page icon / add-cover
    * controls when the page has no cover — see PageContent.tsx). Keeps the
    * meta strip and the mode toggle on one compact line.
@@ -173,6 +179,7 @@ export function PageEditor({
   readOnly,
   comments: commentsOffered = false,
   defaultMode = 'reading',
+  focusAtEnd,
   chromeStart,
   underTitle,
   lightFootprint = false,
@@ -188,6 +195,9 @@ export function PageEditor({
   useEffect(() => {
     setChosenMode(defaultMode);
   }, [pageId, defaultMode]);
+  useEffect(() => {
+    if (focusAtEnd && !readOnly) setChosenMode('live');
+  }, [focusAtEnd, readOnly]);
   const rootRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<ViewportSnapshot | null>(null);
 
@@ -385,6 +395,8 @@ export function PageEditor({
           pagePath={pagePath}
           pageId={pageId}
           title={title}
+          synced={synced}
+          focusAtEnd={focusAtEnd}
           canRepairTitle={synced && !lightFootprint}
           guardTitle={!lightFootprint}
           shareToken={shareToken}
@@ -701,6 +713,8 @@ interface HostProps {
   pagePath: string;
   pageId: string;
   title?: string;
+  synced: boolean;
+  focusAtEnd?: number;
   canRepairTitle: boolean;
   /** Include the H1 guard (protectPageTitle); off in a light-footprint space. */
   guardTitle: boolean;
@@ -717,7 +731,7 @@ interface HostProps {
  * and page-context changes are applied by reconfiguring a compartment so the
  * caret and scroll position survive a source/live switch.
  */
-function CodeMirrorHost({ session, live, space, pagePath, pageId, title, canRepairTitle, guardTitle, shareToken, services, emojiFavourites, comments, underTitle }: HostProps) {
+function CodeMirrorHost({ session, live, space, pagePath, pageId, title, synced, focusAtEnd, canRepairTitle, guardTitle, shareToken, services, emojiFavourites, comments, underTitle }: HostProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const modeCompartment = useMemo(() => new Compartment(), []);
@@ -866,6 +880,20 @@ function CodeMirrorHost({ session, live, space, pagePath, pageId, title, canRepa
     });
     // `session` is a dependency because a fresh view starts in source mode.
   }, [session, live, space, pagePath, pageId, shareToken, attachment, modeCompartment]);
+
+  // Explicit "open ready to append" request (e.g. Journal Today): wait for the
+  // Yjs doc to sync so `doc.length` is the real end of the page, then place
+  // the caret there and focus once per token value.
+  const lastFocusedAtEndRef = useRef<number>(0);
+  useEffect(() => {
+    if (!focusAtEnd || !synced || lastFocusedAtEndRef.current === focusAtEnd) return;
+    const view = viewRef.current;
+    if (!view) return;
+    lastFocusedAtEndRef.current = focusAtEnd;
+    const end = view.state.doc.length;
+    view.dispatch({ selection: { anchor: end }, scrollIntoView: true });
+    view.focus();
+  }, [focusAtEnd, synced, session]);
 
   return <div className="folio-editor__surface" ref={hostRef} />;
 }
