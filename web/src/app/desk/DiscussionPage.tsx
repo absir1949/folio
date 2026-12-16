@@ -3,8 +3,9 @@ import { useNavigate, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
-  ArrowRight,
   Check,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   FileText,
   MessageSquare,
@@ -390,24 +391,10 @@ export function DiscussionPage() {
         <div
           className={
             docFocused
-              ? 'flex w-[360px] shrink-0 flex-col border-r border-neutral-200/80 bg-neutral-50/40 transition-all dark:border-white/10 dark:bg-neutral-900/30'
+              ? 'flex w-[360px] shrink-0 flex-col bg-neutral-50/40 transition-all dark:bg-neutral-900/30'
               : 'flex min-w-0 flex-1 flex-col bg-white transition-all dark:bg-neutral-950'
           }
         >
-          {docFocused && (
-            <div className="flex h-9 shrink-0 items-center justify-between border-b border-neutral-200/70 px-3 text-xs text-neutral-500 dark:border-white/10">
-              <span className="font-medium">Discussion</span>
-              <button
-                type="button"
-                onClick={() => setExpandedDocId(null)}
-                className="inline-flex items-center gap-1 rounded border border-neutral-200 bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-700 hover:bg-neutral-50 dark:border-white/15 dark:bg-neutral-900 dark:text-neutral-200"
-              >
-                Expand discussion
-                <ArrowRight className="h-3 w-3" />
-              </button>
-            </div>
-          )}
-
           {/* Editorial Long-form Stream (Zero Chat Bubbles) */}
           <div
             ref={scrollRef}
@@ -579,12 +566,33 @@ export function DiscussionPage() {
           </div>
         </div>
 
+        {/* Single quiet divider handle between Discussion and right Docs pane */}
+        {(docFocused || linkedPageIds.length > 0) && (
+          <div className="relative hidden w-px shrink-0 bg-neutral-200/80 md:block dark:bg-white/10">
+            <button
+              type="button"
+              onClick={() => {
+                if (docFocused) {
+                  setExpandedDocId(null);
+                } else if (linkedPageIds[0]) {
+                  setExpandedDocId(linkedPageIds[0]);
+                }
+              }}
+              title={docFocused ? 'Expand discussion' : 'Expand doc'}
+              aria-label={docFocused ? 'Expand discussion' : 'Expand doc'}
+              className="absolute top-1/2 left-1/2 z-10 flex h-8 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-neutral-200/90 bg-white text-neutral-500 shadow-xs transition-colors hover:border-neutral-400 hover:text-neutral-900 dark:border-white/15 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-white/30 dark:hover:text-white"
+            >
+              {docFocused ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
+            </button>
+          </div>
+        )}
+
         {/* Right Docs & Outcomes Panel — Narrow rail by default, EXPANDS WIDE on click */}
         <aside
           className={
             docFocused
               ? 'flex min-w-0 flex-1 flex-col bg-white transition-all dark:bg-neutral-950'
-              : 'hidden w-[240px] shrink-0 flex-col border-l border-neutral-200/80 bg-neutral-50/70 transition-all md:flex dark:border-white/10 dark:bg-neutral-900/40'
+              : `hidden w-[240px] shrink-0 flex-col bg-neutral-50/70 transition-all md:flex dark:bg-neutral-900/40 ${linkedPageIds.length === 0 ? 'border-l border-neutral-200/80 dark:border-white/10' : ''}`
           }
         >
           {!docFocused ? (
@@ -672,19 +680,9 @@ export function DiscussionPage() {
           ) : (
             <div className="flex min-h-0 flex-1 flex-col">
               <div className="flex h-9 shrink-0 items-center justify-between border-b border-neutral-200/70 bg-white px-4 text-xs dark:border-white/10 dark:bg-neutral-950">
-                <div className="flex min-w-0 items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setExpandedDocId(null)}
-                    className="inline-flex items-center gap-1 rounded border border-neutral-200 px-2 py-0.5 text-[11px] font-medium text-neutral-700 hover:bg-neutral-50 dark:border-white/15 dark:text-neutral-200"
-                  >
-                    <ArrowLeft className="h-3 w-3" />
-                    Collapse doc
-                  </button>
-                  <span className="truncate font-semibold text-neutral-900 dark:text-neutral-100">
-                    {expandedDoc?.title ?? expandedDocId}
-                  </span>
-                </div>
+                <span className="truncate font-semibold text-neutral-900 dark:text-neutral-100">
+                  {expandedDoc?.title ?? expandedDocId}
+                </span>
                 <button
                   type="button"
                   onClick={() =>
