@@ -682,14 +682,7 @@ export function Sidebar({ space, desktopCollapsed, mobileOpen, onMobileClose, on
             <DeskLink space={space} onNavigate={onMobileClose} />
             <AgentsSidebarSection space={space} onNavigate={onMobileClose} />
           </div>
-          <div className="mb-1 flex items-center justify-between gap-2 px-1">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-              {t('sidebar.tree.title')}
-            </span>
-            <div className="max-w-[140px]">
-              <SpaceSwitcher current={space} />
-            </div>
-          </div>
+          <SectionLabel>{t('sidebar.tree.title')}</SectionLabel>
           <PageTree space={space} activeId={id} activeFolderPath={folderPath} canEdit={canEditContent(role)} />
           {/* .agent — admin-only rules pages for the AI assistant (owner spec,
               21.09.2026). Own section, own icon, never mixed into the normal
