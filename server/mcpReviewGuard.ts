@@ -47,6 +47,8 @@ export const REVIEW_REFUSED_TOOL_NAMES: ReadonlySet<string> = new Set([
   'convert_canvas_to_board',
   'publish_artifact',
   'append_journal',
+  'create_space',
+  'promote_page_to_space',
 ]);
 
 /** The caller's own visibility checks (server/mcp.ts): `space` answers null when the space is visible, `page` gives the entry of a visible page. */
