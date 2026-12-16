@@ -976,7 +976,6 @@
     "uploadPdfFailed": "ファイルをアップロードできませんでした",
     "syncFailed": "スペースを同期できませんでした",
     "fromTemplate": "テンプレートから…",
-    "spaceHome": "スペースのホーム",
     "search": "検索",
     "scanSettings": {
       "title": "インデックスとファイル",

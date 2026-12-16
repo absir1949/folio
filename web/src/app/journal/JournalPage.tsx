@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { JournalEntrySummary } from '@shared/contracts';
@@ -10,6 +10,7 @@ import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { PageContent } from '../routes/PageContent';
 import { PageCrashed } from '../routes/PageCrashed';
 import { useToast } from '../ui/Toast';
+import { useToday } from './useToday';
 import { JournalCalendar } from './JournalCalendar';
 
 /**
@@ -41,15 +42,20 @@ export function JournalPage() {
   const role = useSpaceRole(journalSpace);
   const canEdit = canEditContent(role);
 
-  const today = useMemo(() => localJournalDate(), []);
+  // Kept honest across midnight (useToday): a page left open over the date
+  // roll must not keep calling yesterday "today".
+  const today = useToday();
   const [selectedDate, setSelectedDate] = useState<string>(today);
   const [creatingDate, setCreatingDate] = useState<string | null>(null);
 
-  // Cmd/Ctrl+Shift+J or clicking the sidebar Journal link snaps back to Today.
+  // Cmd/Ctrl+J or clicking the sidebar Journal link snaps back to Today —
+  // read at the moment of the jump, not from the `today` state: depending on
+  // it here would re-fire when useToday rolls at midnight and yank the reader
+  // off the page they are looking at.
   const jumpToToday = (location.state as { jumpToToday?: number } | null)?.jumpToToday;
   useEffect(() => {
-    if (jumpToToday) setSelectedDate(today);
-  }, [jumpToToday, today]);
+    if (jumpToToday) setSelectedDate(localJournalDate());
+  }, [jumpToToday]);
 
   const journalsQuery = useQuery({
     queryKey: ['journals', journalSpace],
@@ -86,6 +92,19 @@ export function JournalPage() {
 
   const activeEntry = entryByDate.get(selectedDate);
 
+  // Whether a page opens in the editor is decided ONCE — at the moment it
+  // opens, against the then-current "today". A reactive `selectedDate ===
+  // today` would demote the open editor to Reading at midnight under a typing
+  // hand; the latch holds the surface until the reader moves to another date.
+  const openedPageRef = useRef<string | null>(null);
+  const [editPageId, setEditPageId] = useState<string | null>(null);
+  useEffect(() => {
+    const pageId = activeEntry?.pageId ?? null;
+    if (pageId === openedPageRef.current) return;
+    openedPageRef.current = pageId;
+    setEditPageId(pageId !== null && selectedDate === today ? pageId : null);
+  }, [activeEntry, selectedDate, today]);
+
   const calendarPanel = (
     <aside className="hidden w-[256px] shrink-0 border-l border-neutral-200 px-3 py-3 lg:block dark:border-neutral-800">
       <div className="mb-2 px-1 text-[11px] font-medium uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
@@ -107,7 +126,16 @@ export function JournalPage() {
           resetKey={activeEntry.pageId}
           fallback={(error, reset, eventId) => <PageCrashed onRetry={reset} eventId={eventId} error={error} />}
         >
-          <PageContent id={activeEntry.pageId} rightPanel={calendarPanel} />
+          {/* A journal is written, not read (owner, 16.12): TODAY's entry
+              opens straight in Live edit, every other date is a page like any
+              other and opens in Reading — decided once per opened page (the
+              latch above), and PageEditor re-reads its defaultMode whenever
+              pageId changes, so switching dates resets the surface. */}
+          <PageContent
+            id={activeEntry.pageId}
+            rightPanel={calendarPanel}
+            startInEditMode={canEdit && activeEntry.pageId === editPageId}
+          />
         </ErrorBoundary>
       </div>
     );

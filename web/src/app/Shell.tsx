@@ -118,8 +118,12 @@ export function Shell() {
         openSwitcher();
         return;
       }
-      // Cmd+Shift+J / Ctrl+Shift+J: jump straight to Today's Journal in the current space.
-      if ((event.metaKey || event.ctrlKey) && event.shiftKey && !event.altKey && event.code === 'KeyJ' && space) {
+      // Cmd+J / Ctrl+J: jump straight to Today's Journal in the current space
+      // (owner, 16.12: J for Journal, next to K for search; the earlier
+      // Cmd+Shift+J never reached the page in Chrome, whose own ⇧⌘J opens the
+      // DevTools console — plain Cmd+J is free there and in Safari, and it
+      // mirrors the Cmd+K search above).
+      if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'j' && space) {
         event.preventDefault();
         navigate(`/s/${encodeURIComponent(space)}/journal`, { state: { jumpToToday: Date.now() } });
         return;
