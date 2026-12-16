@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Loader2, Sparkles } from 'lucide-react';
+import { api } from '../api';
 import { track } from '../../analytics';
 import { AssistantRunProvider, useAssistantRun } from './runState';
 import { AssistantPanel } from './AssistantPanel';
@@ -65,7 +67,18 @@ function readStoredOpen(): boolean {
 }
 
 function OrbiaLauncher({ open, onToggle }: { open: boolean; onToggle: () => void }) {
-  const { isRunning } = useAssistantRun();
+  const { isRunning, activeRun } = useAssistantRun();
+  const steward = useQuery({
+    queryKey: ['assistant', 'chat', 'steward'],
+    queryFn: () => api.getStewardConversation(),
+    staleTime: 30_000,
+  });
+  const isStewardRunning = Boolean(
+    isRunning &&
+      activeRun &&
+      steward.data?.conversationId &&
+      activeRun.conversationId === steward.data.conversationId,
+  );
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform ?? navigator.userAgent);
   const shortcut = isMac ? '⌘I' : 'Ctrl+I';
 
@@ -81,14 +94,14 @@ function OrbiaLauncher({ open, onToggle }: { open: boolean; onToggle: () => void
       className="group fixed right-5 bottom-5 z-[65] flex h-11 items-center gap-2 rounded-full border border-neutral-200/90 bg-white/95 pl-2.5 pr-3.5 text-sm font-medium text-neutral-800 shadow-lg backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-xl active:translate-y-0 dark:border-neutral-700/90 dark:bg-neutral-900/95 dark:text-neutral-100 dark:hover:border-violet-600/70"
     >
       <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-xs">
-        {isRunning ? (
+        {isStewardRunning ? (
           <Loader2 size={13} className="animate-spin" aria-hidden="true" />
         ) : (
           <Sparkles size={13} aria-hidden="true" />
         )}
         <span
           className={`absolute -right-0.5 -bottom-0.5 h-2 w-2 rounded-full ring-2 ring-white dark:ring-neutral-900 ${
-            isRunning ? 'animate-pulse bg-amber-400' : 'bg-emerald-400'
+            isStewardRunning ? 'animate-pulse bg-amber-400' : 'bg-emerald-400'
           }`}
           aria-hidden="true"
         />

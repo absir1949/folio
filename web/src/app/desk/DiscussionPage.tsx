@@ -60,6 +60,19 @@ function extractPageIdsFromMessages(messages: readonly AssistantMessage[]): stri
   return [...ids];
 }
 
+function formatShortTime(iso: string): string {
+  const diffMs = Date.now() - new Date(iso).getTime();
+  if (!Number.isFinite(diffMs) || diffMs < 0) return 'now';
+  const mins = Math.floor(diffMs / 60_000);
+  if (mins < 1) return 'now';
+  if (mins < 60) return `${mins}m`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d`;
+  return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
 const FALLBACK_ADVISORS: readonly DeskAdvisor[] = [
   { id: 'host', name: 'Host', role: 'Discussion lead', color: '#2563eb', description: '', isDefault: true },
   { id: 'red_team', name: 'Red Team', role: 'Adversarial critic', color: '#dc2626', description: '' },
@@ -88,6 +101,7 @@ export function DiscussionPage() {
   const [draft, setDraft] = useState('');
   const [expandedDocId, setExpandedDocId] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [showDoneInRail, setShowDoneInRail] = useState(false);
   const [pendingUserMessage, setPendingUserMessage] = useState<string | null>(null);
   const [localLinkedIds, setLocalLinkedIds] = useState<string[]>(() => (isNew && initialDocId ? [initialDocId] : []));
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -344,47 +358,136 @@ export function DiscussionPage() {
 
       {/* Elastic Split Body */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Left Quick-Switcher Rail — auto-collapses when right doc expands */}
+        {/* Left Discussions List — roomy editorial cards, auto-collapses when right doc expands */}
         {!docFocused && (
-          <aside className="hidden w-[212px] shrink-0 flex-col border-r border-neutral-200/70 bg-neutral-50/70 lg:flex dark:border-white/10 dark:bg-neutral-900/40">
-            <div className="flex items-center justify-between border-b border-neutral-200/60 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:border-white/10">
-              <span>Active on Desk</span>
+          <aside className="hidden w-[284px] shrink-0 flex-col border-r border-neutral-200/80 bg-neutral-50/50 lg:flex dark:border-white/10 dark:bg-neutral-900/30">
+            <div className="flex items-center justify-between border-b border-neutral-200/60 px-4 py-3 dark:border-white/10">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold tracking-tight text-neutral-700 dark:text-neutral-200">
+                  Discussions
+                </span>
+                <span className="rounded-full bg-neutral-200/70 px-1.5 py-px text-[11px] font-medium tabular-nums text-neutral-600 dark:bg-white/10 dark:text-neutral-400">
+                  {activeDeskItems.length}
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => navigate(`/s/${encodeURIComponent(space)}/desk/new`)}
-                className="rounded p-0.5 text-neutral-500 hover:bg-neutral-200/60 hover:text-neutral-900 dark:hover:bg-white/10"
+                className="inline-flex items-center gap-1 rounded-md border border-neutral-200/90 bg-white px-2 py-1 text-[11px] font-medium text-neutral-700 shadow-2xs transition-colors hover:border-neutral-300 hover:text-neutral-950 dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
                 title="New Discussion"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-3 w-3" />
+                <span>New</span>
               </button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
-              {activeDeskItems.map((item) => {
-                const active = item.conversationId === conversationId;
+
+            <div className="min-h-0 flex-1 overflow-y-auto px-2.5 py-2.5">
+              {activeDeskItems.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-neutral-200 px-4 py-8 text-center dark:border-white/10">
+                  <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">No active discussions</p>
+                  <p className="mt-1 text-[11px] text-neutral-400 dark:text-neutral-500">
+                    Start one to think through ideas with your agents.
+                  </p>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-1.5">
+                  {activeDeskItems.map((item) => {
+                    const active = item.conversationId === conversationId;
+                    const status = item.deskStatus ?? 'needs_you';
+                    const docCount = item.linkedPageIds?.length ?? 0;
+                    const statusDot =
+                      status === 'running'
+                        ? 'animate-pulse bg-emerald-500'
+                        : status === 'to_review'
+                          ? 'bg-blue-500'
+                          : 'bg-amber-500';
+                    const statusLabel =
+                      status === 'running' ? 'Running' : status === 'to_review' ? 'To review' : 'Needs you';
+                    return (
+                      <button
+                        key={item.conversationId}
+                        type="button"
+                        onClick={() =>
+                          navigate(`/s/${encodeURIComponent(space)}/desk/${encodeURIComponent(item.conversationId)}`)
+                        }
+                        className={`group flex w-full flex-col gap-2 rounded-xl border p-3 text-left transition-all ${
+                          active
+                            ? 'border-neutral-300/90 bg-white shadow-xs dark:border-white/15 dark:bg-white/[0.08]'
+                            : 'border-transparent bg-transparent hover:border-neutral-200/80 hover:bg-white/70 dark:hover:border-white/10 dark:hover:bg-white/[0.04]'
+                        }`}
+                      >
+                        <div className="flex items-start gap-2">
+                          <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${statusDot}`} aria-hidden="true" />
+                          <span
+                            className={`min-w-0 flex-1 line-clamp-2 text-[13px] leading-snug ${
+                              active
+                                ? 'font-semibold text-neutral-950 dark:text-white'
+                                : 'font-medium text-neutral-700 group-hover:text-neutral-950 dark:text-neutral-200 dark:group-hover:text-white'
+                            }`}
+                          >
+                            {item.title || 'Untitled discussion'}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 pl-4 text-[11px] text-neutral-400 dark:text-neutral-500">
+                          <div className="flex items-center gap-2">
+                            <span>{statusLabel}</span>
+                            {docCount > 0 && (
+                              <span className="inline-flex items-center gap-1 rounded bg-neutral-100 px-1.5 py-px text-[10.5px] text-neutral-500 dark:bg-white/[0.07] dark:text-neutral-400">
+                                <FileText className="h-2.5 w-2.5" />
+                                {docCount}
+                              </span>
+                            )}
+                          </div>
+                          <span className="tabular-nums">{formatShortTime(item.updatedAt)}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {(() => {
+                const doneItems = (deskQuery.data?.items ?? []).filter((i) => i.deskStatus === 'done');
+                if (doneItems.length === 0) return null;
                 return (
-                  <button
-                    key={item.conversationId}
-                    type="button"
-                    onClick={() =>
-                      navigate(`/s/${encodeURIComponent(space)}/desk/${encodeURIComponent(item.conversationId)}`)
-                    }
-                    className={`mb-0.5 flex w-full flex-col rounded-md px-2.5 py-2 text-left transition-colors ${
-                      active
-                        ? 'bg-white text-neutral-950 shadow-xs ring-1 ring-neutral-200/90 dark:bg-white/10 dark:text-white dark:ring-white/10'
-                        : 'text-neutral-600 hover:bg-neutral-200/50 dark:text-neutral-300 dark:hover:bg-white/5'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5 text-[12px] font-medium leading-snug">
-                      {item.kind === 'session' ? (
-                        <Zap className="h-3 w-3 shrink-0 text-emerald-600" />
-                      ) : (
-                        <MessageSquare className="h-3 w-3 shrink-0 text-blue-600" />
-                      )}
-                      <span className="truncate">{item.title || 'Untitled'}</span>
-                    </div>
-                  </button>
+                  <div className="mt-4 border-t border-neutral-200/60 pt-3 dark:border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => setShowDoneInRail((v) => !v)}
+                      className="flex w-full items-center justify-between px-2 py-1 text-[11px] font-medium text-neutral-400 hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300"
+                    >
+                      <span>Archived ({doneItems.length})</span>
+                      <span>{showDoneInRail ? 'Hide' : 'Show'}</span>
+                    </button>
+                    {showDoneInRail && (
+                      <div className="mt-1 flex flex-col gap-1">
+                        {doneItems.map((item) => {
+                          const active = item.conversationId === conversationId;
+                          return (
+                            <button
+                              key={item.conversationId}
+                              type="button"
+                              onClick={() =>
+                                navigate(`/s/${encodeURIComponent(space)}/desk/${encodeURIComponent(item.conversationId)}`)
+                              }
+                              className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] transition-colors ${
+                                active
+                                  ? 'bg-white font-medium text-neutral-900 shadow-2xs dark:bg-white/10 dark:text-white'
+                                  : 'text-neutral-500 hover:bg-white/60 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-white/[0.04]'
+                              }`}
+                            >
+                              <span className="min-w-0 flex-1 truncate">{item.title || 'Untitled discussion'}</span>
+                              <span className="shrink-0 text-[10.5px] tabular-nums text-neutral-400">
+                                {formatShortTime(item.updatedAt)}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 );
-              })}
+              })()}
             </div>
           </aside>
         )}
