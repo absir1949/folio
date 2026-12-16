@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate, matchPath } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { ChevronUp, Loader2, Minus, RotateCcw, Send, Settings, Shield, Sparkles, Square, Wand2, X } from 'lucide-react';
+import { ChevronUp, Loader2, Send, Settings, Shield, Sparkles, Square, Wand2, X } from 'lucide-react';
 import type { AssistantFeedbackRating, AssistantMessage, AssistantRunMode } from '@shared/contracts';
 import { api } from '../api';
 import { useAssistantRun } from './runState';
@@ -38,64 +38,6 @@ export interface AssistantPanelProps {
   onAskHandled?: (id: number) => void;
 }
 
-// sessionStorage (not localStorage): "survive a reload" per the
-// brief, deliberately scoped to the tab — a stale conversation id carried
-// forever across every future tab/session isn't worth the persistence.
-const CONVERSATION_STORAGE_KEY = 'folio:assistant:conversationId';
-
-function readStoredConversationId(): string | null {
-  try {
-    return sessionStorage.getItem(CONVERSATION_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function storeConversationId(id: string | null) {
-  try {
-    if (id) sessionStorage.setItem(CONVERSATION_STORAGE_KEY, id);
-    else sessionStorage.removeItem(CONVERSATION_STORAGE_KEY);
-  } catch {
-    // Storage full/unavailable (private mode) — state still works in-memory for this session.
-  }
-}
-
-function segmentClass(active: boolean): string {
-  return `flex-1 rounded px-2.5 py-1 text-xs font-medium transition-colors ${
-    active
-      ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-600 dark:text-neutral-50'
-      : 'text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200'
-  }`;
-}
-
-/**
- * The "Ask AI" chat panel — opened from Sidebar (which owns the open/close
- * state), floating above it bottom-left. Ported from a sibling project's
- * assistant-widget.tsx, trimmed to Folio's slimmer contract: no file
- * attachments, explain mode or element picker — just Ask/Agent + streamed
- * text. Completed assistant replies render as sanitized markdown (see
- * chatMarkdown.ts's own minimal unified pipeline — deliberately not
- * web/src/markdown's <Markdown>, to avoid its mentionable-list fetch firing
- * on every message for a `space`/`pagePath` this panel doesn't really have a
- * stable one of); the in-progress streaming bubble uses the same renderer
- * (AssistantStreamingContent: deferred + memoized, so links are links while the
- * text arrives), and user messages are always plain text.
- *
- * The actual run — starting it, subscribing to its NDJSON events, surviving
- * disconnects/F5/navigation — lives in useAssistantRun() (runState.tsx),
- * shared with the Sidebar button's spinner. This component is purely
- * conversation UI: which conversation is shown, the message list, the
- * composer, and reflecting that hook's live streamText/step/reconnecting.
- */
-
-/**
- * Where the visible sidebar ends (viewport px), or 0 when it's hidden
- * (collapsed on desktop, or the <md drawer). The panel docks just right of
- * it so the page tree stays clickable while the chat is open — the owner
- * navigates page-to-page with the panel up. Measured from the DOM
- * (Sidebar's own width/collapse state lives there) via ResizeObserver, so it
- * follows drag-resize and collapse without prop plumbing across the app.
- */
 const QUICK_PROMPTS = [
   "What's waiting for me on Desk?",
   "Summarize today's journal",
@@ -112,43 +54,21 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
   const navigate = useNavigate();
   const pageId = useActivePageId();
   const currentPath = location.pathname;
+  const panelRef = useRef<HTMLElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform ?? navigator.userAgent);
   const shortcut = isMac ? '⌘I' : 'Ctrl+I';
   // Mounted above the route tree (AssistantHost), so the space comes from the
   // URL rather than from a Sidebar prop — null outside /s/<space>/…
   const space = matchPath('/s/:space/*', currentPath)?.params.space ?? matchPath('/s/:space', currentPath)?.params.space ?? null;
-  // `.agent` rules indicator (owner spec, 21.09.2026; widened 22.09.2026) —
-  // shares the ['spaces'] cache with Sidebar/SpaceSwitcher (no extra
-  // request). `agentRules` is present for every MEMBER once the space has
-  // any `.agent` pages; only its `path` is admin-only (server/routes.ts's
-  // GET /api/spaces) — the render below picks link-vs-plain-text on that.
   const { data: spacesData } = useQuery({ queryKey: ['spaces'], queryFn: api.listSpaces });
   const agentRules = space ? spacesData?.spaces.find((s) => s.slug === space)?.agentRules : undefined;
 
-  const [conversationId, setConversationId] = useState<string | null>(readStoredConversationId);
-  const [startNew, setStartNew] = useState(false);
   const [pendingMessages, setPendingMessages] = useState<AssistantMessage[]>([]);
   const [draft, setDraft] = useState('');
-  // Owner (17.09): Agent is the default mode — Ask stays one click away. The
-  // assistant is mostly asked to CHANGE pages, and starting in Ask meant every
-  // such request had to be re-sent after switching.
-  // The minimized state is remembered between sessions — like the fact of the panel being open.
-  const [minimized, setMinimized] = useLocalStorage('folio:assistant-minimized', false);
-  const [runMode, setRunMode] = useState<AssistantRunMode>('agent');
-  // Covers the gap between clicking send and run.start()'s POST resolving —
-  // run.isRunning only flips once the server has actually accepted the run,
-  // so without this the conversation query could refetch (and briefly show
-  // stale data) in that window. Mirrors the old code's synchronous
-  // setIsRunning(true) before its network call.
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  // The conversation that holds a writing-rules check (set by `send`), so its findings can be handed to Agent mode.
   const [writingRulesCheck, setWritingRulesCheck] = useState<{ conversationId: string; pageId: string; title: string } | null>(null);
-  // Survey card: `engagedSurveyId` keeps it on screen after the first answer
-  // (the server stops reporting the survey as due at once, but the optional
-  // comment step and the "Thanks!" line still follow); `finishedSurveyIds`
-  // stops it coming back from a stale cached `surveyDue` in the meantime.
   const [engagedSurveyId, setEngagedSurveyId] = useState<string | null>(null);
   const [finishedSurveyIds, setFinishedSurveyIds] = useState<string[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -156,10 +76,10 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
 
   // Per space: a space admin's shared key (source 'space') exists only while the chat is opened in that space.
   const settings = useQuery({ queryKey: ['assistant', 'settings', space], queryFn: () => api.getAssistantSettings(space) });
-  // Single continuous Orbia Steward conversation (never mixes with Desk Discussions).
+  // Single continuous Orbia Steward conversation — always queries `steward=1`, never a Desk Discussion.
   const conversation = useQuery({
-    queryKey: ['assistant', 'chat', 'steward', conversationId ?? 'default'],
-    queryFn: () => (conversationId ? api.getAssistantConversation(conversationId) : api.getStewardConversation()),
+    queryKey: ['assistant', 'chat', 'steward'],
+    queryFn: () => api.getStewardConversation(),
     enabled: !isSubmitting,
   });
 
@@ -176,14 +96,27 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
 
   // Auto-focus the composer when summoned via Cmd/Ctrl+I or the bottom-right launcher.
   useEffect(() => {
-    if (open && !minimized) {
+    if (open) {
       requestAnimationFrame(() => textareaRef.current?.focus());
     }
-  }, [open, minimized]);
+  }, [open]);
+
+  // Dismiss cleanly when clicking outside the popup (unless a nested settings modal is open).
+  useEffect(() => {
+    if (!open || settingsOpen) return;
+    function onPointerDown(event: PointerEvent) {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (panelRef.current?.contains(target)) return;
+      onClose();
+    }
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [open, settingsOpen, onClose]);
 
   // Only mirror a run when it belongs to this steward stream (so background Desk
   // Discussions do not hijack the Orbia companion popup).
-  const stewardConversationId = conversationId ?? conversation.data?.conversationId ?? null;
+  const stewardConversationId = conversation.data?.conversationId ?? null;
   const isStewardRun = Boolean(
     run.isRunning &&
       run.activeRun &&
@@ -221,26 +154,21 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [pendingMessages, conversation.data?.messages, run.isRunning, run.streamText]);
 
-  // `apiKeyConfigured` is "a run resolves a route" (the server uses the same resolution as a run, so a Claude-only user is ready
-  // without the Cursor key); a provider that is merely connected is not enough: it may be unusable for the chosen model or site.
   const ready = Boolean(settings.data && settings.data.runtimeAvailable && settings.data.apiKeyConfigured);
-  const storedMessages = startNew ? [] : (conversation.data?.messages ?? []);
+  const storedMessages = conversation.data?.messages ?? [];
   const messages = useMemo(() => [...storedMessages, ...pendingMessages], [storedMessages, pendingMessages]);
-  const activeConversationId = conversationId ?? conversation.data?.conversationId ?? null;
-  // An open conversation keeps its own model; the "via host" line follows that route, not the model selected in settings.
-  const chatModelDiffers = Boolean(!startNew && conversation.data?.conversationId && conversation.data.model && settings.data?.model && conversation.data.model !== settings.data.model);
-  const ownRoute = !startNew && conversation.data?.conversationId && conversation.data.model;
+  const activeConversationId = conversation.data?.conversationId ?? null;
+  const chatModelDiffers = Boolean(conversation.data?.conversationId && conversation.data.model && settings.data?.model && conversation.data.model !== settings.data.model);
+  const ownRoute = Boolean(conversation.data?.conversationId && conversation.data.model);
   const routeModel = ownRoute ? conversation.data?.routeModel : settings.data?.routeModel;
   const routeHost = ownRoute ? conversation.data?.endpointHost : settings.data?.endpointHost;
-  // The panel became visible or its conversation changed: let the server get ready (no model call; useAssistantWarm.ts).
-  useAssistantWarm({ open, ready, conversationId: startNew ? null : activeConversationId, runMode, space, pageId: pageId ?? null, currentPath });
+  // The panel became visible: let the server get ready (no model call; useAssistantWarm.ts).
+  useAssistantWarm({ open, ready, conversationId: activeConversationId, runMode: 'agent', space, pageId: pageId ?? null, currentPath });
   const dueSurveyId = conversation.data?.surveyDue?.afterMessageId ?? null;
-  // Only for the latest answer: a cached `surveyDue` from before a newer message must not resurface.
   const surveyId =
     engagedSurveyId ?? (dueSurveyId && !finishedSurveyIds.includes(dueSurveyId) && messages[messages.length - 1]?.id === dueSurveyId ? dueSurveyId : null);
-  const surveyConversationId = startNew ? null : activeConversationId;
+  const surveyConversationId = activeConversationId;
   const showSurvey = Boolean(surveyId && surveyConversationId && !busy);
-  // Ratings of messages kept in local state (a just-finished run's answer, shown until the refetch lands).
   const feedback = useAssistantFeedback((messageId, rating) =>
     setPendingMessages((current) => current.map((m) => (m.id === messageId ? { ...m, feedback: rating } : m))),
   );
@@ -250,16 +178,6 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
   }
   const runElapsed = useRunElapsed(run.isRunning, run.step, run.streamText);
   const status = runStepParts(t, run.step, runElapsed);
-
-  function resetStewardContext() {
-    if (busy) return;
-    setStartNew(true);
-    setConversationId(null);
-    storeConversationId(null);
-    setPendingMessages([]);
-    setEngagedSurveyId(null);
-    setDraft('');
-  }
 
   async function stop() {
     const partial = run.streamText;
@@ -272,22 +190,10 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
     await run.stop();
   }
 
-  /**
-   * Sends `message` as a run. `fresh` starts a new conversation (a check of one page should not be tangled with
-   * an old chat); `check` remembers that this conversation holds a writing-rules check, for "Fix with Agent".
-   */
-  async function send(message: string, mode: AssistantRunMode, opts: { fresh?: boolean; displayMessage?: string; check?: { pageId: string; title: string } } = {}): Promise<boolean> {
-    const fresh = opts.fresh ?? startNew;
+  async function send(message: string, mode: AssistantRunMode = 'agent', opts: { fresh?: boolean; displayMessage?: string; check?: { pageId: string; title: string } } = {}): Promise<boolean> {
     const now = new Date().toISOString();
     const optimistic: AssistantMessage = { id: `optimistic-${Date.now()}`, role: 'user', content: opts.displayMessage ?? message, createdAt: now };
-    if (fresh) {
-      setPendingMessages([optimistic]);
-      setEngagedSurveyId(null);
-      setStartNew(true);
-    } else {
-      setPendingMessages((current) => [...current, optimistic]);
-    }
-    setRunMode(mode);
+    setPendingMessages((current) => [...current, optimistic]);
     setIsSubmitting(true);
     try {
       const res = await run.start({
@@ -295,19 +201,16 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
         ...(opts.displayMessage ? { displayMessage: opts.displayMessage } : {}),
         runMode: mode,
         kind: 'steward',
-        conversationId: fresh ? null : activeConversationId,
-        startNew: fresh,
+        conversationId: activeConversationId,
+        startNew: false,
         currentPath,
         space,
         pageId: pageId ?? null,
       });
-      setStartNew(false);
-      setConversationId(res.conversationId);
-      storeConversationId(res.conversationId);
       setWritingRulesCheck(opts.check ? { conversationId: res.conversationId, ...opts.check } : null);
+      void queryClient.invalidateQueries({ queryKey: ['assistant', 'chat', 'steward'] });
       return true;
     } catch (error) {
-      // The run never started server-side — drop the optimistic bubble, it was never sent.
       setPendingMessages((current) => current.filter((m) => m.id !== optimistic.id));
       showToast(errorText(error, 'assistant.chat.sendFailed'));
       return false;
@@ -320,7 +223,7 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
     const message = draft.trim();
     if (!message || busy || !ready) return;
     setDraft('');
-    await send(message, runMode);
+    await send(message, 'agent');
   }
 
   // A request from elsewhere in the app (the page header's "Check against writing rules"): sent as soon as the
@@ -363,13 +266,12 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
 
   return (
     <section
+      ref={panelRef}
       role="dialog"
       aria-label="Orbia"
       data-report-exclude=""
       hidden={!open}
-      className={`ph-no-capture fixed bottom-5 right-5 z-[70] flex w-[430px] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-2xl max-md:inset-x-2 max-md:bottom-2 max-md:w-auto dark:border-neutral-700/90 dark:bg-neutral-900 ${
-        minimized ? 'h-[52px]' : 'h-[min(82vh,760px)] max-md:h-[min(70vh,680px)]'
-      }`}
+      className="ph-no-capture fixed bottom-5 right-5 z-[70] flex h-[min(78vh,680px)] w-[420px] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-2xl max-md:inset-x-2 max-md:bottom-2 max-md:h-[min(70vh,640px)] max-md:w-auto dark:border-neutral-700/90 dark:bg-neutral-900"
     >
       <div className="flex shrink-0 items-center gap-2 border-b border-neutral-200 px-3 py-2.5 dark:border-neutral-800">
         <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-xs">
@@ -389,25 +291,6 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
             </kbd>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={resetStewardContext}
-          disabled={busy}
-          aria-label="Fresh context"
-          title="Start a fresh context"
-          className="shrink-0 rounded p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 disabled:opacity-40 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
-        >
-          <RotateCcw size={14} />
-        </button>
-        <button
-          type="button"
-          onClick={() => setMinimized((v) => !v)}
-          aria-label={minimized ? t('assistant.chat.expand') : t('assistant.chat.minimize')}
-          title={minimized ? t('assistant.chat.expand') : t('assistant.chat.minimize')}
-          className="shrink-0 rounded p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-        >
-          {minimized ? <ChevronUp size={15} /> : <Minus size={15} />}
-        </button>
         <button
           type="button"
           onClick={onClose}
@@ -460,7 +343,7 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
                       <button
                         key={prompt}
                         type="button"
-                        onClick={() => void send(prompt, runMode)}
+                        onClick={() => void send(prompt, 'agent')}
                         className="rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-xs text-neutral-600 transition-colors hover:border-violet-300 hover:bg-violet-50/50 hover:text-neutral-900 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300 dark:hover:border-violet-600/60 dark:hover:text-white"
                       >
                         {prompt}
@@ -511,7 +394,7 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
                   </div>
                 );
               })}
-              {!run.isRunning && run.runError && !startNew && run.runError.conversationId === activeConversationId && (
+              {!run.isRunning && run.runError && run.runError.conversationId === activeConversationId && (
                 <div role="alert" className="mr-auto max-w-[88%] rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
                   {runErrorText(t, run.runError)}
                 </div>
@@ -599,36 +482,13 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
             }}
             className="shrink-0 border-t border-neutral-200 p-2.5 dark:border-neutral-800"
           >
-            <div className="mb-2 flex items-center gap-2">
-              <div className="flex gap-0.5 rounded-md bg-neutral-100 p-0.5 dark:bg-neutral-800">
-                <button
-                  type="button"
-                  disabled={busy}
-                  title={t('assistant.chat.modeHints.ask')}
-                  onClick={() => setRunMode('ask')}
-                  className={segmentClass(runMode === 'ask')}
-                >
-                  {t('assistant.chat.modes.ask')}
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  title={t('assistant.chat.modeHints.agent')}
-                  onClick={() => setRunMode('agent')}
-                  className={segmentClass(runMode === 'agent')}
-                >
-                  {t('assistant.chat.modes.agent')}
-                </button>
-              </div>
-              <span className="ml-auto truncate text-[11px] text-neutral-400">{t(`assistant.chat.modeHints.${runMode}`)}</span>
-            </div>
             {routeHost && (
-              <p className="mb-2 truncate text-[11px] text-neutral-400" title={t('assistant.chat.routeViaHint')}>
+              <p className="mb-1.5 truncate text-[11px] text-neutral-400" title={t('assistant.chat.routeViaHint')}>
                 {t('assistant.chat.routeVia', { model: routeModel ?? '', host: routeHost })}
               </p>
             )}
             {chatModelDiffers && (
-              <p className="mb-2 text-[11px] text-neutral-500 dark:text-neutral-400">
+              <p className="mb-1.5 text-[11px] text-neutral-500 dark:text-neutral-400">
                 {t('assistant.chat.modelDiffers', { current: conversation.data?.routeModel ?? conversation.data?.model ?? '', selected: settings.data?.routeModel ?? settings.data?.model ?? '' })}
               </p>
             )}
@@ -645,21 +505,20 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
                     void submit();
                   }
                 }}
-                placeholder={t('assistant.chat.placeholder')}
-                aria-label={t('assistant.chat.placeholder')}
-                className="min-h-16 max-h-40 flex-1 resize-none rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm outline-none focus:border-neutral-500 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                placeholder="Ask Orbia anything..."
+                aria-label="Ask Orbia anything..."
+                className="min-h-14 max-h-36 flex-1 resize-none rounded-xl border border-neutral-200 bg-neutral-50/60 px-3 py-2 text-sm outline-none focus:border-neutral-400 focus:bg-white disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-800/50 dark:text-neutral-100 dark:focus:border-neutral-500 dark:focus:bg-neutral-900"
               />
               <button
                 type="submit"
                 disabled={!draft.trim() || busy}
                 aria-label={t('assistant.chat.send')}
                 title={t('assistant.chat.send')}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-neutral-900 text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-neutral-900 text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900"
               >
                 <Send size={15} />
               </button>
             </div>
-            <p className="mt-1.5 text-[11px] leading-tight text-neutral-400 dark:text-neutral-500">{t('assistant.chat.privacyNote')}</p>
           </form>
         </>
       )}
