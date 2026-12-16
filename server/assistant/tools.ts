@@ -132,7 +132,7 @@ export const CREATE_DISCUSSION_TOOL = 'create_discussion';
 function buildReportUnansweredTool(user: User, context: AssistantToolContext): SDKCustomTool {
   return {
     description:
-      'Report a user question that the available Folio pages could not answer, or that you answered without confidence ' +
+      'Report a user question that the available Orbia pages could not answer, or that you answered without confidence ' +
       '(inferred, contradictory or outdated pages). Call it at most once per question, then continue answering the user. ' +
       'This is for the documentation owners; it is not shown to the user.',
     inputSchema: {
@@ -148,7 +148,7 @@ function buildReportUnansweredTool(user: User, context: AssistantToolContext): S
           type: 'string',
           description:
             'What is missing or unclear in the documentation, in one or two short sentences. It is rendered as Markdown for the documentation owners: ' +
-            'link each Folio page you actually opened in this run that is related to the gap, as [<title>](/s/<space>/p/<id>) ' +
+            'link each Orbia page you actually opened in this run that is related to the gap, as [<title>](/s/<space>/p/<id>) ' +
             '(the same relative links as in your answers; take space and id from the tool results). Never invent a link and never link a page you did not read in this run.',
         },
       },
@@ -190,7 +190,7 @@ function buildReportUnansweredTool(user: User, context: AssistantToolContext): S
 async function buildReadSkillTool(): Promise<SDKCustomTool> {
   const names = await listAssistantSkillNames();
   return {
-    description: 'Returns the working instructions of one skill (how to use the Folio tools, page syntax, boards, data tables, forms, bases). Call it once per conversation for the skill the task needs.',
+    description: 'Returns the working instructions of one skill (how to use the Orbia tools, page syntax, boards, data tables, forms, bases). Call it once per conversation for the skill the task needs.',
     inputSchema: {
       type: 'object',
       properties: { name: { type: 'string', enum: names, description: 'Skill name.' } },

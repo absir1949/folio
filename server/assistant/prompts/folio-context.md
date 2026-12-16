@@ -1,4 +1,4 @@
-# Folio context for the agent
+# Orbia context for the agent
 
 Live data always matters more than this description and is read through the
 tools of the `folio-mcp` skill. This file is only a map of entities, to find
