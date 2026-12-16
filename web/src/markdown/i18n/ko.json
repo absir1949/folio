@@ -5,13 +5,13 @@
     "fallback": "페이지 트리"
   },
   "base": {
-    "unavailable": "베이스 보기는 Folio에 로그인한 사용자에게만 표시됩니다"
+    "unavailable": "베이스 보기는 Orbia에 로그인한 사용자에게만 표시됩니다"
   },
   "form": {
     "loading": "양식 불러오는 중…",
     "notFound": "양식을 찾을 수 없습니다",
     "fallback": "양식",
-    "publicUnavailable": "양식은 Folio 안에서만 작성할 수 있습니다"
+    "publicUnavailable": "양식은 Orbia 안에서만 작성할 수 있습니다"
   },
   "alerts": {
     "note": "참고",

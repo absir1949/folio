@@ -5,13 +5,13 @@
     "fallback": "ページツリー"
   },
   "base": {
-    "unavailable": "ベースのビューは、Folioにサインインしている閲覧者にのみ表示されます"
+    "unavailable": "ベースのビューは、Orbiaにサインインしている閲覧者にのみ表示されます"
   },
   "form": {
     "loading": "フォームを読み込み中…",
     "notFound": "フォームが見つかりません",
     "fallback": "フォーム",
-    "publicUnavailable": "フォームはFolio内でのみ入力できます"
+    "publicUnavailable": "フォームはOrbia内でのみ入力できます"
   },
   "alerts": {
     "note": "メモ",

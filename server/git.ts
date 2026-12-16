@@ -26,8 +26,8 @@ const execFileAsync = promisify(execFile);
 const GIT_TIMEOUT_MS = 60_000;
 const MAX_BUFFER = 64 * 1024 * 1024;
 
-/** Committer identity is always Folio's own — DEV-PLAN: never write a real user's identity into the clone's config. Author (a real person) is passed per-call via `--author`/`GIT_AUTHOR_*`. */
-const FOLIO_COMMITTER = { name: 'Folio', email: 'folio@instance' };
+/** Committer identity is always Orbia's own — DEV-PLAN: never write a real user's identity into the clone's config. Author (a real person) is passed per-call via `--author`/`GIT_AUTHOR_*`. */
+const FOLIO_COMMITTER = { name: 'Orbia', email: 'orbia@instance' };
 
 export interface GitIdentity {
   name: string;

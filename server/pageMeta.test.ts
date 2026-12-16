@@ -49,7 +49,7 @@ describe('pageMeta.ts — link-preview meta in index.html', () => {
     expect(html).toContain('<meta property="og:image:height" content="630" />');
     expect(html).toContain('<meta property="og:url" content="https://wiki.example.com/" />');
     expect(html).toContain('<meta property="og:type" content="website" />');
-    expect(html).toContain('<meta property="og:site_name" content="Folio" />');
+    expect(html).toContain('<meta property="og:site_name" content="Orbia" />');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
     expect(html).toContain('<meta name="twitter:image" content="https://wiki.example.com/og/og-folio.png" />');
     expect(html).not.toContain('content="old"');

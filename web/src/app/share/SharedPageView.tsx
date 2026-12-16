@@ -120,7 +120,7 @@ export function SharedPageView() {
           className="flex shrink-0 items-center gap-1.5 text-sm font-semibold tracking-tight text-neutral-900 dark:text-neutral-100"
         >
           <img src="/favicon.svg" alt="" aria-hidden="true" className="h-4 w-4" />
-          Folio
+          Orbia
         </a>
         <WhatIsFolio />
         {data && (
@@ -387,7 +387,7 @@ function WhatIsFolio() {
         <span className="block w-max max-w-[20rem] rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-neutral-700 shadow-md dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
           <span className="block">{t('share.public.whatIsTagline')}</span>
           <a href={FOLIO_PRODUCT_URL} target="_blank" rel="noopener" className="mt-0.5 block text-blue-600 hover:underline dark:text-blue-400">
-            foliowiki.online
+            github.com/absir1949/orbia
           </a>
         </span>
       </span>

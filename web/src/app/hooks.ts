@@ -70,7 +70,7 @@ export function useDebouncedValue<T>(value: T, delayMs: number): T {
 export function useDocumentTitle(title: string | undefined, enabled = true) {
   useEffect(() => {
     if (!enabled) return;
-    document.title = title ? `${title} · Folio` : 'Folio';
+    document.title = title ? `${title} · Orbia` : 'Orbia';
   }, [title, enabled]);
 
   useEffect(() => {

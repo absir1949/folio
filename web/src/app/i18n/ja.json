@@ -1,18 +1,18 @@
 {
   "_language": "日本語",
   "newVersion": {
-    "message": "Folioの新しいバージョンが利用できます。",
+    "message": "Orbiaの新しいバージョンが利用できます。",
     "reload": "再読み込み",
     "dismiss": "閉じる"
   },
   "auth": {
     "loading": "読み込み中…",
-    "connectionError": "Folioサーバーに接続できませんでした。",
+    "connectionError": "Orbiaサーバーに接続できませんでした。",
     "retry": "再試行",
     "name": "名前",
     "password": "パスワード",
     "login": {
-      "title": "Folioにログイン",
+      "title": "Orbiaにログイン",
       "subtitle": "続行するにはログインしてください。",
       "failed": "ログインできませんでした",
       "loggingIn": "ログイン中…",
@@ -27,12 +27,12 @@
         "domain": "このサインインは、ご利用の組織のメールドメインでのみ利用できます。",
         "unverified": "メールアドレスがIDプロバイダーで確認されていません。別の方法でサインインしてください。",
         "disabled": "このアカウントは無効です。",
-        "noAccount": "Folioアカウントがまだありません。管理者に招待を依頼してください。",
+        "noAccount": "Orbiaアカウントがまだありません。管理者に招待を依頼してください。",
         "noEmail": "IDプロバイダーからメールアドレスが送信されませんでした。管理者にサインイン設定の確認を依頼してください。",
         "linkUnverified": "このメールアドレスのアカウントは既に存在しますが、IDプロバイダーがメールを確認していないため連携できません。管理者に連絡してください。",
         "linkNotAuthoritative": "このサインインプロバイダーは、アカウント連携用のメールアドレス確認を行う信頼済みプロバイダーではありません。管理者に連絡してください。",
         "linkDomain": "このメールアドレスのアカウントは既に存在し、このプロバイダー経由では連携できません。通常の方法でサインインするか、管理者に連絡してください。",
-        "alreadyLinked": "このFolioアカウントは、このプロバイダーの別のアカウントに既に連携されています。管理者に連絡してください。",
+        "alreadyLinked": "このOrbiaアカウントは、このプロバイダーの別のアカウントに既に連携されています。管理者に連絡してください。",
         "invite": "招待は無効になっています。",
         "inviteEmail": "招待は別のメールアドレスに送信されました。",
         "denied": "IDプロバイダーでサインインがキャンセルされました。",
@@ -54,7 +54,7 @@
     },
     "setup": {
       "title": "初回セットアップ",
-      "subtitle": "これは新しいFolioインスタンスです。管理者アカウントを作成して始めましょう。",
+      "subtitle": "これは新しいOrbiaインスタンスです。管理者アカウントを作成して始めましょう。",
       "passwordLabel": "パスワード（8文字以上）",
       "failed": "アカウントを作成できませんでした",
       "creating": "作成中…",
@@ -217,7 +217,7 @@
     "requiresRole": "このスペースで「{{role}}」以上のロールが必要です。",
     "requiresRolePage": "このページのスペースで「{{role}}」以上のロールが必要です。",
     "requiresSpaceAdmin": "このスペースの管理者ロールが必要です。",
-    "requiresInstanceAdmin": "Folio管理者権限が必要です。",
+    "requiresInstanceAdmin": "Orbia管理者権限が必要です。",
     "tokenWriteScope": "このアクセストークンは読み取り専用です。",
     "demoDisabled": "公開デモでは無効です。",
     "notViaToken": "この操作はAPIトークンでは利用できません。アプリにサインインしてください。",
@@ -233,7 +233,7 @@
     "trashItemNotFound": "その項目はゴミ箱にありません。",
     "inviteInvalid": "この招待は無効です。使用上限に達したか、無効化または期限切れです。",
     "lastSpaceAdmin": "このスペースの最後の管理者です。先に別の管理者を指定してください。",
-    "lastInstanceAdmin": "最後の有効なFolio管理者です。先に別の管理者を指定してください。",
+    "lastInstanceAdmin": "最後の有効なOrbia管理者です。先に別の管理者を指定してください。",
     "pageSlugTaken": "このフォルダーには同じアドレスのページが既にあります。",
     "pageExistsAtDestination": "移動先のフォルダーに同じ名前のページが既にあります。",
     "emailTaken": "このメールアドレスのユーザーは既に存在します。",
@@ -310,7 +310,7 @@
       "deleteFailed": "スペースを削除できませんでした",
       "lastSync": "{{date}} · {{name}}",
       "neverSynced": "未同期",
-      "system": "Folio",
+      "system": "Orbia",
       "members_one": "{{count}}人のメンバー",
       "members_other": "{{count}}人のメンバー"
     }
@@ -325,12 +325,12 @@
       "title": "アクセス権がありません",
       "space": "スペース「{{space}}」にアクセスする権限がありません。",
       "restrictedPage": "このページは特定のメンバーのみ開けます。アクセスをリクエストすると、オーナーに通知されます。",
-      "restrictedPageAdmin": "このページは特定のメンバーのみ開けます。Folio管理者は、自分にアクセス権を付与できます（アクセスログに記録されます）。",
+      "restrictedPageAdmin": "このページは特定のメンバーのみ開けます。Orbia管理者は、自分にアクセス権を付与できます（アクセスログに記録されます）。",
       "generic": "このページにアクセスする権限がありません。"
     },
     "root": {
-      "connectionError": "Folioサーバーに接続できませんでした。サーバーが起動していることを確認して、ページを再読み込みしてください。",
-      "welcome": "Folioへようこそ",
+      "connectionError": "Orbiaサーバーに接続できませんでした。サーバーが起動していることを確認して、ページを再読み込みしてください。",
+      "welcome": "Orbiaへようこそ",
       "noSpacesYet": "スペースはまだありません。最初のスペースを作成して、Wikiを始めましょう。ゼロからでも、既存のGitリポジトリからでも作成できます。",
       "createSpace": "スペースを作成"
     },
@@ -606,7 +606,7 @@
     "createLink": "リンクを作成",
     "public": {
       "pill": "リンクで開いています · {{mode}}",
-      "whatIs": "Folioとは？",
+      "whatIs": "Orbiaとは？",
       "whatIsTagline": "現代のチームのためのAIフレンドリーなWiki",
       "editMode": "編集",
       "viewMode": "閲覧のみ",
@@ -620,11 +620,11 @@
       "requestAccess": "アクセスをリクエスト",
       "accessRequested": "アクセスをリクエストしました",
       "requestFailed": "リクエストを送信できませんでした。もう一度お試しください。",
-      "myFolio": "マイFolio",
+      "myFolio": "マイOrbia",
       "adminBadge": "管理者",
       "bannerRestricted": "このページは特定のユーザーにのみ公開されているため、「{{space}}」スペースのロールでは開けません。オーナーに権限を依頼してください。",
-      "bannerAdmin": "Folio管理者ですが「{{space}}」スペースのメンバーではないため、このページはゲストとして表示されます。",
-      "bannerRestrictedAdmin": "このページは特定のユーザーにのみ公開されています。Folio管理者として自分に権限を付与できます（アクセスログに記録されます）。",
+      "bannerAdmin": "Orbia管理者ですが「{{space}}」スペースのメンバーではないため、このページはゲストとして表示されます。",
+      "bannerRestrictedAdmin": "このページは特定のユーザーにのみ公開されています。Orbia管理者として自分に権限を付与できます（アクセスログに記録されます）。",
       "bannerRestrictedMember": "このページは特定のユーザーにのみ公開されています。アクセスをリクエストすると、オーナーに届きます。",
       "giveMyselfAccess": "自分に権限を付与",
       "giveMyselfAccessFailed": "権限を付与できませんでした。もう一度お試しください。",
@@ -702,7 +702,7 @@
       "label": "公開範囲",
       "changed": "スペースの公開範囲を更新しました。",
       "confirmInstanceTitle": "「{{space}}」をインスタンス全体に公開しますか？",
-      "confirmInstanceBody": "有効なFolioユーザー全員が、招待なしでこのスペースを閲覧できるようになります。編集は明示的なメンバーのみです。",
+      "confirmInstanceBody": "有効なOrbiaユーザー全員が、招待なしでこのスペースを閲覧できるようになります。編集は明示的なメンバーのみです。",
       "confirmPrivateTitle": "「{{space}}」を非公開にしますか？",
       "confirmPrivateBody": "上に挙げた明示的なメンバーだけがこのスペースを閲覧できます。",
       "confirmPublicTitle": "「{{space}}」をインターネットに公開しますか？",
@@ -882,7 +882,7 @@
       "connect": "接続",
       "github": {
         "connect": "GitHubで接続",
-        "connectHint": "GitHubでサインインすると、Folioがgithub.comへのアクセスを保存します。ここに保存済みのgithub.comトークンがある場合は置き換えられます。",
+        "connectHint": "GitHubでサインインすると、Orbiaがgithub.comへのアクセスを保存します。ここに保存済みのgithub.comトークンがある場合は置き換えられます。",
         "connected": "GitHubに接続しました",
         "oauthBadge": "OAuth",
         "oauthBadgeTitle": "GitHubで@{{login}}として接続済み",
@@ -892,7 +892,7 @@
           "exchange": "GitHubが接続を完了しませんでした。もう一度お試しください。",
           "scope": "GitHubがリポジトリへのアクセスを許可しませんでした。",
           "save": "GitHubの接続を保存できませんでした。",
-          "session": "先にFolioにサインインしてから、GitHubに接続してください。",
+          "session": "先にOrbiaにサインインしてから、GitHubに接続してください。",
           "disabled": "このサーバーではGitHubでの接続が設定されていません。",
           "demo": "公開デモではGitHubの接続は無効です。"
         }
@@ -901,7 +901,7 @@
         "github": "GitHub：クラシックトークンにはrepoスコープが必要です。細粒度トークンにはContents（読み取りと書き込み）とMetadata（読み取り）が必要です。",
         "gitlab": "GitLab：トークンにはread_apiとwrite_repositoryスコープが必要です。",
         "createLink": "トークンを作成",
-        "oauthNote": "「GitHubで接続」を使うと、Folioはアカウントがアクセスできるすべてのリポジトリにアクセスできます。細粒度トークンは選択したリポジトリに限定できます。"
+        "oauthNote": "「GitHubで接続」を使うと、Orbiaはアカウントがアクセスできるすべてのリポジトリにアクセスできます。細粒度トークンは選択したリポジトリに限定できます。"
       }
     }
   },
@@ -984,13 +984,13 @@
     "scanSettings": {
       "title": "インデックスとファイル",
       "ignoreLabel": "インデックスに含めない",
-      "ignoreHint": "Folioがスキップする最上位のファイルとフォルダー。1行に1つの名前を入力します。「*」は任意の文字列に一致し、末尾の「/」はフォルダーのみを意味します。ディスク上のファイルは変更されません。",
+      "ignoreHint": "Orbiaがスキップする最上位のファイルとフォルダー。1行に1つの名前を入力します。「*」は任意の文字列に一致し、末尾の「/」はフォルダーのみを意味します。ディスク上のファイルは変更されません。",
       "defaultsLabel": "常にスキップ：",
       "ignorePlaceholder": "Templates/\ndraft-*",
       "invalid": "無効な項目です：{{entry}}。最上位のファイルまたはフォルダーの名前を指定してください（「..」や「/」は使えません）。",
       "tooMany": "最大{{max}}件までです。",
       "lightLabel": "軽量モード（ファイルにIDを書き込まない）",
-      "lightHint": "今後Folioが書き込む内容にのみ適用されます。ファイルに既にあるIDは残ります。",
+      "lightHint": "今後Orbiaが書き込む内容にのみ適用されます。ファイルに既にあるIDは残ります。",
       "lightAlways": "リポジトリのサブフォルダーに紐づくスペースは常に軽量モードです。",
       "rescanNote": "保存するとスペースが再インデックスされます。",
       "save": "保存",
@@ -1009,7 +1009,7 @@
       "label": "スペースメニュー",
       "sync": "同期",
       "siteSettings": "サイトとPDFの設定…",
-      "assistantKey": "Folio AIキー",
+      "assistantKey": "Orbia AIキー",
       "imageStorage": "画像の保存先",
       "scanSettings": "インデックスとファイル…",
       "agentSettings": "AIエージェント…",
@@ -1148,9 +1148,9 @@
       "enterManually": "手動で入力",
       "tokenPlaceholder": "プライベートなhttpsリポジトリ用",
       "multiSpaceHint": "複数のスペースを、異なるルートで同じリポジトリに紐づけられます。",
-      "vaultDetected": "Obsidianのvaultを検出しました。FolioはファイルにIDを書き込まず、.obsidian/と.trash/を無視します",
+      "vaultDetected": "Obsidianのvaultを検出しました。OrbiaはファイルにIDを書き込まず、.obsidian/と.trash/を無視します",
       "lightFootprint": "軽量モード（ファイルにIDを書き込まない）",
-      "lightFootprintHint": "Folioはファイルにidを追加しません。ページIDは独自のデータベースに保持されます。Obsidianのvaultや、プロダクトのリポジトリ内のドキュメントフォルダー向けです。",
+      "lightFootprintHint": "Orbiaはファイルにidを追加しません。ページIDは独自のデータベースに保持されます。Obsidianのvaultや、プロダクトのリポジトリ内のドキュメントフォルダー向けです。",
       "failed": "スペースを作成できませんでした",
       "progress": {
         "preparing": "インポートを準備中…",
@@ -1201,21 +1201,21 @@
     },
     "connected": {
       "title": "接続済みアプリ",
-      "empty": "接続済みのアプリはまだありません。ClaudeまたはChatGPTにFolioをコネクターとして追加すると、ここに表示されます。",
+      "empty": "接続済みのアプリはまだありません。ClaudeまたはChatGPTにOrbiaをコネクターとして追加すると、ここに表示されます。",
       "disconnect": "接続解除",
       "disconnectNamed": "{{name}}の接続を解除",
       "confirmTitle": "このアプリの接続を解除しますか？",
-      "confirmBody": "「{{name}}」は直ちにFolioへアクセスできなくなります。後から再接続できます。",
+      "confirmBody": "「{{name}}」は直ちにOrbiaへアクセスできなくなります。後から再接続できます。",
       "failed": "アプリの接続を解除できませんでした",
       "from": "{{host}}経由",
       "demoNote": "共有デモアカウント：他の訪問者の接続もここに表示され、毎日リセットされます。"
     },
     "chatApps": {
       "title": "チャットアプリ",
-      "hint": "共有したFolioリンクのプレビューを表示するSlackとTeamsのアカウントです。プレビューはあなたの権限で表示されます。",
+      "hint": "共有したOrbiaリンクのプレビューを表示するSlackとTeamsのアカウントです。プレビューはあなたの権限で表示されます。",
       "as": "{{name}}として",
       "confirmTitle": "このチャットアプリの接続を解除しますか？",
-      "confirmBody": "{{name}}で共有したFolioリンクのプレビューは表示されなくなります。{{name}}のプレビューから再接続できます。",
+      "confirmBody": "{{name}}で共有したOrbiaリンクのプレビューは表示されなくなります。{{name}}のプレビューから再接続できます。",
       "failed": "チャットアプリの接続を解除できませんでした"
     },
     "tokenPlaceholder": "<your token>",
@@ -1238,14 +1238,14 @@
     "cropUse": "選択範囲を使用",
     "cropWhole": "ページ全体",
     "shotPrivacy": "スクリーンショットにはページの内容が含まれます。共有したくない情報がないか確認してください。",
-    "privacyShot": "ページのアドレス（クエリを除く）、ページの種類、アプリのバージョン、ブラウザー、添付したスクリーンショットがFolioチームに送信されます。",
+    "privacyShot": "ページのアドレス（クエリを除く）、ページの種類、アプリのバージョン、ブラウザー、添付したスクリーンショットがOrbiaチームに送信されます。",
     "removeImage": "スクリーンショットを削除",
     "tooLarge": "画像が5 MBを超えています。",
     "send": "送信",
     "sending": "送信中…",
     "thanks": "ありがとうございます。報告を送信しました。",
     "failed": "報告を送信できませんでした。しばらくしてからもう一度お試しください。",
-    "privacy": "ページのアドレス（クエリを除く）、ページの種類、アプリのバージョン、ブラウザーがFolioチームに送信されます。ページの本文は含まれません。",
+    "privacy": "ページのアドレス（クエリを除く）、ページの種類、アプリのバージョン、ブラウザーがOrbiaチームに送信されます。ページの本文は含まれません。",
     "attachReplay": "最近の操作の記録を添付（テキストは非表示）",
     "replayWhat": "何が記録されますか？",
     "replayInfo": "このタブで直近1分ほどに行った操作（クリック、スクロール、開いた画面）です。テキスト、フォームの入力欄、画像はすべてプレースホルダーに置き換えられ、ボードの描画は記録されないため、書いた内容や読んだ内容はお使いの端末から出ません。チェックを外すと、記録なしで報告を送信できます。",
@@ -1504,7 +1504,7 @@
   },
   "assistant": {
     "menu": {
-      "label": "Folio AI"
+      "label": "Orbia AI"
     },
     "writingRules": {
       "action": "執筆ルールに照らして確認",
@@ -1517,7 +1517,7 @@
       "fixDisplay": "Agentで修正：提案された書き換えを適用"
     },
     "settings": {
-      "title": "Folio AI",
+      "title": "Orbia AI",
       "source": "キーの取得元",
       "sources": {
         "personal": "自分のキー",
@@ -1528,7 +1528,7 @@
       },
       "keyName": "キー名",
       "connected": "接続済み",
-      "personalDisabled": "このインスタンスでは、管理者が管理する共有Folio AIキーが使われています。",
+      "personalDisabled": "このインスタンスでは、管理者が管理する共有Orbia AIキーが使われています。",
       "personalIgnored": "保存済みの個人キーは無視されます。このインスタンスでは個人キーが無効になっています。",
       "sharedInUse": "共有キーが使われています。ここで接続したキーが優先されます。",
       "runtimeUnavailable": "Cursor SDKにはNode.js 22.13以降が必要です。サーバーのランタイムを更新してください。",
@@ -1658,8 +1658,8 @@
       "outcomeItems": "項目：{{n}}"
     },
     "sharedKey": {
-      "titleInstance": "共有Folio AIキー",
-      "titleSpace": "このスペースのFolio AIキー",
+      "titleInstance": "共有Orbia AIキー",
+      "titleSpace": "このスペースのOrbia AIキー",
       "introInstance": "インスタンス全体で1つのCursorキーを使います。メンバーが個人キーを持たず、スペースにも専用のキーがない場合に使われます。",
       "introSpace": "このスペースで1つのCursorキーを使います。ここでアシスタントと会話するメンバーは、個人キーを接続していない限りこれを使います。",
       "connected": "接続済み：{{name}}",
@@ -1681,7 +1681,7 @@
       "loadFailed": "共有キーを読み込めませんでした。"
     },
     "chat": {
-      "title": "Folio AI",
+      "title": "Orbia AI",
       "shortTitle": "AIに質問",
       "close": "チャットを閉じる",
       "minimize": "最小化",
@@ -1712,7 +1712,7 @@
       "finished": "エージェントが完了しました",
       "reconnecting": "再接続中…",
       "sendFailed": "メッセージを送信できませんでした。もう一度お試しいただくか、設定で接続を確認してください。",
-      "placeholder": "Folioについて質問…",
+      "placeholder": "Orbiaについて質問…",
       "send": "送信",
       "modes": {
         "ask": "Ask",
@@ -1891,7 +1891,7 @@
     "source": {
       "mcp": "外部エージェント",
       "rest": "APIトークン",
-      "assistant": "Folio AI"
+      "assistant": "Orbia AI"
     },
     "status": {
       "stale": "その後ページが変更されました"
@@ -1918,7 +1918,7 @@
   },
   "agentSettings": {
     "title": "AIエージェント",
-    "intro": "AIエージェント（MCPまたはAPI経由の外部クライアント、またはFolio AI）がこのスペースのページを編集したときの動作です。",
+    "intro": "AIエージェント（MCPまたはAPI経由の外部クライアント、またはOrbia AI）がこのスペースのページを編集したときの動作です。",
     "direct": {
       "label": "すぐに編集",
       "hint": "デフォルトです。エージェントの編集は、人の編集と同様にすぐページに反映されます。"
@@ -2011,7 +2011,7 @@
     "progress": "ステップ{{step}} / {{total}}",
     "menuLabel": "ウェルカムツアー",
     "start": {
-      "title": "Folioへようこそ！最初に何を作成しますか？",
+      "title": "Orbiaへようこそ！最初に何を作成しますか？",
       "subtitleFirstRun": "それを中心に最初のスペースを設定します。ほかのことは後からワンクリックでできます。",
       "subtitleTour": "スペース「{{space}}」に追加されます。ほかのことは後からワンクリックでできます。",
       "subtitleReadOnly": "それぞれがどんなものか見てみましょう。作成にはスペースでの編集権限が必要です。",
@@ -2036,7 +2036,7 @@
       "gitAction": "代わりに接続する"
     },
     "features": {
-      "title": "Folioでできること",
+      "title": "Orbiaでできること",
       "subtitle": "チームの知識を1か所に。しかも、データはあなたのものです。",
       "items": {
         "git": {
@@ -2066,8 +2066,8 @@
       }
     },
     "ai": {
-      "title": "Folio AIを知る",
-      "subtitle": "あなたのWikiを理解するアシスタントです。任意機能で、使わなくてもFolioはフルに使えます。",
+      "title": "Orbia AIを知る",
+      "subtitle": "あなたのWikiを理解するアシスタントです。任意機能で、使わなくてもOrbiaはフルに使えます。",
       "items": {
         "ask": {
           "title": "Ask",
@@ -2091,13 +2091,13 @@
         "answer": "「リリースプロセス」ページです。7つのステップがあり、最後はロールバック計画です。",
         "source": "リリースプロセス"
       },
-      "byos": "独自のモデルを利用：アシスタントは、お使いのCursor、Claude、MiniMax、またはOpenAI互換の接続で動作します。アカウントメニューの「Folio AI」からいつでも接続できます。"
+      "byos": "独自のモデルを利用：アシスタントは、お使いのCursor、Claude、MiniMax、またはOpenAI互換の接続で動作します。アカウントメニューの「Orbia AI」からいつでも接続できます。"
     },
     "finish": {
       "doc": "最初のドキュメントを作成",
       "board": "最初のホワイトボードを作成",
       "table": "最初のテーブルを作成",
-      "done": "Folioへ移動",
+      "done": "Orbiaへ移動",
       "creating": "設定中…",
       "failed": "設定を完了できませんでした"
     },
@@ -2185,11 +2185,11 @@
     "closeMenu": "メニューを閉じる",
     "breadcrumbs": "パンくずリスト",
     "signIn": "サインイン",
-    "poweredBy": "Powered by Folio",
-    "formReadOnly": "このフォームに入力できるのはFolio内のみです。送信するにはサインインしてください。",
+    "poweredBy": "Powered by Orbia",
+    "formReadOnly": "このフォームに入力できるのはOrbia内のみです。送信するにはサインインしてください。",
     "notPublic": {
       "title": "このスペースは公開されていません",
-      "hint": "サイトの公開が停止されたか、アドレスが間違っている可能性があります。アカウントをお持ちの場合は、サインインしてFolioで開いてください。"
+      "hint": "サイトの公開が停止されたか、アドレスが間違っている可能性があります。アカウントをお持ちの場合は、サインインしてOrbiaで開いてください。"
     },
     "nav": {
       "home": "スペースのホーム"
@@ -2227,11 +2227,11 @@
       "send": "送信",
       "stop": "停止",
       "newConversation": "新しい会話",
-      "notConfigured": "このサイトではFolio AIがまだ設定されていません。",
+      "notConfigured": "このサイトではOrbia AIがまだ設定されていません。",
       "rateLimited": "質問が多すぎます。数分後にもう一度お試しください。",
       "rateLimitedIn_one": "質問が多すぎます。{{count}}分後にもう一度お試しください。",
       "rateLimitedIn_other": "質問が多すぎます。{{count}}分後にもう一度お試しください。",
-      "poweredBy": "Powered by Folio AI"
+      "poweredBy": "Powered by Orbia AI"
     }
   },
   "publish": {
@@ -2239,8 +2239,8 @@
     "indexingHint": "オフにすると、すべてのページにnoindexが付き、robots.txtでサイトが禁止されます。",
     "primaryHost": "プライマリアドレス",
     "primaryHostHint": "検索エンジンに示す正規のアドレスです。",
-    "primaryHostAuto": "自動（カスタムドメイン、サブドメイン、このFolio上のアドレスの順）",
-    "primaryHostPath": "このFolio上のアドレス",
+    "primaryHostAuto": "自動（カスタムドメイン、サブドメイン、このOrbia上のアドレスの順）",
+    "primaryHostPath": "このOrbia上のアドレス",
     "primaryHostSubdomain": "サブドメイン",
     "primaryHostDomain": "カスタムドメイン",
     "appearanceLink": "サイトの外観、SEO、CSS →",
@@ -2252,21 +2252,21 @@
     "visibility": {
       "heading": "このスペースを閲覧できる人",
       "privateHint": "メンバーとして追加した人のみ。",
-      "instanceHint": "このFolioインスタンスにサインインしているすべてのユーザーが閲覧できます。",
+      "instanceHint": "このOrbiaインスタンスにサインインしているすべてのユーザーが閲覧できます。",
       "publicHint": "インターネット上の誰でも、サインインなしでWebサイトとして閲覧できます。制限付きページと.agentルールは非表示のままです。"
     },
     "site": {
       "heading": "Webサイト",
       "needsPublic": "Webサイトをオンにするには、スペースを公開にしてください。",
-      "pathUrl": "このFolio上のアドレス",
+      "pathUrl": "このOrbia上のアドレス",
       "subdomain": "サブドメイン",
       "subdomainPlaceholder": "my-docs",
       "subdomainInvalid": "小文字の英字、数字、ハイフン（先頭と末尾は不可）。",
       "domain": "カスタムドメイン",
       "domainInvalid": "docs.example.comのようなホスト名を入力してください。",
-      "domainHint": "CNAMEを{{mainHost}}に向け、リバースプロキシでこのホストをFolioにルーティングしてください",
+      "domainHint": "CNAMEを{{mainHost}}に向け、リバースプロキシでこのホストをOrbiaにルーティングしてください",
       "allowDownload": "訪問者によるページのダウンロードを許可（Markdown、PDF、DOCX）",
-      "allowAssistant": "訪問者がこのスペースについてFolio AIに質問することを許可（スペースまたはインスタンスの共有キーを使用）"
+      "allowAssistant": "訪問者がこのスペースについてOrbia AIに質問することを許可（スペースまたはインスタンスの共有キーを使用）"
     }
   },
   "spaceSettings": {
@@ -2303,7 +2303,7 @@
     },
     "publication": {
       "title": "公開",
-      "storedInFolio": "Folioに保存されます（Gitには保存されません）",
+      "storedInFolio": "Orbiaに保存されます（Gitには保存されません）",
       "change": "変更…",
       "visibility": "公開範囲",
       "addresses": "アドレス",
@@ -2345,7 +2345,7 @@
       "editorLabel": "サイトのスタイルシート（CSS）",
       "warnings": "次の部分は記述どおりには適用されません：",
       "hooks": "安定したセレクター",
-      "hooksHint": "これらのフックはFolioのバージョンが変わっても同じです。その他のクラス名は変更される場合があります。",
+      "hooksHint": "これらのフックはOrbiaのバージョンが変わっても同じです。その他のクラス名は変更される場合があります。",
       "preview": "プレビュー",
       "previewTitle": "公開サイトのプレビュー",
       "previewHint": "保存せずに、入力中の下書きを表示します。保存済みのスタイルシートはプレビューでは無効です。",
@@ -2411,7 +2411,7 @@
     "addItemPlaceholder": "追加…",
     "chipRejected": "すでにあるか、ここでは無効な値です",
     "foreign": "外部の値",
-    "foreignHint": "他のツールが書き込んだ値です。Folioはそのまま保持します",
+    "foreignHint": "他のツールが書き込んだ値です。Orbiaはそのまま保持します",
     "types": {
       "text": "テキスト",
       "number": "数値",
@@ -2512,7 +2512,7 @@
     "test": "接続をテスト",
     "testTitle": "テスト：{{slug}}",
     "testWaiting": "ポップアップウィンドウでサインインを完了してください…",
-    "testOk": "プロバイダーから応答がありました。Folioが使用する内容は次のとおりです（作成や連携は行われていません）：",
+    "testOk": "プロバイダーから応答がありました。Orbiaが使用する内容は次のとおりです（作成や連携は行われていません）：",
     "testClaims": "すべてのクレーム",
     "jitHint": "アカウントを持たない人には、初回サインイン時にアカウントが作成されます（パスワードなし、管理者ではありません）。",
     "enforceHint": "許可されたドメインのユーザーはパスワードを使用できません。インスタンス管理者は、監査対象の緊急サインインを/login?localで引き続き利用できます。",
@@ -2526,24 +2526,24 @@
       "on": "オン",
       "off": "オフ",
       "enable": "サインイン時にグループを同期",
-      "enableHint": "「{{claim}}」クレームのグループは、このプロバイダー経由でサインインするたびにFolioのグループメンバーシップになります。手動で追加したメンバーシップは変更されません。",
-      "mode": "IdPグループとFolioグループの対応付け",
+      "enableHint": "「{{claim}}」クレームのグループは、このプロバイダー経由でサインインするたびにOrbiaのグループメンバーシップになります。手動で追加したメンバーシップは変更されません。",
+      "mode": "IdPグループとOrbiaグループの対応付け",
       "modeName": "名前またはスラッグで",
       "modeMapping": "下の表で",
-      "mapping": "表：IdPグループ = Folioグループのスラッグ（1行に1つ）",
+      "mapping": "表：IdPグループ = Orbiaグループのスラッグ（1行に1つ）",
       "createMissing": "まだ存在しないグループを作成",
-      "createMissingHint": "一致しないIdPグループに対してFolioグループが作成され、この種類のプロバイダー由来として記録されます。",
+      "createMissingHint": "一致しないIdPグループに対してOrbiaグループが作成され、この種類のプロバイダー由来として記録されます。",
       "allow": "これらのIdPグループのみ（任意）",
       "hint": "空欄 = すべてのグループ。それ以外はプレフィックスのリスト（\"folio-, team-\"）、またはスラッシュで囲んだ正規表現（\"/^team-/\"）を指定します。プロバイダーからのメンバーシップはサインインのたびに追加・削除されます。"
     },
     "saml": {
-      "idpHint": "IDプロバイダーは、メタデータ（Folioが1時間ごとに再読み込みするURL、または貼り付けたXML）、あるいはエンティティID、SSO URL、署名証明書で指定します。入力した項目はメタデータより優先されます。",
+      "idpHint": "IDプロバイダーは、メタデータ（Orbiaが1時間ごとに再読み込みするURL、または貼り付けたXML）、あるいはエンティティID、SSO URL、署名証明書で指定します。入力した項目はメタデータより優先されます。",
       "metadataUrl": "IdPメタデータURL",
       "metadataXml": "IdPメタデータXML",
       "idpEntityId": "IdPエンティティID（発行者）",
       "ssoUrl": "IdP SSO URL",
       "idpCert": "IdP署名証明書（PEMまたはbase64）",
-      "spEntityId": "FolioエンティティID（SP）",
+      "spEntityId": "OrbiaエンティティID（SP）",
       "spEntityIdDefault": "既定：SPメタデータURL",
       "acsUrl": "ACS（応答）URL",
       "spMetadataUrl": "SPメタデータURL",
@@ -2558,7 +2558,7 @@
       "groupsAttr": "グループ属性",
       "attrHint": "email / name / groupsのままにすると、Entra ID、Okta、Keycloak、Googleで一般的な属性名も認識されます。メール属性がない場合は、メール形式のNameIDが使用されます。",
       "emailAuthoritative": "IdPはこれらのドメインのメールに対して権威を持つ",
-      "emailAuthoritativeHint": "SAMLには「メール確認済み」フラグがありません。このオプションがないと、同じメールのFolioアカウントをすでに持つ人は、このIdP経由でサインインできません。プロバイダーはメールの確認を信頼されていない、と表示されます。IdPが許可されたドメインのアカウントを管理している場合にのみオンにしてください。そのメールは確認済みとみなされ、初回サインイン時に既存のFolioアカウントが連携されます。",
+      "emailAuthoritativeHint": "SAMLには「メール確認済み」フラグがありません。このオプションがないと、同じメールのOrbiaアカウントをすでに持つ人は、このIdP経由でサインインできません。プロバイダーはメールの確認を信頼されていない、と表示されます。IdPが許可されたドメインのアカウントを管理している場合にのみオンにしてください。そのメールは確認済みとみなされ、初回サインイン時に既存のOrbiaアカウントが連携されます。",
       "allowIdpInitiated": "IdP起点のサインインを許可",
       "allowIdpInitiatedHint": "IdPのアプリポータルから開始できるようにします。このような応答はこのブラウザーのリクエストに対するものではなく、紐付けられません。必要な場合以外はオフのままにしてください。",
       "linkHint": "既存のアカウントは、IdPが権威ありとして設定され、メールのドメインが許可されている場合にのみ連携されます。IDはIdPエンティティIDとNameIDの組み合わせです。永続的なNameIDを使用してください。"
@@ -2582,7 +2582,7 @@
   },
   "scimAdmin": {
     "title": "SCIMプロビジョニング",
-    "intro": "SCIM 2.0を通じて、IDプロバイダーがFolio内のユーザーとグループを作成、更新、無効化できるようにします。ベースURLとトークンをプロビジョニング設定に貼り付けてください（Okta：SCIMコネクターのベースURL + HTTPヘッダートークン、Entra ID：テナントURL + シークレットトークン）。",
+    "intro": "SCIM 2.0を通じて、IDプロバイダーがOrbia内のユーザーとグループを作成、更新、無効化できるようにします。ベースURLとトークンをプロビジョニング設定に貼り付けてください（Okta：SCIMコネクターのベースURL + HTTPヘッダートークン、Entra ID：テナントURL + シークレットトークン）。",
     "loadFailed": "SCIMの状態を読み込めませんでした",
     "saveFailed": "SCIMトークンを変更できませんでした",
     "baseUrl": "SCIMベースURL",
@@ -2613,7 +2613,7 @@
   },
   "chatAdmin": {
     "title": "チャット連携",
-    "intro": "SlackとMicrosoft TeamsでFolioリンクのプレビューを表示します。各ユーザーは最初にリンクを共有するときに自分のFolioアカウントを接続し、プレビューにはそのユーザーがFolioで開けるものだけが表示されます。設定手順：docs/CHAT-PREVIEWS.md。",
+    "intro": "SlackとMicrosoft TeamsでOrbiaリンクのプレビューを表示します。各ユーザーは最初にリンクを共有するときに自分のOrbiaアカウントを接続し、プレビューにはそのユーザーがOrbiaで開けるものだけが表示されます。設定手順：docs/CHAT-PREVIEWS.md。",
     "loadFailed": "チャット連携を読み込めませんでした。",
     "configured": "設定済み",
     "notConfigured": "未設定",
@@ -2629,7 +2629,7 @@
       "redirectUrl": "OAuth & Permissions：Redirect URL",
       "connectUrl": "接続ページ（ユーザー向け）",
       "messagingEndpoint": "Azure Bot：Messaging endpoint",
-      "folioCallbackUrl": "Folioサインインのコールバック"
+      "folioCallbackUrl": "Orbiaサインインのコールバック"
     },
     "domains": "リンクのドメイン",
     "slackManifest": "Slackアプリのマニフェストをダウンロード",
@@ -2640,7 +2640,7 @@
     "noPeople": "まだ誰も接続していません。",
     "disconnectNamed": "{{name}}の接続を解除",
     "confirmTitle": "このユーザーの接続を解除しますか？",
-    "confirmBody": "{{name}}の{{platform}}アカウントにはFolioのプレビューが表示されなくなります。再度接続することもできます。",
+    "confirmBody": "{{name}}の{{platform}}アカウントにはOrbiaのプレビューが表示されなくなります。再度接続することもできます。",
     "disconnectFailed": "接続を解除できませんでした"
   },
   "graph": {
@@ -2953,35 +2953,35 @@
   "teams": {
     "connecting": "Microsoft Teamsでサインイン中…",
     "outsideTitle": "Microsoft Teamsで開いてください",
-    "outsideBody": "このページはMicrosoft Teams用のFolioタブで、Teams内でのみ動作します。",
-    "openFolio": "ブラウザーでFolioを開く",
-    "connectTitle": "Folioアカウントを接続",
-    "connectBody": "TeamsアカウントはまだFolioアカウントに連携されていません。一度接続すると、このタブでは自動的にサインインされます。",
-    "connectButton": "Folioアカウントを接続",
+    "outsideBody": "このページはMicrosoft Teams用のOrbiaタブで、Teams内でのみ動作します。",
+    "openFolio": "ブラウザーでOrbiaを開く",
+    "connectTitle": "Orbiaアカウントを接続",
+    "connectBody": "TeamsアカウントはまだOrbiaアカウントに連携されていません。一度接続すると、このタブでは自動的にサインインされます。",
+    "connectButton": "Orbiaアカウントを接続",
     "connectFailed": "接続がキャンセルされたか、失敗しました。",
     "retry": "再試行",
     "error": "Microsoft Teamsでサインインできませんでした。",
     "errorConsent": "Teamsがサインイン用トークンを発行できませんでした。管理者にEntraアプリの設定（Expose an API、access_as_user）を確認してもらってください。",
     "space": "スペース",
-    "pickTitle": "このタブに表示するFolioのページを選択",
+    "pickTitle": "このタブに表示するOrbiaのページを選択",
     "searchLabel": "ページを検索",
     "searchPlaceholder": "タイトルを入力…",
     "recentPages": "最近変更",
     "noResults": "見つかりませんでした。",
     "selected": "選択中：{{title}}",
-    "invalidCompose": "このFolioの操作はここでは使用できません。",
-    "newDocument": "新しいFolioドキュメント",
-    "newBoard": "新しいFolioボード",
+    "invalidCompose": "このOrbiaの操作はここでは使用できません。",
+    "newDocument": "新しいOrbiaドキュメント",
+    "newBoard": "新しいOrbiaボード",
     "pageTitle": "タイトル",
     "loadingSpaces": "スペースを読み込み中…",
     "spacesFailed": "スペースを読み込めませんでした。",
-    "noWritableSpaces": "ページを作成するには、Folioのスペースへの編集権限が必要です。",
+    "noWritableSpaces": "ページを作成するには、Orbiaのスペースへの編集権限が必要です。",
     "create": "作成",
     "creating": "作成中…",
     "createFailed": "ページを作成できませんでした。",
     "insertInMessage": "メッセージに挿入",
     "insertFailed": "リンクをメッセージに挿入できませんでした。",
     "openInBrowser": "ブラウザーで開く",
-    "noPage": "このタブにはFolioのページが設定されていません。"
+    "noPage": "このタブにはOrbiaのページが設定されていません。"
   }
 }

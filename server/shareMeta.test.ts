@@ -54,7 +54,7 @@ describe('shareMeta.ts — per-share-link Open Graph injection (real PG)', () =>
 
     const html = await renderShareIndexHtml(STUB_INDEX_HTML, `/share/${token}`, `http://fallback.test/share/${token}`);
 
-    expect(html).toContain('<title>Q3 Roadmap · Folio</title>');
+    expect(html).toContain('<title>Q3 Roadmap · Orbia</title>');
     expect(html).toContain('<meta property="og:title" content="Q3 Roadmap" />');
     expect(html).toContain('content="Status: In review · Owner: Product team We are shipping');
     expect(html).not.toContain('|---|---|');
@@ -117,7 +117,7 @@ describe('shareMeta.ts — per-share-link Open Graph injection (real PG)', () =>
     // The escaped form must be present, inside the og:title attribute...
     expect(html).toContain('<meta property="og:title" content="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;" />');
     // ...and inside <title>, where a raw `<` would have closed the tag early.
-    expect(html).toContain('<title>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt; · Folio</title>');
+    expect(html).toContain('<title>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt; · Orbia</title>');
 
     await deleteTestSpace(space.slug);
   });

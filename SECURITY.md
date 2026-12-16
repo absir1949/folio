@@ -6,7 +6,7 @@ Please report vulnerabilities **privately**, not in public issues or
 discussions.
 
 Use GitHub's private reporting: open the
-[Security tab](https://github.com/evergreen-it-dev/folio/security/advisories/new)
+[Security tab](https://github.com/absir1949/orbia/security/advisories/new)
 of this repository and choose "Report a vulnerability".
 
 Include what you can:
@@ -29,9 +29,9 @@ details publicly.
 
 Fixes are made for the latest released version.
 
-## Running Folio safely
+## Running Orbia safely
 
-- Put Folio behind HTTPS whenever it is reachable from the internet.
+- Put Orbia behind HTTPS whenever it is reachable from the internet.
 - Keep `FOLIO_SECRET` and the database password private, and keep the data
   volume and database backups as protected as the instance itself.
 - A personal access token acts with the rights of its owner. Give agents

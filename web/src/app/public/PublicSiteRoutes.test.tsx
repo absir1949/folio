@@ -133,7 +133,7 @@ describe('PublicHostRoutes', () => {
     const side = screen.getByRole('complementary', { name: 'Docs' });
     expect(within(side).getByRole('link', { name: 'Space home' }).getAttribute('href')).toBe('/');
     expect(within(side).getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('https://folio.example.com/s/docs/p/p1?signin=1');
-    expect(within(side).getByRole('link', { name: 'Powered by Folio' }).getAttribute('href')).toBe('https://foliowiki.online');
+    expect(within(side).getByRole('link', { name: 'Powered by Orbia' }).getAttribute('href')).toBe('https://github.com/absir1949/orbia');
   });
 
   it('forwards /public/<slug>/… and /s/<slug>/… to the host-mode URLs, keeping the query', async () => {
