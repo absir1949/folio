@@ -3,6 +3,8 @@
  * Journal opening mode (owner, 16.12): a journal is written, not read — the
  * entry for TODAY opens straight in Live edit, any other date is a page like
  * any other and opens in Reading. Jumping back to Today re-enters Live edit.
+ * The decision is latched per opened page: midnight rolling under the open
+ * editor must not demote it mid-edit.
  *
  * PageContent is stubbed and only its `startInEditMode` / `id` props are
  * captured: what the editor does with them is covered by the editor's own
@@ -16,7 +18,13 @@ import { localJournalDate, shiftJournalDate } from '@shared/journal';
 import { ToastProvider } from '../ui/Toast';
 import { JournalPage } from './JournalPage';
 
-const { listJournals } = vi.hoisted(() => ({ listJournals: vi.fn() }));
+const { listJournals, todayRef } = vi.hoisted(() => ({ listJournals: vi.fn(), todayRef: { current: '' } }));
+
+// The clock is under the test's control: the latch test simulates midnight
+// passing under the open editor.
+vi.mock('./useToday', () => ({
+  useToday: () => todayRef.current,
+}));
 
 /** Props of the most recent PageContent render. */
 let latest: { id: string; startInEditMode?: boolean } | null = null;
@@ -51,9 +59,8 @@ function otherVisibleDate(today: string): string {
   return Number(today.slice(8)) >= 2 ? shiftJournalDate(today, -1) : shiftJournalDate(today, 1);
 }
 
-function renderJournal() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(
+function journalTree(client: QueryClient) {
+  return (
     <QueryClientProvider client={client}>
       <ToastProvider>
         <MemoryRouter initialEntries={['/s/home/journal']}>
@@ -62,13 +69,20 @@ function renderJournal() {
           </Routes>
         </MemoryRouter>
       </ToastProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+}
+
+function renderJournal() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const tree = journalTree(client);
+  return { ...render(tree), tree };
 }
 
 describe('JournalPage opening mode', () => {
   beforeEach(() => {
-    const today = localJournalDate();
+    todayRef.current = localJournalDate();
+    const today = todayRef.current;
     const other = otherVisibleDate(today);
     listJournals.mockResolvedValue({
       space: 'home',
@@ -86,7 +100,7 @@ describe('JournalPage opening mode', () => {
   });
 
   it('opens today in Live edit, another date in Reading, and back to Live edit on Today', async () => {
-    const today = localJournalDate();
+    const today = todayRef.current;
     const other = otherVisibleDate(today);
     renderJournal();
 
@@ -103,5 +117,27 @@ describe('JournalPage opening mode', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Today' }));
     await waitFor(() => expect(latest?.id).toBe('p-today'));
     expect(latest?.startInEditMode).toBe(true);
+  });
+
+  it('keeps the open editor when midnight passes, and resets on the next date change', async () => {
+    const today = todayRef.current;
+    const other = otherVisibleDate(today);
+    const { rerender, tree } = renderJournal();
+
+    await waitFor(() => expect(latest?.id).toBe('p-today'));
+    expect(latest?.startInEditMode).toBe(true);
+
+    // Midnight rolls: useToday now reports tomorrow; the page under the
+    // reader's hand must NOT be demoted to Reading mid-edit.
+    todayRef.current = '2030-01-01';
+    rerender(tree);
+    expect(latest?.id).toBe('p-today');
+    expect(latest?.startInEditMode).toBe(true);
+
+    // The next deliberate date change decides afresh — the rolled-over page
+    // is now a past day, so it opens (and re-opens) in Reading.
+    fireEvent.click(screen.getByTitle(`${other} — open journal`));
+    await waitFor(() => expect(latest?.id).toBe('p-other'));
+    expect(latest?.startInEditMode).toBe(false);
   });
 });
