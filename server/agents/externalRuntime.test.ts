@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as assistantStore from '../assistant/store.js';
 import {
   dispatchExternalAgentTurn,
+  issueCallbackToken,
   registerExternalAgentCallbackRoute,
+  verifyCallbackToken,
 } from './externalRuntime.js';
 
 const servers: http.Server[] = [];
@@ -35,6 +37,33 @@ async function startMockExternalAgent(
 }
 
 describe('External Agent Dispatch + Callback protocol', () => {
+  it('verifies stateless HMAC callback tokens and rejects tampered or expired tokens', () => {
+    const token = issueCallbackToken({
+      conversationId: 'conv-stateless',
+      userId: 'u1',
+      agentId: 'x-growth',
+      space: 'orbia',
+    });
+    const verified = verifyCallbackToken(token);
+    expect(verified).toMatchObject({
+      conversationId: 'conv-stateless',
+      userId: 'u1',
+      agentId: 'x-growth',
+      space: 'orbia',
+    });
+
+    // Tampered signature must fail
+    const tampered = `${token.slice(0, -1)}${token.endsWith('a') ? 'b' : 'a'}`;
+    expect(verifyCallbackToken(tampered)).toBeNull();
+
+    // Expired token must fail
+    const expired = issueCallbackToken(
+      { conversationId: 'conv-exp', userId: 'u1', agentId: 'x-growth', space: null },
+      -1000,
+    );
+    expect(verifyCallbackToken(expired)).toBeNull();
+  });
+
   it('supports sync 200 OK fast-path with reply and ActionGate', async () => {
     const insertMessage = vi.spyOn(assistantStore, 'insertMessage').mockResolvedValue({
       id: 'm1',
