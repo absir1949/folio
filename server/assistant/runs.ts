@@ -43,6 +43,7 @@ import type {
 import { conflict } from '../errors.js';
 import { query, queryOne } from '../db/pool.js';
 import * as assistantStore from './store.js';
+import { applyAdvisorDirective } from './advisors.js';
 import type { AssistantConversationRow } from './store.js';
 import { AssistantRunCancelledError } from './cursorRuntime.js';
 import { runAssistant } from './runtime/index.js';
@@ -93,6 +94,8 @@ interface RunState {
   approvals: ApprovalStore;
   /** A tool call (or another non-text event) happened since the last text: the next text chunk starts a new paragraph. */
   textGap: boolean;
+  speakerAgentId: string | null;
+  isPublic: boolean;
 }
 
 /** Live runs — kept 15 min after a terminal state (for late subscribers/replay), then only `ai_runs` in the DB has the history. */
@@ -253,8 +256,14 @@ export async function loadTerminalFromDb(runId: string): Promise<{ userId: strin
   return { userId: row.user_id, conversationId: row.conversation_id, event };
 }
 
-function serializeMessage(row: { id: string; role: 'user' | 'assistant'; content: string; createdAt: Date }): AssistantMessage {
-  return { id: row.id, role: row.role, content: row.content, createdAt: row.createdAt.toISOString() };
+function serializeMessage(row: { id: string; role: 'user' | 'assistant'; content: string; speakerAgentId?: string | null; createdAt: Date }): AssistantMessage {
+  return {
+    id: row.id,
+    role: row.role,
+    content: row.content,
+    speakerAgentId: row.speakerAgentId ?? null,
+    createdAt: row.createdAt.toISOString(),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -276,6 +285,8 @@ export interface StartRunInput {
   route: AssistantRoute;
   /** Public sites: the published space an anonymous visitor's run is confined to (Ask-only; user = the public visitor system user). */
   publicSpace?: string | null;
+  /** Optional specialist advisor persona for this single turn (e.g. 'red_team'). */
+  advisorId?: string | null;
 }
 
 /**
@@ -293,12 +304,16 @@ export async function startRun(input: StartRunInput): Promise<{ runId: string; c
   const conversationId = input.conversation.id;
   if (activeByConversation.has(conversationId)) throw conflict('This assistant conversation is already processing a message');
 
+  const { modelMessage, speakerAgentId } = applyAdvisorDirective(input.advisorId, input.message);
   const runId = randomUUID();
   // Reserve the slot synchronously (before the first await) so two concurrent
   // POSTs for the same conversation can't both pass the check above.
   activeByConversation.set(conversationId, runId);
   try {
     const userMessage = await assistantStore.insertMessage(conversationId, 'user', input.displayMessage ?? input.message);
+    if (!input.publicSpace) {
+      await assistantStore.setConversationDeskStatus(conversationId, 'running');
+    }
     await dbInsertRun({
       id: runId,
       conversationId,
@@ -358,6 +373,8 @@ export async function startRun(input: StartRunInput): Promise<{ runId: string; c
       onResolved: (resolved) => emit(run, { type: 'approval_resolved', ...resolved }),
     }),
     textGap: false,
+    speakerAgentId,
+    isPublic: Boolean(input.publicSpace),
   };
   runsById.set(runId, run);
   run.pingTimer = setInterval(() => pingAll(run), PING_INTERVAL_MS);
@@ -365,7 +382,7 @@ export async function startRun(input: StartRunInput): Promise<{ runId: string; c
   emit(run, { type: 'status', status: 'starting' });
   console.log(`assistant run ${runId}: started (conversation ${conversationId}, mode ${input.runMode})`);
 
-  void executeRun(run, input);
+  void executeRun(run, { ...input, message: modelMessage });
 
   return { runId, conversationId };
 }
@@ -565,7 +582,10 @@ async function finishDone(run: RunState, replyText: string): Promise<void> {
   run.deltaBatcher.flush();
   // The saved message reads like the live bubble did (paragraph gaps between turns) when the SDK's result is the same words.
   replyText = reconcileFinalText(run.text, replyText);
-  const saved = await assistantStore.insertMessage(run.conversationId, 'assistant', replyText);
+  const saved = await assistantStore.insertMessage(run.conversationId, 'assistant', replyText, run.speakerAgentId);
+  if (!run.isPublic) {
+    await assistantStore.setConversationDeskStatus(run.conversationId, 'needs_you').catch(() => {});
+  }
   run.status = 'done';
   run.text = replyText;
   run.messageId = saved.id;
@@ -580,8 +600,11 @@ async function finishDone(run: RunState, replyText: string): Promise<void> {
 async function finishCancelled(run: RunState): Promise<void> {
   run.deltaBatcher.flush();
   if (run.text.trim()) {
-    const saved = await assistantStore.insertMessage(run.conversationId, 'assistant', run.text);
+    const saved = await assistantStore.insertMessage(run.conversationId, 'assistant', run.text, run.speakerAgentId);
     run.messageId = saved.id;
+  }
+  if (!run.isPublic) {
+    await assistantStore.setConversationDeskStatus(run.conversationId, 'needs_you').catch(() => {});
   }
   run.status = 'cancelled';
   run.finishedAt = new Date().toISOString();
@@ -602,6 +625,9 @@ async function finishError(run: RunState, err: unknown): Promise<void> {
   await dbFinishRun(run.id, { status: 'error', text: run.text, messageId: null, error: message, timing }).catch((dbErr) => {
     console.warn(`assistant run ${run.id}: failed to persist terminal error:`, dbErr instanceof Error ? dbErr.message : dbErr);
   });
+  if (!run.isPublic) {
+    await assistantStore.setConversationDeskStatus(run.conversationId, 'needs_you').catch(() => {});
+  }
   console.warn(`assistant run ${run.id}: provider failed (conversation ${run.conversationId}): ${message}`);
   emit(run, { type: 'error', code: 'ASSISTANT_PROVIDER_FAILED', ...providerErrorFields(message) });
   settle(run);

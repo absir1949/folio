@@ -55,6 +55,7 @@ import { AgentSection } from './AgentSection';
 import { TagsSection } from './TagsSection';
 import { GraphLink } from './GraphLink';
 import { JournalLink } from '../journal/JournalLink';
+import { DeskLink } from '../desk/DeskLink';
 import { SpacesList } from './SpacesList';
 import { RowIconBox, kindIconProps } from './PageGlyph';
 import { SectionLabel } from './SectionLabel';
@@ -681,6 +682,9 @@ export function Sidebar({ space, desktopCollapsed, mobileOpen, onMobileClose, on
           </div>
           <SpacesList current={space} onNavigate={onMobileClose} />
           <SectionLabel>{t('sidebar.tree.title')}</SectionLabel>
+          <div className="mb-1">
+            <DeskLink space={space} onNavigate={onMobileClose} />
+          </div>
           <PageTree space={space} activeId={id} activeFolderPath={folderPath} canEdit={canEditContent(role)} />
           {/* .agent — admin-only rules pages for the AI assistant (owner spec,
               21.09.2026). Own section, own icon, never mixed into the normal

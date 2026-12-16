@@ -2739,11 +2739,36 @@ export interface AssistantModelsResponse {
 /** PUT /api/assistant/settings/model */
 export const updateAssistantModelBodySchema = z.object({ model: z.string().trim().min(1).max(250) });
 
+export type DeskStatus = 'needs_you' | 'to_review' | 'running' | 'done';
+export type WorkThreadKind = 'discussion' | 'session';
+
+export interface DeskAdvisor {
+  id: string;
+  name: string;
+  role: string;
+  color: string;
+  description: string;
+  isDefault?: boolean;
+}
+
+export interface DeskAdvisorsResponse {
+  items: DeskAdvisor[];
+}
+
+export const updateConversationBodySchema = z.object({
+  title: z.string().trim().min(1).max(200).optional(),
+  deskStatus: z.enum(['needs_you', 'to_review', 'running', 'done']).optional(),
+  linkedPageIds: z.array(z.string().trim().min(1).max(120)).max(50).optional(),
+});
+export type UpdateConversationBody = z.infer<typeof updateConversationBodySchema>;
+
 export interface AssistantMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   createdAt: string;
+  /** Which advisor persona produced this assistant message (null/undefined = default Host). */
+  speakerAgentId?: string | null;
   /** The owner's 👍/👎 on an assistant message (GET /api/assistant/chat only); absent/null — not rated. */
   feedback?: AssistantFeedbackRating | null;
 }
@@ -2753,6 +2778,10 @@ export interface AssistantConversation {
   conversationId: string | null;
   title: string | null;
   model: string | null;
+  spaceSlug?: string | null;
+  kind?: WorkThreadKind;
+  deskStatus?: DeskStatus;
+  linkedPageIds?: string[];
   /** The route a run of THIS conversation's model would take (not the model selected in settings); null when nothing resolves. */
   routeModel?: string | null;
   /** `openai` routes only: the host that conversation's runs talk to. */
@@ -2768,6 +2797,10 @@ export interface AssistantConversationSummary {
   conversationId: string;
   title: string | null;
   model: string;
+  spaceSlug?: string | null;
+  kind?: WorkThreadKind;
+  deskStatus?: DeskStatus;
+  linkedPageIds?: string[];
   createdAt: string;
   updatedAt: string;
   /** The id of the active run in this conversation, if any (05.09.2026). */
@@ -2797,6 +2830,9 @@ export const sendAssistantMessageBodySchema = z.object({
   currentPath: z.string().trim().max(1000).nullable().optional(),
   space: z.string().trim().max(200).nullable().optional(),
   pageId: z.string().trim().max(100).nullable().optional(),
+  advisorId: z.string().trim().max(64).nullable().optional(),
+  kind: z.enum(['discussion', 'session']).optional(),
+  linkedPageIds: z.array(z.string().trim().min(1).max(120)).max(50).optional(),
 });
 export type SendAssistantMessageBody = z.infer<typeof sendAssistantMessageBodySchema>;
 
@@ -2807,6 +2843,9 @@ export const assistantWarmBodySchema = z.object({
   currentPath: z.string().trim().max(1000).nullable().optional(),
   space: z.string().trim().max(200).nullable().optional(),
   pageId: z.string().trim().max(100).nullable().optional(),
+  advisorId: z.string().trim().max(64).nullable().optional(),
+  kind: z.enum(['discussion', 'session']).optional(),
+  linkedPageIds: z.array(z.string().trim().min(1).max(120)).max(50).optional(),
 });
 export type AssistantWarmBody = z.infer<typeof assistantWarmBodySchema>;
 

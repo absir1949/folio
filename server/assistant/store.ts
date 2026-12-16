@@ -11,6 +11,7 @@
 import { randomUUID } from 'node:crypto';
 import { query, queryOne, withTransaction } from '../db/pool.js';
 import type { PoolClient } from 'pg';
+import type { DeskStatus, WorkThreadKind } from '../../shared/contracts.js';
 import { decryptSecret, encryptSecret, hasSecretConfigured } from '../secretCrypto.js';
 import { normalizeAssistantModelPreference } from './models.js';
 
@@ -98,6 +99,10 @@ export interface AssistantConversationRow {
   title: string | null;
   cursorAgentId: string;
   model: string;
+  spaceSlug: string | null;
+  kind: WorkThreadKind;
+  deskStatus: DeskStatus;
+  linkedPageIds: string[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -108,8 +113,21 @@ interface RawConversationRow {
   title: string | null;
   cursor_agent_id: string;
   model: string;
+  space_slug?: string | null;
+  kind?: string | null;
+  desk_status?: string | null;
+  linked_page_ids?: string[] | null;
   created_at: Date;
   updated_at: Date;
+}
+
+function normalizeKind(raw: string | null | undefined): WorkThreadKind {
+  return raw === 'session' ? 'session' : 'discussion';
+}
+
+function normalizeDeskStatus(raw: string | null | undefined): DeskStatus {
+  if (raw === 'to_review' || raw === 'running' || raw === 'done') return raw;
+  return 'needs_you';
 }
 
 function toConversationRow(row: RawConversationRow): AssistantConversationRow {
@@ -119,16 +137,39 @@ function toConversationRow(row: RawConversationRow): AssistantConversationRow {
     title: row.title,
     cursorAgentId: row.cursor_agent_id,
     model: row.model,
+    spaceSlug: row.space_slug ?? null,
+    kind: normalizeKind(row.kind),
+    deskStatus: normalizeDeskStatus(row.desk_status),
+    linkedPageIds: Array.isArray(row.linked_page_ids) ? row.linked_page_ids : [],
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
 }
 
-export async function insertConversation(input: { userId: string; title: string | null; cursorAgentId: string; model: string }): Promise<AssistantConversationRow> {
+export async function insertConversation(input: {
+  userId: string;
+  title: string | null;
+  cursorAgentId: string;
+  model: string;
+  spaceSlug?: string | null;
+  kind?: WorkThreadKind;
+  deskStatus?: DeskStatus;
+  linkedPageIds?: string[];
+}): Promise<AssistantConversationRow> {
   const row = await queryOne<RawConversationRow>(
-    `INSERT INTO ai_conversations (id, user_id, title, cursor_agent_id, model)
-     VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-    [randomUUID(), input.userId, input.title, input.cursorAgentId, input.model],
+    `INSERT INTO ai_conversations (id, user_id, title, cursor_agent_id, model, space_slug, kind, desk_status, linked_page_ids)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
+    [
+      randomUUID(),
+      input.userId,
+      input.title,
+      input.cursorAgentId,
+      input.model,
+      input.spaceSlug ?? null,
+      input.kind ?? 'discussion',
+      input.deskStatus ?? 'needs_you',
+      input.linkedPageIds ?? [],
+    ],
   );
   return toConversationRow(row!);
 }
@@ -178,12 +219,70 @@ export async function findLatestConversation(userId: string): Promise<AssistantC
 }
 
 /** Most recent 50 first, per the round's contract (AssistantConversationsResponse doc comment in shared/contracts.ts). */
-export async function listConversations(userId: string, limit = 50): Promise<AssistantConversationRow[]> {
+export async function listConversations(userId: string, limit = 50, options?: { spaceSlug?: string }): Promise<AssistantConversationRow[]> {
+  const capped = Math.max(1, Math.min(limit, 100));
+  if (options?.spaceSlug) {
+    const rows = await query<RawConversationRow>(
+      'SELECT * FROM ai_conversations WHERE user_id = $1 AND space_slug = $2 ORDER BY updated_at DESC LIMIT $3',
+      [userId, options.spaceSlug, capped],
+    );
+    return rows.map(toConversationRow);
+  }
   const rows = await query<RawConversationRow>(
     'SELECT * FROM ai_conversations WHERE user_id = $1 ORDER BY updated_at DESC LIMIT $2',
-    [userId, Math.max(1, Math.min(limit, 100))],
+    [userId, capped],
   );
   return rows.map(toConversationRow);
+}
+
+export async function updateConversation(
+  id: string,
+  userId: string,
+  patch: { title?: string; deskStatus?: DeskStatus; linkedPageIds?: string[] },
+): Promise<AssistantConversationRow | null> {
+  const sets: string[] = [];
+  const params: unknown[] = [id, userId];
+  let idx = 3;
+  if (patch.title !== undefined) {
+    sets.push(`title = $${idx++}`);
+    params.push(patch.title);
+  }
+  if (patch.deskStatus !== undefined) {
+    sets.push(`desk_status = $${idx++}`);
+    params.push(patch.deskStatus);
+  }
+  if (patch.linkedPageIds !== undefined) {
+    sets.push(`linked_page_ids = $${idx++}`);
+    params.push([...new Set(patch.linkedPageIds)]);
+  }
+  if (sets.length === 0) return findConversation(id, userId);
+  sets.push('updated_at = now()');
+  const row = await queryOne<RawConversationRow>(
+    `UPDATE ai_conversations SET ${sets.join(', ')} WHERE id = $1 AND user_id = $2 RETURNING *`,
+    params,
+  );
+  return row ? toConversationRow(row) : null;
+}
+
+export async function setConversationDeskStatus(id: string, deskStatus: DeskStatus): Promise<void> {
+  await query('UPDATE ai_conversations SET desk_status = $2, updated_at = now() WHERE id = $1', [id, deskStatus]);
+}
+
+export async function mergeConversationContext(
+  id: string,
+  options: { spaceSlug?: string | null; linkedPageIds?: string[] },
+): Promise<void> {
+  const current = await queryOne<RawConversationRow>('SELECT * FROM ai_conversations WHERE id = $1', [id]);
+  if (!current) return;
+  const nextSpace = current.space_slug ?? options.spaceSlug ?? null;
+  const existing = Array.isArray(current.linked_page_ids) ? current.linked_page_ids : [];
+  const incoming = options.linkedPageIds ?? [];
+  const merged = [...new Set([...existing, ...incoming])].slice(0, 50);
+  if (nextSpace === (current.space_slug ?? null) && merged.length === existing.length) return;
+  await query(
+    'UPDATE ai_conversations SET space_slug = $2, linked_page_ids = $3, updated_at = now() WHERE id = $1',
+    [id, nextSpace, merged],
+  );
 }
 
 export async function touchConversation(id: string, client?: PoolClient): Promise<void> {
@@ -196,6 +295,7 @@ export interface AssistantMessageRow {
   conversationId: string;
   role: 'user' | 'assistant';
   content: string;
+  speakerAgentId: string | null;
   createdAt: Date;
 }
 
@@ -204,18 +304,31 @@ interface RawMessageRow {
   conversation_id: string;
   role: 'user' | 'assistant';
   content: string;
+  speaker_agent_id?: string | null;
   created_at: Date;
 }
 
 function toMessageRow(row: RawMessageRow): AssistantMessageRow {
-  return { id: row.id, conversationId: row.conversation_id, role: row.role, content: row.content, createdAt: row.created_at };
+  return {
+    id: row.id,
+    conversationId: row.conversation_id,
+    role: row.role,
+    content: row.content,
+    speakerAgentId: row.speaker_agent_id ?? null,
+    createdAt: row.created_at,
+  };
 }
 
-export async function insertMessage(conversationId: string, role: 'user' | 'assistant', content: string): Promise<AssistantMessageRow> {
+export async function insertMessage(
+  conversationId: string,
+  role: 'user' | 'assistant',
+  content: string,
+  speakerAgentId?: string | null,
+): Promise<AssistantMessageRow> {
   return withTransaction(async (client) => {
     const row = await client.query<RawMessageRow>(
-      'INSERT INTO ai_messages (id, conversation_id, role, content) VALUES ($1, $2, $3, $4) RETURNING *',
-      [randomUUID(), conversationId, role, content],
+      'INSERT INTO ai_messages (id, conversation_id, role, content, speaker_agent_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      [randomUUID(), conversationId, role, content, speakerAgentId ?? null],
     );
     await touchConversation(conversationId, client);
     return toMessageRow(row.rows[0]!);

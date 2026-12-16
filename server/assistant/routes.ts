@@ -27,6 +27,7 @@ import type {
   AssistantRunEvent,
   AssistantSettings,
   AssistantStreamEvent,
+  DeskAdvisorsResponse,
   SendAssistantMessageBody,
   StartAssistantRunResponse,
   User,
@@ -39,6 +40,7 @@ import {
   saveAssistantKeyBodySchema,
   sendAssistantMessageBodySchema,
   updateAssistantModelBodySchema,
+  updateConversationBodySchema,
 } from '../../shared/contracts.js';
 import * as session from '../auth/session.js';
 import { assertNotDemo } from '../demo.js';
@@ -49,6 +51,7 @@ import * as storage from '../storage.js';
 import { recordAudit } from '../audit.js';
 import * as assistantStore from './store.js';
 import type { AssistantConversationRow, AssistantMessageRow, AssistantSettingsRow } from './store.js';
+import { listBuiltinAdvisors } from './advisors.js';
 import * as runs from './runs.js';
 import * as analytics from './analytics.js';
 import { authorizeAssistantNavigation, requireAssistantSpaceAccess } from './access.js';
@@ -153,11 +156,25 @@ async function buildSettingsResponse(user: User, space: string | null): Promise<
 }
 
 function serializeMessage(row: AssistantMessageRow): AssistantMessage {
-  return { id: row.id, role: row.role, content: row.content, createdAt: row.createdAt.toISOString() };
+  return {
+    id: row.id,
+    role: row.role,
+    content: row.content,
+    speakerAgentId: row.speakerAgentId,
+    createdAt: row.createdAt.toISOString(),
+  };
 }
 
 /** Shared by POST /runs, POST /chat/stream: finds/creates the conversation a message belongs to (same resolution order as before this round's split: explicit id > startNew > latest). */
-async function resolveConversationForMessage(userId: string, input: SendAssistantMessageBody): Promise<AssistantConversationRow> {
+async function resolveConversationForMessage(
+  userId: string,
+  input: SendAssistantMessageBody,
+  navigation: { space: string | null; pageId: string | null },
+): Promise<AssistantConversationRow> {
+  const initialLinked = [
+    ...(input.linkedPageIds ?? []),
+    ...(navigation.pageId ? [navigation.pageId] : []),
+  ];
   let conversation = input.startNew
     ? null
     : input.conversationId
@@ -171,6 +188,15 @@ async function resolveConversationForMessage(userId: string, input: SendAssistan
       title: (input.displayMessage ?? input.message).slice(0, 80),
       cursorAgentId: `agent-${randomUUID()}`,
       model,
+      spaceSlug: navigation.space,
+      kind: input.kind ?? 'discussion',
+      deskStatus: 'running',
+      linkedPageIds: [...new Set(initialLinked)],
+    });
+  } else if (navigation.space || initialLinked.length > 0) {
+    await assistantStore.mergeConversationContext(conversation.id, {
+      spaceSlug: navigation.space,
+      linkedPageIds: initialLinked,
     });
   }
   return conversation;
@@ -192,7 +218,7 @@ async function startRunForRequest(request: FastifyRequest): Promise<{ runId: str
   const user = request.authUser!;
   const input = parseBody(sendAssistantMessageBodySchema, request.body);
   const navigation = await authorizeAssistantNavigation(user, input);
-  const conversation = await resolveConversationForMessage(user.id, input);
+  const conversation = await resolveConversationForMessage(user.id, input, navigation);
   const route = await resolveAssistantRoute(user, navigation.space, conversation.model);
   if (!route) throw conflict(NO_KEY_MESSAGE);
   if (route.provider === 'cursor' && !cursorRuntimeAvailable()) throw new HttpError(503, 'Cursor SDK requires Node.js 22.13 or newer');
@@ -207,6 +233,7 @@ async function startRunForRequest(request: FastifyRequest): Promise<{ runId: str
     currentPath: input.currentPath ?? null,
     space: navigation.space,
     pageId: navigation.pageId,
+    advisorId: input.advisorId ?? null,
     route,
   });
 }
@@ -603,6 +630,10 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
       conversationId: conversation?.id ?? null,
       title: conversation?.title ?? null,
       model: conversation?.model ?? null,
+      spaceSlug: conversation?.spaceSlug ?? null,
+      kind: conversation?.kind ?? 'discussion',
+      deskStatus: conversation?.deskStatus ?? 'needs_you',
+      linkedPageIds: conversation?.linkedPageIds ?? [],
       routeModel: plan && plan.provider !== 'cursor' ? plan.modelId : null,
       endpointHost: plan?.provider === 'openai' ? (plan.endpointHost ?? null) : null,
       messages: messages.map((m) => (m.role === 'assistant' ? { ...serializeMessage(m), feedback: ratings.get(m.id) ?? null } : serializeMessage(m))),
@@ -643,18 +674,58 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
     return { ok: true };
   });
 
+  app.get('/api/assistant/advisors', async (request) => {
+    session.requireCookieAuth(request);
+    return { items: listBuiltinAdvisors() } satisfies DeskAdvisorsResponse;
+  });
+
   app.get('/api/assistant/conversations', async (request) => {
     session.requireCookieAuth(request);
     const user = request.authUser!;
-    const items = (await assistantStore.listConversations(user.id)).map((conversation) => ({
-      conversationId: conversation.id,
-      title: conversation.title,
-      model: conversation.model,
-      createdAt: conversation.createdAt.toISOString(),
-      updatedAt: conversation.updatedAt.toISOString(),
-      activeRunId: runs.getActiveRunForConversation(conversation.id)?.runId ?? null,
-    }));
+    const rawSpace = queryString(request.query, 'space') || undefined;
+    if (rawSpace) {
+      await requireAssistantSpaceAccess(user, rawSpace);
+    }
+    const items = (await assistantStore.listConversations(user.id, 50, rawSpace ? { spaceSlug: rawSpace } : undefined)).map((conversation) => {
+      const activeRunId = runs.getActiveRunForConversation(conversation.id)?.runId ?? null;
+      return {
+        conversationId: conversation.id,
+        title: conversation.title,
+        model: conversation.model,
+        spaceSlug: conversation.spaceSlug,
+        kind: conversation.kind,
+        deskStatus: activeRunId ? 'running' : conversation.deskStatus,
+        linkedPageIds: conversation.linkedPageIds,
+        createdAt: conversation.createdAt.toISOString(),
+        updatedAt: conversation.updatedAt.toISOString(),
+        activeRunId,
+      };
+    });
     return { items } satisfies AssistantConversationsResponse;
+  });
+
+  app.patch('/api/assistant/conversations/:conversationId', async (request) => {
+    assertNotDemo('Updating a discussion');
+    session.requireCookieAuth(request);
+    const user = request.authUser!;
+    const { conversationId } = request.params as { conversationId: string };
+    if (!UUID_RE.test(conversationId)) throw notFound('assistant conversation');
+    const body = parseBody(updateConversationBodySchema, request.body);
+    const updated = await assistantStore.updateConversation(conversationId, user.id, body);
+    if (!updated) throw notFound('assistant conversation');
+    const activeRunId = runs.getActiveRunForConversation(updated.id)?.runId ?? null;
+    return {
+      conversationId: updated.id,
+      title: updated.title,
+      model: updated.model,
+      spaceSlug: updated.spaceSlug,
+      kind: updated.kind,
+      deskStatus: activeRunId ? 'running' : updated.deskStatus,
+      linkedPageIds: updated.linkedPageIds,
+      createdAt: updated.createdAt.toISOString(),
+      updatedAt: updated.updatedAt.toISOString(),
+      activeRunId,
+    };
   });
 
   // --- Continuous runs (05.09.2026) ----------------------------------------

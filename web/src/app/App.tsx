@@ -46,6 +46,9 @@ const SpaceSettingsPage = lazy(() => import('./settings/SpaceSettingsPage').then
 const GraphPage = lazy(() => import('./graph/GraphPage').then((m) => ({ default: m.GraphPage })));
 // Daily Journal stream (`journals/YYYY-MM-DD.md`): lazy-loaded chunk.
 const JournalPage = lazy(() => import('./journal/JournalPage').then((m) => ({ default: m.JournalPage })));
+// Space Desk and wide Discussion canvas: lazy-loaded chunks.
+const DeskPage = lazy(() => import('./desk/DeskPage').then((m) => ({ default: m.DeskPage })));
+const DiscussionPage = lazy(() => import('./desk/DiscussionPage').then((m) => ({ default: m.DiscussionPage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -201,6 +204,22 @@ function AppRoutes() {
             element={
               <Suspense fallback={<div className="p-8 text-sm text-neutral-400">{t('ui.loading')}</div>}>
                 <JournalPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="desk"
+            element={
+              <Suspense fallback={<div className="p-8 text-sm text-neutral-400">{t('ui.loading')}</div>}>
+                <DeskPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="desk/:conversationId"
+            element={
+              <Suspense fallback={<div className="p-8 text-sm text-neutral-400">{t('ui.loading')}</div>}>
+                <DiscussionPage />
               </Suspense>
             }
           />
