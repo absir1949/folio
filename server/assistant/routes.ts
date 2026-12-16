@@ -53,6 +53,7 @@ import { recordAudit } from '../audit.js';
 import * as assistantStore from './store.js';
 import type { AssistantConversationRow, AssistantMessageRow, AssistantSettingsRow } from './store.js';
 import { getAgent, listAgents } from '../agents/store.js';
+import { dispatchExternalAgentTurn } from '../agents/externalRuntime.js';
 import * as runs from './runs.js';
 import * as analytics from './analytics.js';
 import { authorizeAssistantNavigation, requireAssistantSpaceAccess } from './access.js';
@@ -223,6 +224,28 @@ async function startRunForRequest(request: FastifyRequest): Promise<{ runId: str
   const input = parseBody(sendAssistantMessageBodySchema, request.body);
   const navigation = await authorizeAssistantNavigation(user, input);
   const conversation = await resolveConversationForMessage(user.id, input, navigation);
+
+  // External runtime agents route through Dispatch + Callback (no built-in AI key needed).
+  if (input.advisorId) {
+    const agent = await getAgent(input.advisorId).catch(() => null);
+    if (agent && agent.runtime === 'external' && agent.externalEndpoint) {
+      const host = request.headers.host || `127.0.0.1:${process.env.PORT || '4870'}`;
+      const proto = (request.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0]?.trim() || request.protocol || 'http';
+      const callbackBaseUrl = process.env.PUBLIC_URL || `${proto}://${host}`;
+      const dispatched = await dispatchExternalAgentTurn({
+        user,
+        conversation,
+        agent,
+        message: input.message,
+        displayMessage: input.displayMessage,
+        space: navigation.space,
+        pageId: navigation.pageId,
+        callbackBaseUrl,
+      });
+      return { runId: dispatched.runId, conversationId: dispatched.conversationId };
+    }
+  }
+
   const route = await resolveAssistantRoute(user, navigation.space, conversation.model);
   if (!route) throw conflict(NO_KEY_MESSAGE);
   if (route.provider === 'cursor' && !cursorRuntimeAvailable()) throw new HttpError(503, 'Cursor SDK requires Node.js 22.13 or newer');
@@ -740,12 +763,41 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
     });
     const noteLine = body.note ? `\n${body.note}` : '';
     const webhookLine = webhookResult ? `\n\nExecutor result: ${webhookResult}` : '';
-    await assistantStore.insertMessage(
-      gate.conversationId,
-      'user',
-      `[Decision: ${chosen.label}]${noteLine}${webhookLine}`,
-    );
-    // Routine/task sessions complete automatically once the human decides on the gate.
+    const decisionText = `[Decision: ${chosen.label}]${noteLine}${webhookLine}`;
+
+    // If no external webhook handled this action and it is not a cancel/danger
+    // action, automatically wake the agent so it can revise or continue.
+    const shouldResumeAgent = !targetUrl && chosen.style !== 'danger' && conversation !== null;
+    if (shouldResumeAgent && conversation) {
+      const route = await resolveAssistantRoute(user, conversation.spaceSlug, conversation.model).catch(() => null);
+      if (route) {
+        try {
+          await runs.startRun({
+            user,
+            conversation,
+            message:
+              `The user responded to your Action Gate "${gate.title}" by clicking "${chosen.label}".` +
+              (body.note ? `\nUser note: ${body.note}` : '') +
+              `\nContinue from this decision (revise the draft, update memory with update_agent_memory if they stated a durable preference, or post a fresh request_human_action gate when ready).`,
+            displayMessage: decisionText,
+            runMode: 'agent',
+            space: conversation.spaceSlug,
+            pageId: gate.pageId,
+            currentPath: conversation.spaceSlug
+              ? `/s/${encodeURIComponent(conversation.spaceSlug)}/desk/${encodeURIComponent(conversation.id)}`
+              : '/desk',
+            route,
+            advisorId: gate.agentId,
+          });
+          return resolved!;
+        } catch {
+          // Fall back to recording the decision message if a run is already active.
+        }
+      }
+    }
+
+    await assistantStore.insertMessage(gate.conversationId, 'user', decisionText);
+    // Routine/task sessions complete automatically once the human approves via webhook or cancels/skips.
     if (conversation?.kind === 'session') {
       await assistantStore.setConversationDeskStatus(gate.conversationId, 'done');
     }

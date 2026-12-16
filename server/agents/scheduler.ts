@@ -16,6 +16,7 @@ import * as runs from '../assistant/runs.js';
 import { requireAssistantSpaceAccess } from '../assistant/access.js';
 import { resolveAssistantRoute } from '../assistant/providerRouting.js';
 import { getAgent } from './store.js';
+import { dispatchExternalAgentTurn } from './externalRuntime.js';
 import {
   listAgentRoutines,
   listAllEnabledRoutines,
@@ -36,6 +37,35 @@ export async function triggerAgentRoutine(
 
   await requireAssistantSpaceAccess(user, routine.space);
   const model = await assistantStore.getModel(user.id);
+
+  // External runtime agents dispatch via Dispatch + Callback without requiring a built-in AI key.
+  if (agent.runtime === 'external' && agent.externalEndpoint) {
+    const conversation = await assistantStore.insertConversation({
+      userId: user.id,
+      title: `[${agent.name}] ${routine.name}`.slice(0, 120),
+      cursorAgentId: `agent-${randomUUID()}`,
+      model,
+      spaceSlug: routine.space,
+      kind: 'session',
+      deskStatus: 'running',
+      linkedPageIds: [],
+    });
+    const port = process.env.PORT || '4870';
+    const callbackBaseUrl = process.env.PUBLIC_URL || `http://127.0.0.1:${port}`;
+    const dispatched = await dispatchExternalAgentTurn({
+      user,
+      conversation,
+      agent,
+      message: routine.prompt,
+      displayMessage: `[Routine: ${routine.name}]\n${routine.prompt}`,
+      space: routine.space,
+      pageId: null,
+      callbackBaseUrl,
+    });
+    await recordRoutineRun(agent.id, routine.id, dispatched.conversationId);
+    return { conversationId: dispatched.conversationId, runId: dispatched.runId, space: routine.space };
+  }
+
   const route = await resolveAssistantRoute(user, routine.space, model);
   if (!route) {
     throw badRequest('No Orbia AI key is configured for this user or space');

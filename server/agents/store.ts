@@ -387,6 +387,27 @@ export async function deleteAgent(id: string, agentsDir = DEFAULT_AGENTS_DIR): P
   await tryCommitVault(agentsDir, `agents: delete ${id}`);
 }
 
+/** Appends a concise durable lesson or preference to `agents/<id>/MEMORY.md`. */
+export async function appendAgentMemory(
+  id: string,
+  entry: string,
+  agentsDir = DEFAULT_AGENTS_DIR,
+): Promise<string> {
+  assertValidAgentId(id);
+  await ensureAgentsInitialized(agentsDir);
+  const current = await readAgentFromDir(agentsDir, id);
+  if (!current) throw notFound('agent');
+  const cleaned = entry.trim();
+  if (!cleaned) throw badRequest('Memory entry must not be empty');
+  const stamp = new Date().toISOString().slice(0, 10);
+  const line = `- [${stamp}] ${cleaned.replace(/\s*\n\s*/g, ' ')}`;
+  const base = current.memory.trim() ? current.memory.trimEnd() : '# Memory';
+  const next = `${base}\n${line}\n`;
+  await fs.writeFile(path.join(agentsDir, id, 'MEMORY.md'), next, 'utf8');
+  await tryCommitVault(agentsDir, `agents: append memory to ${id}`);
+  return next;
+}
+
 /**
  * Resolves an agent turn for the built-in assistant runtime:
  * - For the default Host (or omitted id), passes the message cleanly (including

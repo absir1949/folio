@@ -33,7 +33,7 @@ import { MAX_UNANSWERED_REPORTS_PER_RUN, insertUnanswered } from './analytics.js
 import { listAssistantSkillNames, readAssistantSkill } from './workspace.js';
 import type { ToolTiming } from './runTiming.js';
 import * as assistantStore from './store.js';
-import { listAgents } from '../agents/store.js';
+import { appendAgentMemory, listAgents } from '../agents/store.js';
 import { requireAssistantSpaceAccess } from './access.js';
 
 const MAX_TOOL_RESPONSE_CHARS = 120_000;
@@ -125,6 +125,7 @@ export const LIST_DESK_ITEMS_TOOL = 'list_desk_items';
 export const LIST_AGENTS_TOOL = 'list_agents';
 export const CREATE_DISCUSSION_TOOL = 'create_discussion';
 export const REQUEST_HUMAN_ACTION_TOOL = 'request_human_action';
+export const UPDATE_AGENT_MEMORY_TOOL = 'update_agent_memory';
 
 /**
  * Built-in (not MCP) tool: lets the assistant flag a question the space's
@@ -443,6 +444,42 @@ export async function buildAssistantTools(user: User, runMode: AssistantRunMode,
         }
         await assistantStore.setConversationDeskStatus(context.conversationId, 'needs_you');
         return JSON.stringify({ gateId: gate.id, status: gate.status, actions: gate.actions.map((x) => x.label) }, null, 2);
+      },
+    };
+
+    tools[UPDATE_AGENT_MEMORY_TOOL] = {
+      description:
+        'Appends a concise, durable lesson, user preference, or feedback takeaway to this agent\'s `MEMORY.md` so future discussions and scheduled routines remember it.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entry: {
+            type: 'string',
+            description: 'One concise takeaway or preference to remember (e.g. "Avoid exclamation marks and emojis in product tweets; prefer concrete builder stories.").',
+          },
+          agentId: {
+            type: 'string',
+            description: 'Optional target agent id (defaults to the currently speaking agent).',
+          },
+        },
+        required: ['entry'],
+      },
+      async execute(args) {
+        const a = (args ?? {}) as { entry?: string; agentId?: string };
+        const entry = typeof a.entry === 'string' ? a.entry.trim() : '';
+        if (!entry) {
+          return { content: [{ type: 'text' as const, text: 'entry is required' }], isError: true };
+        }
+        const targetId = (typeof a.agentId === 'string' && a.agentId.trim()) || context.agentId || 'host';
+        try {
+          await appendAgentMemory(targetId, entry.slice(0, 600));
+          return JSON.stringify({ ok: true, agentId: targetId, saved: entry.slice(0, 600) });
+        } catch (err) {
+          return {
+            content: [{ type: 'text' as const, text: err instanceof Error ? err.message : 'failed to update memory' }],
+            isError: true,
+          };
+        }
       },
     };
   }
