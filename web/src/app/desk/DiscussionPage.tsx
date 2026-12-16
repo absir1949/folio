@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
@@ -74,6 +74,8 @@ const FALLBACK_ADVISORS: readonly DeskAdvisor[] = [
  */
 export function DiscussionPage() {
   const { space = '', conversationId: rawId = 'new' } = useParams<{ space: string; conversationId: string }>();
+  const [searchParams] = useSearchParams();
+  const initialDocId = searchParams.get('doc');
   const isNew = rawId === 'new';
   const conversationId = isNew ? null : rawId;
 
@@ -87,7 +89,7 @@ export function DiscussionPage() {
   const [expandedDocId, setExpandedDocId] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pendingUserMessage, setPendingUserMessage] = useState<string | null>(null);
-  const [localLinkedIds, setLocalLinkedIds] = useState<string[]>([]);
+  const [localLinkedIds, setLocalLinkedIds] = useState<string[]>(() => (isNew && initialDocId ? [initialDocId] : []));
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -96,8 +98,8 @@ export function DiscussionPage() {
     setExpandedDocId(null);
     setPickerOpen(false);
     setPendingUserMessage(null);
-    if (isNew) setLocalLinkedIds([]);
-  }, [rawId, isNew]);
+    if (isNew) setLocalLinkedIds(initialDocId ? [initialDocId] : []);
+  }, [rawId, isNew, initialDocId]);
 
   const advisorsQuery = useQuery({
     queryKey: ['assistant', 'advisors'],

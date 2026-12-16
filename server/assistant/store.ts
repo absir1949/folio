@@ -219,18 +219,27 @@ export async function findLatestConversation(userId: string): Promise<AssistantC
 }
 
 /** Most recent 50 first, per the round's contract (AssistantConversationsResponse doc comment in shared/contracts.ts). */
-export async function listConversations(userId: string, limit = 50, options?: { spaceSlug?: string }): Promise<AssistantConversationRow[]> {
+export async function listConversations(
+  userId: string,
+  limit = 50,
+  options?: { spaceSlug?: string; pageId?: string },
+): Promise<AssistantConversationRow[]> {
   const capped = Math.max(1, Math.min(limit, 100));
+  const where = ['user_id = $1'];
+  const params: unknown[] = [userId];
+  let idx = 2;
   if (options?.spaceSlug) {
-    const rows = await query<RawConversationRow>(
-      'SELECT * FROM ai_conversations WHERE user_id = $1 AND space_slug = $2 ORDER BY updated_at DESC LIMIT $3',
-      [userId, options.spaceSlug, capped],
-    );
-    return rows.map(toConversationRow);
+    where.push(`space_slug = $${idx++}`);
+    params.push(options.spaceSlug);
   }
+  if (options?.pageId) {
+    where.push(`$${idx++} = ANY(linked_page_ids)`);
+    params.push(options.pageId);
+  }
+  params.push(capped);
   const rows = await query<RawConversationRow>(
-    'SELECT * FROM ai_conversations WHERE user_id = $1 ORDER BY updated_at DESC LIMIT $2',
-    [userId, capped],
+    `SELECT * FROM ai_conversations WHERE ${where.join(' AND ')} ORDER BY updated_at DESC LIMIT $${idx}`,
+    params,
   );
   return rows.map(toConversationRow);
 }

@@ -683,10 +683,16 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
     session.requireCookieAuth(request);
     const user = request.authUser!;
     const rawSpace = queryString(request.query, 'space') || undefined;
+    const rawPageId = queryString(request.query, 'pageId') || undefined;
     if (rawSpace) {
       await requireAssistantSpaceAccess(user, rawSpace);
     }
-    const items = (await assistantStore.listConversations(user.id, 50, rawSpace ? { spaceSlug: rawSpace } : undefined)).map((conversation) => {
+    const items = (
+      await assistantStore.listConversations(user.id, 50, {
+        ...(rawSpace ? { spaceSlug: rawSpace } : {}),
+        ...(rawPageId ? { pageId: rawPageId } : {}),
+      })
+    ).map((conversation) => {
       const activeRunId = runs.getActiveRunForConversation(conversation.id)?.runId ?? null;
       return {
         conversationId: conversation.id,
