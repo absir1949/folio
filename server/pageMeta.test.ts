@@ -65,7 +65,7 @@ describe('pageMeta.ts — link-preview meta in index.html', () => {
     expect(html).toContain(`<meta property="og:title" content="${DEMO_OG_TITLE}" />`);
     expect(html).toContain(`<meta property="og:description" content="${DEMO_OG_DESCRIPTION}" />`);
     expect(html).toContain('<meta property="og:image" content="https://demo.foliowiki.online/og/og-demo.png" />');
-    expect(html).not.toContain(DEFAULT_OG_TITLE);
+    expect(html).not.toContain(`<title>${DEFAULT_OG_TITLE}</title>`);
   });
 
   it('FOLIO_OG_* override the text and image, and the values are HTML-escaped', () => {

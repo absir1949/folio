@@ -21,7 +21,7 @@ import { escapeHtmlAttr } from './shareMeta.js';
 import { pwaEnabled } from './pwa.js';
 import { sessionTtlMs } from './auth/sessionTtl.js';
 
-export const DEFAULT_OG_TITLE = 'Orbia — AI knowledge workbench in Git';
+export const DEFAULT_OG_TITLE = 'Orbia';
 export const DEFAULT_OG_DESCRIPTION =
   'Personal and small-team AI knowledge workbench in Git: Daily Journal, Spaces, Desk, Discussions, Unified Agents, tables, and whiteboards.';
 export const DEFAULT_OG_IMAGE = '/og/og-folio.png';
