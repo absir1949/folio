@@ -304,14 +304,22 @@ export async function startRun(input: StartRunInput): Promise<{ runId: string; c
   const conversationId = input.conversation.id;
   if (activeByConversation.has(conversationId)) throw conflict('This assistant conversation is already processing a message');
 
-  const { modelMessage, speakerAgentId } = await resolveAgentTurn(input.advisorId, input.message);
+  const isSteward = input.conversation.kind === 'steward';
+  const resolved = await resolveAgentTurn(input.advisorId, input.message);
+  const modelMessage = isSteward
+    ? `[Orbia Steward — Personal Companion & Global Router]\n` +
+      `You are Orbia, the user's personal global steward in this workspace (a single continuous companion stream). ` +
+      `Be warm, concise, and direct — avoid long essays unless asked. ` +
+      `You can inspect Desk discussions (list_desk_items), read/append daily Journals (read_journals, append_journal), list Agents (list_agents), search/edit workspace docs, or spin up a focused Discussion (create_discussion) and return a clickable markdown link when a topic deserves deep multi-agent thinking.\n\n---\n${resolved.modelMessage}`
+    : resolved.modelMessage;
+  const speakerAgentId = resolved.speakerAgentId;
   const runId = randomUUID();
   // Reserve the slot synchronously (before the first await) so two concurrent
   // POSTs for the same conversation can't both pass the check above.
   activeByConversation.set(conversationId, runId);
   try {
     const userMessage = await assistantStore.insertMessage(conversationId, 'user', input.displayMessage ?? input.message);
-    if (!input.publicSpace) {
+    if (!input.publicSpace && !isSteward) {
       await assistantStore.setConversationDeskStatus(conversationId, 'running');
     }
     await dbInsertRun({

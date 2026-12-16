@@ -122,7 +122,8 @@ interface RawConversationRow {
 }
 
 function normalizeKind(raw: string | null | undefined): WorkThreadKind {
-  return raw === 'session' ? 'session' : 'discussion';
+  if (raw === 'session' || raw === 'steward') return raw;
+  return 'discussion';
 }
 
 function normalizeDeskStatus(raw: string | null | undefined): DeskStatus {
@@ -218,14 +219,23 @@ export async function findLatestConversation(userId: string): Promise<AssistantC
   return row ? toConversationRow(row) : null;
 }
 
-/** Most recent 50 first, per the round's contract (AssistantConversationsResponse doc comment in shared/contracts.ts). */
+/** The user's single continuous Orbia Steward conversation (`kind = 'steward'`), kept separate from Desk Discussions. */
+export async function findStewardConversation(userId: string): Promise<AssistantConversationRow | null> {
+  const row = await queryOne<RawConversationRow>(
+    `SELECT * FROM ai_conversations WHERE user_id = $1 AND kind = 'steward' ORDER BY updated_at DESC LIMIT 1`,
+    [userId],
+  );
+  return row ? toConversationRow(row) : null;
+}
+
+/** Most recent 50 first, per the round's contract (AssistantConversationsResponse doc comment in shared/contracts.ts). Excludes steward streams from Desk listings. */
 export async function listConversations(
   userId: string,
   limit = 50,
   options?: { spaceSlug?: string; pageId?: string },
 ): Promise<AssistantConversationRow[]> {
   const capped = Math.max(1, Math.min(limit, 100));
-  const where = ['user_id = $1'];
+  const where = ['user_id = $1', `kind != 'steward'`];
   const params: unknown[] = [userId];
   let idx = 2;
   if (options?.spaceSlug) {

@@ -175,25 +175,28 @@ async function resolveConversationForMessage(
     ...(input.linkedPageIds ?? []),
     ...(navigation.pageId ? [navigation.pageId] : []),
   ];
+  const isSteward = input.kind === 'steward';
   let conversation = input.startNew
     ? null
     : input.conversationId
       ? await assistantStore.findConversation(input.conversationId, userId)
-      : await assistantStore.findLatestConversation(userId);
+      : isSteward
+        ? await assistantStore.findStewardConversation(userId)
+        : await assistantStore.findLatestConversation(userId);
   if (input.conversationId && !conversation) throw notFound('assistant conversation');
   if (!conversation) {
     const model = await assistantStore.getModel(userId);
     conversation = await assistantStore.insertConversation({
       userId,
-      title: (input.displayMessage ?? input.message).slice(0, 80),
+      title: isSteward ? 'Orbia' : (input.displayMessage ?? input.message).slice(0, 80),
       cursorAgentId: `agent-${randomUUID()}`,
       model,
-      spaceSlug: navigation.space,
+      spaceSlug: isSteward ? null : navigation.space,
       kind: input.kind ?? 'discussion',
-      deskStatus: 'running',
-      linkedPageIds: [...new Set(initialLinked)],
+      deskStatus: isSteward ? 'done' : 'running',
+      linkedPageIds: isSteward ? [] : [...new Set(initialLinked)],
     });
-  } else if (navigation.space || initialLinked.length > 0) {
+  } else if (!isSteward && (navigation.space || initialLinked.length > 0)) {
     await assistantStore.mergeConversationContext(conversation.id, {
       spaceSlug: navigation.space,
       linkedPageIds: initialLinked,
@@ -614,9 +617,12 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
     session.requireCookieAuth(request);
     const user = request.authUser!;
     const conversationId = queryString(request.query, 'conversationId') || undefined;
+    const stewardOnly = queryString(request.query, 'steward') === '1';
     const conversation = conversationId
       ? await assistantStore.findConversation(conversationId, user.id)
-      : await assistantStore.findLatestConversation(user.id);
+      : stewardOnly
+        ? await assistantStore.findStewardConversation(user.id)
+        : await assistantStore.findLatestConversation(user.id);
     if (conversationId && !conversation) throw notFound('assistant conversation');
     const messages = conversation ? await assistantStore.listMessages(conversation.id) : [];
     const ratings = await analytics.listFeedback(

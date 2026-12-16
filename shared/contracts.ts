@@ -2740,7 +2740,7 @@ export interface AssistantModelsResponse {
 export const updateAssistantModelBodySchema = z.object({ model: z.string().trim().min(1).max(250) });
 
 export type DeskStatus = 'needs_you' | 'to_review' | 'running' | 'done';
-export type WorkThreadKind = 'discussion' | 'session';
+export type WorkThreadKind = 'discussion' | 'session' | 'steward';
 
 export type AgentScope = 'global' | 'spaces';
 export type AgentRuntime = 'builtin' | 'external';
@@ -2902,7 +2902,7 @@ export const sendAssistantMessageBodySchema = z.object({
   space: z.string().trim().max(200).nullable().optional(),
   pageId: z.string().trim().max(100).nullable().optional(),
   advisorId: z.string().trim().max(64).nullable().optional(),
-  kind: z.enum(['discussion', 'session']).optional(),
+  kind: z.enum(['discussion', 'session', 'steward']).optional(),
   linkedPageIds: z.array(z.string().trim().min(1).max(120)).max(50).optional(),
 });
 export type SendAssistantMessageBody = z.infer<typeof sendAssistantMessageBodySchema>;
@@ -2915,7 +2915,7 @@ export const assistantWarmBodySchema = z.object({
   space: z.string().trim().max(200).nullable().optional(),
   pageId: z.string().trim().max(100).nullable().optional(),
   advisorId: z.string().trim().max(64).nullable().optional(),
-  kind: z.enum(['discussion', 'session']).optional(),
+  kind: z.enum(['discussion', 'session', 'steward']).optional(),
   linkedPageIds: z.array(z.string().trim().min(1).max(120)).max(50).optional(),
 });
 export type AssistantWarmBody = z.infer<typeof assistantWarmBodySchema>;

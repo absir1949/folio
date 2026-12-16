@@ -20,6 +20,7 @@
  * scopes are set to ['read'] for ask, ['read','write'] for agent, so even a
  * name that slipped through the filter would still be rejected server-side.
  */
+import { randomUUID } from 'node:crypto';
 import type { SDKCustomTool, SDKJsonValue } from '@cursor/sdk';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
@@ -31,6 +32,9 @@ import { isSystemUser } from '../auth/session.js';
 import { MAX_UNANSWERED_REPORTS_PER_RUN, insertUnanswered } from './analytics.js';
 import { listAssistantSkillNames, readAssistantSkill } from './workspace.js';
 import type { ToolTiming } from './runTiming.js';
+import * as assistantStore from './store.js';
+import { listAgents } from '../agents/store.js';
+import { requireAssistantSpaceAccess } from './access.js';
 
 const MAX_TOOL_RESPONSE_CHARS = 120_000;
 
@@ -115,6 +119,9 @@ export interface AssistantToolContext {
 
 export const REPORT_UNANSWERED_TOOL = 'report_unanswered_question';
 export const READ_SKILL_TOOL = 'read_skill';
+export const LIST_DESK_ITEMS_TOOL = 'list_desk_items';
+export const LIST_AGENTS_TOOL = 'list_agents';
+export const CREATE_DISCUSSION_TOOL = 'create_discussion';
 
 /**
  * Built-in (not MCP) tool: lets the assistant flag a question the space's
@@ -251,6 +258,111 @@ export async function buildAssistantTools(user: User, runMode: AssistantRunMode,
   // Built-in, in both modes, and deliberately not registered in the public MCP server (mcp.ts).
   tools[REPORT_UNANSWERED_TOOL] = buildReportUnansweredTool(user, context);
   tools[READ_SKILL_TOOL] = await buildReadSkillTool();
+
+  if (publicSpace === undefined && !isSystemUser(user)) {
+    tools[LIST_DESK_ITEMS_TOOL] = {
+      description: 'Lists the user\'s Desk items (open discussions and work sessions) across all spaces or a single space, with status (`needs_you`, `running`, `to_review`, `done`), linked pages, and direct links.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          space: { type: 'string', description: 'Optional space slug to filter by.' },
+          limit: { type: 'number', description: 'Maximum items to return (default 20, max 50).' },
+        },
+      },
+      async execute(args) {
+        const a = (args ?? {}) as { space?: string; limit?: number };
+        const spaceSlug = typeof a.space === 'string' && a.space.trim() ? a.space.trim() : undefined;
+        if (spaceSlug) await requireAssistantSpaceAccess(user, spaceSlug);
+        const limit = typeof a.limit === 'number' && Number.isFinite(a.limit) ? Math.max(1, Math.min(a.limit, 50)) : 20;
+        const rows = await assistantStore.listConversations(user.id, limit, spaceSlug ? { spaceSlug } : undefined);
+        return JSON.stringify(
+          rows.map((r) => ({
+            conversationId: r.id,
+            title: r.title ?? 'Untitled discussion',
+            space: r.spaceSlug,
+            kind: r.kind,
+            status: r.deskStatus,
+            linkedPageIds: r.linkedPageIds,
+            url: r.spaceSlug ? `/s/${encodeURIComponent(r.spaceSlug)}/desk/${encodeURIComponent(r.id)}` : null,
+            updatedAt: r.updatedAt.toISOString(),
+          })),
+          null,
+          2,
+        );
+      },
+    };
+
+    tools[LIST_AGENTS_TOOL] = {
+      description: 'Lists the configured Orbia Agents (built-in and external), including their roles, descriptions, scopes, and runtime type.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          space: { type: 'string', description: 'Optional space slug to filter agents available in that space.' },
+        },
+      },
+      async execute(args) {
+        const a = (args ?? {}) as { space?: string };
+        const space = typeof a.space === 'string' && a.space.trim() ? a.space.trim() : undefined;
+        const agents = await listAgents(space ? { space } : undefined);
+        return JSON.stringify(
+          agents.map((ag) => ({
+            id: ag.id,
+            name: ag.name,
+            role: ag.role,
+            description: ag.description,
+            scope: ag.scope,
+            spaces: ag.spaces,
+            runtime: ag.runtime,
+            isDefault: Boolean(ag.isDefault),
+          })),
+          null,
+          2,
+        );
+      },
+    };
+
+    tools[CREATE_DISCUSSION_TOOL] = {
+      description: 'Creates a new Desk Discussion thread in a space (optionally linked to specific page IDs) so the user can jump straight into deep thinking with agents. Returns the new discussion URL.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          space: { type: 'string', description: 'Target space slug (defaults to the current space if omitted).' },
+          title: { type: 'string', description: 'Clear short topic title for the discussion.' },
+          linkedPageIds: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'Optional page IDs to attach to the discussion.',
+          },
+        },
+        required: ['title'],
+      },
+      async execute(args) {
+        const a = (args ?? {}) as { space?: string; title?: string; linkedPageIds?: string[] };
+        const targetSpace = (typeof a.space === 'string' && a.space.trim()) || context.space || '';
+        if (!targetSpace) {
+          return { content: [{ type: 'text' as const, text: 'Please specify a target space slug.' }], isError: true };
+        }
+        await requireAssistantSpaceAccess(user, targetSpace);
+        const title = typeof a.title === 'string' && a.title.trim() ? a.title.trim().slice(0, 120) : 'New discussion';
+        const linked = Array.isArray(a.linkedPageIds)
+          ? a.linkedPageIds.filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
+          : [];
+        const model = await assistantStore.getModel(user.id);
+        const created = await assistantStore.insertConversation({
+          userId: user.id,
+          title,
+          cursorAgentId: `agent-${randomUUID()}`,
+          model,
+          spaceSlug: targetSpace,
+          kind: 'discussion',
+          deskStatus: 'needs_you',
+          linkedPageIds: [...new Set(linked)],
+        });
+        const url = `/s/${encodeURIComponent(targetSpace)}/desk/${encodeURIComponent(created.id)}`;
+        return JSON.stringify({ conversationId: created.id, title: created.title, space: targetSpace, url }, null, 2);
+      },
+    };
+  }
 
   const onToolFinished = context.onToolFinished;
   if (onToolFinished) {

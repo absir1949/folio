@@ -75,36 +75,7 @@ import { resolvePlusTargetDir, siblingsAtDir } from './treeUtils';
 import { computeMoveToIndex } from './reorderPages';
 import { SIDEBAR_DEFAULT_WIDTH, SIDEBAR_WIDTH_KEY, clampSidebarWidth } from './sidebarWidth';
 import { RecentChangesButton } from './RecentChangesButton';
-import { useAssistantRun } from '../assistant/runState';
-import { useAssistantUi } from '../assistant/AssistantHost';
 import '../i18n/register';
-
-/**
- * "Ask AI" sidebar entry point — split out from Sidebar itself only so
- * it can read useAssistantRun()'s `isRunning`: that hook needs an
- * AssistantRunProvider ancestor, and Sidebar is the one that renders that
- * provider (see below), so it can't call the hook in its own body.
- */
-function AssistantButton() {
-  const { t } = useTranslation('app');
-  const { isRunning } = useAssistantRun();
-  const { open, toggle } = useAssistantUi();
-  const onToggle = toggle;
-  return (
-    <button
-      type="button"
-      aria-expanded={open}
-      aria-label={t('assistant.chat.shortTitle')}
-      onClick={onToggle}
-      className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[13px] leading-5 text-neutral-700 hover:bg-neutral-200/60 dark:text-neutral-300 dark:hover:bg-white/[0.06]"
-    >
-      <Sparkles size={14} className="text-violet-600 dark:text-violet-400" aria-hidden="true" />
-      <span>{t('assistant.chat.shortTitle')}</span>
-      {/* Visible even while the panel itself is closed — a run keeps going server-side regardless. */}
-      {isRunning && <Loader2 size={13} className="ml-auto shrink-0 animate-spin text-neutral-400" aria-hidden="true" />}
-    </button>
-  );
-}
 
 export interface SidebarProps {
   space: string;
@@ -714,7 +685,6 @@ export function Sidebar({ space, desktopCollapsed, mobileOpen, onMobileClose, on
         <div className="flex shrink-0 flex-col gap-px border-t border-neutral-200 px-2 py-1.5 dark:border-neutral-800">
           <ReviewQueueButton space={space} onNavigate={onMobileClose} />
           {canEditContent(role) && <RecentChangesButton space={space} />}
-          <AssistantButton />
         </div>
 
         <UserMenu space={space} />
