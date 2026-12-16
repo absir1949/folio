@@ -43,7 +43,7 @@ import type {
 import { conflict } from '../errors.js';
 import { query, queryOne } from '../db/pool.js';
 import * as assistantStore from './store.js';
-import { applyAdvisorDirective } from './advisors.js';
+import { resolveAgentTurn } from '../agents/store.js';
 import type { AssistantConversationRow } from './store.js';
 import { AssistantRunCancelledError } from './cursorRuntime.js';
 import { runAssistant } from './runtime/index.js';
@@ -304,7 +304,7 @@ export async function startRun(input: StartRunInput): Promise<{ runId: string; c
   const conversationId = input.conversation.id;
   if (activeByConversation.has(conversationId)) throw conflict('This assistant conversation is already processing a message');
 
-  const { modelMessage, speakerAgentId } = applyAdvisorDirective(input.advisorId, input.message);
+  const { modelMessage, speakerAgentId } = await resolveAgentTurn(input.advisorId, input.message);
   const runId = randomUUID();
   // Reserve the slot synchronously (before the first await) so two concurrent
   // POSTs for the same conversation can't both pass the check above.

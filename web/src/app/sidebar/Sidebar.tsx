@@ -56,6 +56,7 @@ import { TagsSection } from './TagsSection';
 import { GraphLink } from './GraphLink';
 import { JournalLink } from '../journal/JournalLink';
 import { DeskLink } from '../desk/DeskLink';
+import { AgentsSidebarSection } from '../agents/AgentsSidebarSection';
 import { SpacesList } from './SpacesList';
 import { RowIconBox, kindIconProps } from './PageGlyph';
 import { SectionLabel } from './SectionLabel';
@@ -680,6 +681,7 @@ export function Sidebar({ space, desktopCollapsed, mobileOpen, onMobileClose, on
           <div className="mb-3 flex flex-col gap-px">
             <JournalLink space={space} onNavigate={onMobileClose} />
             <DeskLink space={space} onNavigate={onMobileClose} />
+            <AgentsSidebarSection space={space} onNavigate={onMobileClose} />
           </div>
           <SpacesList current={space} onNavigate={onMobileClose} />
           <SectionLabel>{t('sidebar.tree.title')}</SectionLabel>

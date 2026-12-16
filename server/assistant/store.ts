@@ -366,3 +366,29 @@ export async function findMessageById(id: string): Promise<AssistantMessageRow |
   const row = await queryOne<RawMessageRow>('SELECT * FROM ai_messages WHERE id = $1', [id]);
   return row ? toMessageRow(row) : null;
 }
+
+/** Recent conversations owned by `userId` where `agentId` spoke (for the Agent workbench Activity tab). */
+export async function listAgentRecentSessions(
+  userId: string,
+  agentId: string,
+  includeDefault: boolean,
+  limit = 15,
+): Promise<AssistantConversationRow[]> {
+  const capped = Math.max(1, Math.min(limit, 50));
+  const predicate = includeDefault
+    ? `(m.speaker_agent_id = $2 OR (m.role = 'assistant' AND m.speaker_agent_id IS NULL))`
+    : `m.speaker_agent_id = $2`;
+  const rows = await query<RawConversationRow>(
+    `SELECT c.*
+     FROM ai_conversations c
+     WHERE c.user_id = $1
+       AND EXISTS (
+         SELECT 1 FROM ai_messages m
+         WHERE m.conversation_id = c.id AND ${predicate}
+       )
+     ORDER BY c.updated_at DESC
+     LIMIT $3`,
+    [userId, agentId, capped],
+  );
+  return rows.map(toConversationRow);
+}

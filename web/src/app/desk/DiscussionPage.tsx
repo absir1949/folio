@@ -102,9 +102,9 @@ export function DiscussionPage() {
   }, [rawId, isNew, initialDocId]);
 
   const advisorsQuery = useQuery({
-    queryKey: ['assistant', 'advisors'],
-    queryFn: api.listAssistantAdvisors,
-    staleTime: 5 * 60_000,
+    queryKey: ['agents', space],
+    queryFn: () => api.listAgents(space || undefined),
+    staleTime: 60_000,
   });
   const advisors = advisorsQuery.data?.items ?? FALLBACK_ADVISORS;
   const advisorMap = useMemo(() => new Map(advisors.map((a) => [a.id, a])), [advisors]);

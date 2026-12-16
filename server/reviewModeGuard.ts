@@ -142,6 +142,10 @@ export const REVIEW_EXEMPT_ROUTES: ReadonlyMap<string, ReviewExemptReason> = new
     'POST /api/assistant/runs/:runId/approvals/:approvalId',
     'POST /api/assistant/chat/stream',
     'POST /api/assistant/chat/:conversationId/stop',
+    // agents/routes.ts
+    'POST /api/agents',
+    'PATCH /api/agents/:id',
+    'DELETE /api/agents/:id',
     // assistant/adminRoutes.ts, auth/providerRoutes.ts, scim/routes.ts
     'PUT /api/admin/assistant/key',
     'DELETE /api/admin/assistant/key',
