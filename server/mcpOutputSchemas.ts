@@ -486,4 +486,18 @@ export const outputSchemas = {
     page: pageMetaOutput.describe('The journal page metadata'),
     url: z.string().describe('Link to the journal page in Folio'),
   },
+  create_space: {
+    slug: z.string().describe('Slug of the newly created space'),
+    name: z.string().describe('Display name of the space'),
+    pageCount: z.number().describe('Number of pages indexed in the space'),
+    url: z.string().describe('Link to the space in Folio'),
+  },
+  promote_page_to_space: {
+    slug: z.string().describe('Slug of the newly created space'),
+    name: z.string().describe('Display name of the new space'),
+    promotedPages: z.number().describe('Total pages indexed in the new space'),
+    skippedRestricted: z.number().describe('Restricted descendant pages skipped because the caller had no access'),
+    sourceRemoved: z.boolean().describe('True when the original page subtree was moved to Trash'),
+    url: z.string().describe('Link to the new space in Folio'),
+  },
 } as const;

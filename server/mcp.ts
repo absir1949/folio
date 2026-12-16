@@ -60,6 +60,8 @@ import { recordAudit } from './audit.js';
 import { isAgentPath } from './agentPath.js';
 import * as proposals from './proposals.js';
 import { appendJournalEntry, readJournalsRange } from './journal/service.js';
+import { promotePageToSpace } from './spacePromote.js';
+import * as authStore from './auth/store.js';
 import { guardReviewMode } from './mcpReviewGuard.js';
 import { findSkill, listTeamSkills, readSkillText, skillPromptName } from './mcpSkills.js';
 import { checkPageAgainstRules } from './writingRules.js';
@@ -159,6 +161,8 @@ export const MCP_WRITE_TOOL_NAMES: ReadonlySet<string> = new Set([
   'convert_canvas_to_board',
   'publish_artifact',
   'append_journal',
+  'create_space',
+  'promote_page_to_space',
   'add_comment',
   'reply_comment',
 ]);
@@ -171,9 +175,9 @@ export const MCP_WRITE_TOOL_NAMES: ReadonlySet<string> = new Set([
 export const FOLIO_MCP_INSTRUCTIONS = [
   'Folio is a team wiki: spaces hold pages (documents, whiteboards, data tables, forms, bases), stored as files in Git. Use these tools to find, read, create and edit pages as the connected user.',
   '',
-  'Find, then read: call list_spaces, then search_pages (full text) or list_tree (page tree) to locate a page, then read_page by id. search and fetch are the same for clients that accept only those. resolve_folio_url turns a pasted Folio link into a page id. get_backlinks, page_history and page_at_sha show links and past versions. get_page_metadata gives a page\'s outline, tags, properties and links; list_unresolved_links, list_orphans and get_graph map links; list_tags and list_properties show the tags and property keys in use; query_base answers a base.',
+  'Find, then read: list_spaces, search_pages or list_tree, then read_page (search/fetch are read-only twins). resolve_folio_url maps a pasted link to an id. History & links: get_backlinks, page_history, page_at_sha, get_page_metadata, list_unresolved_links, list_orphans, get_graph, list_tags, list_properties, query_base.',
   '',
-  'Write minimally: every write is committed to Git under the connected user, and update_page replaces the page (use baseRevision). Change only what was asked; create_page for new pages, move_page to relocate; re-read after writing. Before writing to a data table, call folio_table_schema and use its exact column ids and select/status options; then folio_table_insert / folio_table_update / folio_table_delete; columns and views: folio_table_add_column, _update_column, _save_view. Forms: create_form / update_form. Claude artifacts, Cursor canvases, HTML: publish_artifact. Templates: list_templates, create_page_from_template. Page properties: set_page_properties (merge: true to change one key); tags: rename_tag; bases: save_base.',
+  'Write minimally (committed to Git as the user): update_page replaces the body (pass baseRevision); create_page, move_page. Tables: call folio_table_schema first, then folio_table_insert/_update/_delete/_add_column/_update_column/_save_view. Forms: create_form/update_form. Artifacts: publish_artifact. Templates: list_templates, create_page_from_template. Properties/tags/bases: set_page_properties (merge:true), rename_tag, save_base. Journals: read_journals, append_journal. Spaces: create_space, promote_page_to_space (promotes a page + children into a new Vault space).',
   '',
   'Permissions: you act with the rights of the connected user, limited by the granted scope (read-only connections cannot write). If a tool reports a missing role or scope, tell the user instead of retrying.',
   '',
@@ -2553,6 +2557,88 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
           date: result.date,
         });
         return structuredResult({ ...result, url: pageUrl(result.page.space, result.page.id) });
+      } catch (e) {
+        if (e instanceof HttpError) return errorResult(e.message);
+        throw e;
+      }
+    },
+  );
+
+  server.registerTool(
+    'create_space',
+    {
+      outputSchema: outputSchemas.create_space,
+      annotations: WRITE_ADDITIVE,
+      title: 'Create a new space',
+      description:
+        'Creates a new empty Vault-backed space (`data/vault/<slug>/`) with the caller as its administrator. Requires a write-scoped token. Not available on a public site.',
+      inputSchema: {
+        name: z.string().trim().min(1).max(120).describe('Display name of the new space'),
+      },
+    },
+    async ({ name }) => {
+      if (publicSpaceOf(actor) !== undefined) return errorResult(NOT_ON_PUBLIC_SITE);
+      if (!hasWriteScope) return errorResult('this action requires a token with write scope');
+      try {
+        const created = await storage.createSpace(name, actor.user.id, {
+          starterTemplates: true,
+          vaultBacked: true,
+        });
+        await authStore.setMembership(created.slug, actor.user.id, 'admin');
+        recordAudit(actor.user.id, 'space.created', created.slug, { source: 'mcp', tool: 'create_space', name: created.name });
+        const base = (process.env.PUBLIC_URL || 'http://localhost:4870').replace(/\/+$/, '');
+        return structuredResult({
+          slug: created.slug,
+          name: created.name,
+          pageCount: created.pageCount,
+          url: `${base}/s/${encodeURIComponent(created.slug)}`,
+        });
+      } catch (e) {
+        if (e instanceof HttpError) return errorResult(e.message);
+        throw e;
+      }
+    },
+  );
+
+  server.registerTool(
+    'promote_page_to_space',
+    {
+      outputSchema: outputSchemas.promote_page_to_space,
+      annotations: WRITE_ADDITIVE,
+      title: 'Promote a page subtree to a new space',
+      description:
+        'Promotes an existing document page and all of its visible child pages (documents, tables, boards, artifacts, files) into a brand-new Vault-backed space (`data/vault/<slug>/`), making the page the new space\'s home (`index.md`) and granting the caller admin rights. Keeps the original page subtree intact by default (`removeSource: false`); set `removeSource: true` only when the user explicitly asks to move/delete the original (moves it safely to Trash). Requires a write-scoped token. Not available on a public site.',
+      inputSchema: {
+        id: z.string().describe('Page id of the document to promote into a new space'),
+        spaceName: z.string().trim().min(1).max(120).optional().describe('Name for the new space; omitted defaults to the page title'),
+        removeSource: z
+          .boolean()
+          .optional()
+          .describe('If true, moves the original page subtree to Trash after promotion (default false: keep original intact)'),
+      },
+    },
+    async ({ id, spaceName, removeSource }) => {
+      if (publicSpaceOf(actor) !== undefined) return errorResult(NOT_ON_PUBLIC_SITE);
+      if (!hasWriteScope) return errorResult('this action requires a token with write scope');
+      const { entry, error } = await checkPageRole(actor, id, removeSource ? 'editor' : 'viewer');
+      if (error || !entry) return errorResult(error ?? 'page not found');
+      try {
+        const result = await promotePageToSpace(entry.id, actor.user, { spaceName, removeSource });
+        recordAudit(actor.user.id, 'space.created', result.space.slug, {
+          source: 'mcp',
+          tool: 'promote_page_to_space',
+          sourcePageId: entry.id,
+          sourceRemoved: result.sourceRemoved,
+        });
+        const base = (process.env.PUBLIC_URL || 'http://localhost:4870').replace(/\/+$/, '');
+        return structuredResult({
+          slug: result.space.slug,
+          name: result.space.name,
+          promotedPages: result.promotedPages,
+          skippedRestricted: result.skippedRestricted,
+          sourceRemoved: result.sourceRemoved,
+          url: `${base}/s/${encodeURIComponent(result.space.slug)}`,
+        });
       } catch (e) {
         if (e instanceof HttpError) return errorResult(e.message);
         throw e;
