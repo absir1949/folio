@@ -984,7 +984,6 @@
     "uploadPdfFailed": "No se pudo subir el archivo",
     "syncFailed": "No se pudo sincronizar el espacio",
     "fromTemplate": "Desde plantilla…",
-    "spaceHome": "Inicio del espacio",
     "search": "Buscar",
     "scanSettings": {
       "title": "Indexación y archivos",

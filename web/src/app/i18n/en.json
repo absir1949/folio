@@ -976,7 +976,6 @@
     "uploadPdfFailed": "Could not upload the file",
     "syncFailed": "Could not sync the space",
     "fromTemplate": "From template…",
-    "spaceHome": "Space home",
     "search": "Search",
     "scanSettings": {
       "title": "Indexing & files",

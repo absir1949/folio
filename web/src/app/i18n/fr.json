@@ -984,7 +984,6 @@
     "uploadPdfFailed": "Impossible de téléverser le fichier",
     "syncFailed": "Impossible de synchroniser l’espace",
     "fromTemplate": "À partir d’un modèle…",
-    "spaceHome": "Accueil de l’espace",
     "search": "Rechercher",
     "scanSettings": {
       "title": "Indexation et fichiers",

@@ -976,7 +976,6 @@
     "uploadPdfFailed": "파일을 업로드할 수 없습니다",
     "syncFailed": "스페이스를 동기화할 수 없습니다",
     "fromTemplate": "템플릿으로 만들기…",
-    "spaceHome": "스페이스 홈",
     "search": "검색",
     "scanSettings": {
       "title": "색인 및 파일",
