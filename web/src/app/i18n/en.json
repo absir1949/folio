@@ -1,18 +1,18 @@
 {
   "_language": "English",
   "newVersion": {
-    "message": "A new version of Folio is available.",
+    "message": "A new version of Orbia is available.",
     "reload": "Reload",
     "dismiss": "Dismiss"
   },
   "auth": {
     "loading": "Loading…",
-    "connectionError": "Could not reach the Folio server.",
+    "connectionError": "Could not reach the Orbia server.",
     "retry": "Retry",
     "name": "Name",
     "password": "Password",
     "login": {
-      "title": "Log in to Folio",
+      "title": "Log in to Orbia",
       "subtitle": "Log in to continue.",
       "failed": "Could not log in",
       "loggingIn": "Logging in…",
@@ -27,12 +27,12 @@
         "domain": "This sign-in is only available for your organization's email domains.",
         "unverified": "Your email address isn't verified at the identity provider — sign in another way.",
         "disabled": "This account is disabled.",
-        "noAccount": "You don't have a Folio account yet. Ask an administrator to invite you.",
+        "noAccount": "You don't have an Orbia account yet. Ask an administrator to invite you.",
         "noEmail": "The identity provider didn't send an email address. Ask an administrator to check the sign-in setup.",
         "linkUnverified": "An account with this email already exists, but the identity provider hasn't verified the email, so they can't be linked. Ask an administrator.",
         "linkNotAuthoritative": "This sign-in provider isn't trusted to confirm email addresses for linking. Ask an administrator.",
         "linkDomain": "An account with this email already exists and can't be linked through this provider. Sign in the usual way, or ask an administrator.",
-        "alreadyLinked": "This Folio account is already linked to another account at this provider. Ask an administrator.",
+        "alreadyLinked": "This Orbia account is already linked to another account at this provider. Ask an administrator.",
         "invite": "The invite is no longer valid.",
         "inviteEmail": "The invite was sent to a different email address.",
         "denied": "Sign-in was cancelled at the identity provider.",
@@ -54,7 +54,7 @@
     },
     "setup": {
       "title": "First run",
-      "subtitle": "This is a fresh Folio instance. Create an administrator account to get started.",
+      "subtitle": "This is a fresh Orbia instance. Create an administrator account to get started.",
       "passwordLabel": "Password (at least 8 characters)",
       "failed": "Could not create the account",
       "creating": "Creating…",
@@ -217,7 +217,7 @@
     "requiresRole": "Needs the “{{role}}” role or higher in this space.",
     "requiresRolePage": "Needs the “{{role}}” role or higher in this page's space.",
     "requiresSpaceAdmin": "Needs the admin role in this space.",
-    "requiresInstanceAdmin": "Needs Folio administrator rights.",
+    "requiresInstanceAdmin": "Needs Orbia administrator rights.",
     "tokenWriteScope": "This access token is read-only.",
     "demoDisabled": "Disabled in the public demo.",
     "notViaToken": "This action isn't available to an API token — sign in to the app.",
@@ -233,7 +233,7 @@
     "trashItemNotFound": "That item is no longer in the trash.",
     "inviteInvalid": "This invite is no longer valid — exhausted, revoked, or expired.",
     "lastSpaceAdmin": "That's the last admin of this space — appoint another one first.",
-    "lastInstanceAdmin": "That's the last active Folio administrator — appoint another one first.",
+    "lastInstanceAdmin": "That's the last active Orbia administrator — appoint another one first.",
     "pageSlugTaken": "A page with this address already exists in this folder.",
     "pageExistsAtDestination": "The destination folder already has a page with this name.",
     "emailTaken": "A user with this email already exists.",
@@ -310,7 +310,7 @@
       "deleteFailed": "Could not delete the space",
       "lastSync": "{{date}} · {{name}}",
       "neverSynced": "Not synced yet",
-      "system": "Folio",
+      "system": "Orbia",
       "members_one": "{{count}} member",
       "members_other": "{{count}} members"
     }
@@ -325,12 +325,12 @@
       "title": "No access",
       "space": "You don't have access to the space “{{space}}”.",
       "restrictedPage": "This page is open only to specific people. Request access and its owner will get the request.",
-      "restrictedPageAdmin": "This page is open only to specific people. As a Folio admin you can give yourself access (it's recorded in the access log).",
+      "restrictedPageAdmin": "This page is open only to specific people. As an Orbia admin you can give yourself access (it's recorded in the access log).",
       "generic": "You don't have access to this page."
     },
     "root": {
-      "connectionError": "Could not reach the Folio server. Make sure the server is running, then reload the page.",
-      "welcome": "Welcome to Folio",
+      "connectionError": "Could not reach the Orbia server. Make sure the server is running, then reload the page.",
+      "welcome": "Welcome to Orbia",
       "noSpacesYet": "No spaces yet. Create the first one to start your wiki — from scratch or from an existing git repository.",
       "createSpace": "Create a space"
     },
@@ -606,7 +606,7 @@
     "createLink": "Create link",
     "public": {
       "pill": "Opened via link · {{mode}}",
-      "whatIs": "What is Folio?",
+      "whatIs": "What is Orbia?",
       "whatIsTagline": "AI-friendly wiki for modern teams",
       "editMode": "Edit",
       "viewMode": "View only",
@@ -620,11 +620,11 @@
       "requestAccess": "Request access",
       "accessRequested": "Access requested",
       "requestFailed": "Could not send the request. Try again.",
-      "myFolio": "My Folio",
+      "myFolio": "My Orbia",
       "adminBadge": "Admin",
       "bannerRestricted": "This page is open only to specific people, so a role in the “{{space}}” space doesn't open it. Its owner can give you access.",
-      "bannerAdmin": "You're a Folio admin but not a member of the “{{space}}” space, so you see this page as a guest.",
-      "bannerRestrictedAdmin": "This page is open only to specific people. As a Folio admin you can give yourself access (it's recorded in the access log).",
+      "bannerAdmin": "You're an Orbia admin but not a member of the “{{space}}” space, so you see this page as a guest.",
+      "bannerRestrictedAdmin": "This page is open only to specific people. As an Orbia admin you can give yourself access (it's recorded in the access log).",
       "bannerRestrictedMember": "This page is open only to specific people. Request access and its owner will get the request.",
       "giveMyselfAccess": "Give myself access",
       "giveMyselfAccessFailed": "Could not give you access. Try again.",
@@ -702,7 +702,7 @@
       "label": "Visibility",
       "changed": "Space visibility updated.",
       "confirmInstanceTitle": "Make “{{space}}” visible to the whole instance?",
-      "confirmInstanceBody": "Every active Folio user will be able to read this space without an invitation. Editing stays with explicit members only.",
+      "confirmInstanceBody": "Every active Orbia user will be able to read this space without an invitation. Editing stays with explicit members only.",
       "confirmPrivateTitle": "Make “{{space}}” private?",
       "confirmPrivateBody": "Only the explicit members listed above will see the space.",
       "confirmPublicTitle": "Publish “{{space}}” on the internet?",
@@ -882,7 +882,7 @@
       "connect": "Connect",
       "github": {
         "connect": "Connect with GitHub",
-        "connectHint": "Sign in on GitHub and Folio saves access to github.com for you. It replaces a github.com token saved here, if any.",
+        "connectHint": "Sign in on GitHub and Orbia saves access to github.com for you. It replaces a github.com token saved here, if any.",
         "connected": "GitHub connected",
         "oauthBadge": "OAuth",
         "oauthBadgeTitle": "Connected with GitHub as @{{login}}",
@@ -892,7 +892,7 @@
           "exchange": "GitHub did not complete the connection. Try again.",
           "scope": "GitHub did not grant access to repositories.",
           "save": "Could not save the GitHub connection.",
-          "session": "Sign in to Folio first, then connect GitHub.",
+          "session": "Sign in to Orbia first, then connect GitHub.",
           "disabled": "Connecting with GitHub is not configured on this server.",
           "demo": "Connecting GitHub is disabled in the public demo."
         }
@@ -901,7 +901,7 @@
         "github": "GitHub: a classic token needs the repo scope; a fine-grained token needs Contents (read and write) and Metadata (read).",
         "gitlab": "GitLab: the token needs the read_api and write_repository scopes.",
         "createLink": "Create a token",
-        "oauthNote": "\"Connect with GitHub\" gives Folio access to every repository your account can reach; a fine-grained token can be limited to selected repositories."
+        "oauthNote": "\"Connect with GitHub\" gives Orbia access to every repository your account can reach; a fine-grained token can be limited to selected repositories."
       }
     }
   },
@@ -984,13 +984,13 @@
     "scanSettings": {
       "title": "Indexing & files",
       "ignoreLabel": "Do not index",
-      "ignoreHint": "Top-level files and folders Folio skips, one name per line. \"*\" matches any characters; a trailing \"/\" means folders only. Files on disk are never changed.",
+      "ignoreHint": "Top-level files and folders Orbia skips, one name per line. \"*\" matches any characters; a trailing \"/\" means folders only. Files on disk are never changed.",
       "defaultsLabel": "Always skipped:",
       "ignorePlaceholder": "Templates/\ndraft-*",
       "invalid": "Not a valid entry: {{entry}}. Use the name of a top-level file or folder, without \"..\" or \"/\" inside.",
       "tooMany": "At most {{max}} entries.",
       "lightLabel": "Light footprint (no ids in files)",
-      "lightHint": "Only affects what Folio writes from now on; ids that files already carry stay.",
+      "lightHint": "Only affects what Orbia writes from now on; ids that files already carry stay.",
       "lightAlways": "A space bound to a sub-folder of a repository is always light.",
       "rescanNote": "The space is re-indexed when you save.",
       "save": "Save",
@@ -1009,7 +1009,7 @@
       "label": "Space menu",
       "sync": "Sync",
       "siteSettings": "Site & PDF settings…",
-      "assistantKey": "Folio AI key",
+      "assistantKey": "Orbia AI key",
       "imageStorage": "Image storage",
       "scanSettings": "Indexing & files…",
       "agentSettings": "AI agents…",
@@ -1148,9 +1148,9 @@
       "enterManually": "Enter manually",
       "tokenPlaceholder": "for private https repositories",
       "multiSpaceHint": "Multiple spaces can point at the same repo with different roots.",
-      "vaultDetected": "Obsidian vault detected: Folio keeps ids out of your files and ignores .obsidian/ and .trash/",
+      "vaultDetected": "Obsidian vault detected: Orbia keeps ids out of your files and ignores .obsidian/ and .trash/",
       "lightFootprint": "Light footprint (no ids in files)",
-      "lightFootprintHint": "Folio never adds an id to your files — page ids live in its own database. For an Obsidian vault or a docs folder inside a product repository.",
+      "lightFootprintHint": "Orbia never adds an id to your files — page ids live in its own database. For an Obsidian vault or a docs folder inside a product repository.",
       "failed": "Could not create the space",
       "progress": {
         "preparing": "Preparing import…",
@@ -1201,21 +1201,21 @@
     },
     "connected": {
       "title": "Connected apps",
-      "empty": "No apps connected yet. Add Folio as a connector in Claude or ChatGPT and it will appear here.",
+      "empty": "No apps connected yet. Add Orbia as a connector in Claude or ChatGPT and it will appear here.",
       "disconnect": "Disconnect",
       "disconnectNamed": "Disconnect {{name}}",
       "confirmTitle": "Disconnect this app?",
-      "confirmBody": "\"{{name}}\" will lose access to Folio immediately. You can connect it again later.",
+      "confirmBody": "\"{{name}}\" will lose access to Orbia immediately. You can connect it again later.",
       "failed": "Could not disconnect the app",
       "from": "via {{host}}",
       "demoNote": "Shared demo account: connections from other visitors are visible here and reset daily."
     },
     "chatApps": {
       "title": "Chat apps",
-      "hint": "Slack and Teams accounts that show previews of the Folio links you share. Previews use your access.",
+      "hint": "Slack and Teams accounts that show previews of the Orbia links you share. Previews use your access.",
       "as": "as {{name}}",
       "confirmTitle": "Disconnect this chat app?",
-      "confirmBody": "Folio links you share in {{name}} will no longer show a preview. You can connect again from a preview in {{name}}.",
+      "confirmBody": "Orbia links you share in {{name}} will no longer show a preview. You can connect again from a preview in {{name}}.",
       "failed": "Could not disconnect the chat app"
     },
     "tokenPlaceholder": "<your token>",
@@ -1238,14 +1238,14 @@
     "cropUse": "Use selection",
     "cropWhole": "Whole page",
     "shotPrivacy": "The screenshot shows the page content — check it has nothing you would not share.",
-    "privacyShot": "Sent to the Folio team with the page address (without its query), the page type, the app version, your browser and the screenshot you attached.",
+    "privacyShot": "Sent to the Orbia team with the page address (without its query), the page type, the app version, your browser and the screenshot you attached.",
     "removeImage": "Remove the screenshot",
     "tooLarge": "The image is larger than 5 MB.",
     "send": "Send",
     "sending": "Sending…",
     "thanks": "Thank you, the report was sent.",
     "failed": "Could not send the report. Try again in a moment.",
-    "privacy": "Sent to the Folio team with the page address (without its query), the page type, the app version and your browser. Page text is not included.",
+    "privacy": "Sent to the Orbia team with the page address (without its query), the page type, the app version and your browser. Page text is not included.",
     "attachReplay": "Attach a recording of recent actions (text hidden)",
     "replayWhat": "What is recorded?",
     "replayInfo": "The last minute or so of what you did in this tab: clicks, scrolling and which screens opened. All text, form fields and images are replaced by placeholders and board drawings are not recorded, so what you wrote and read stays on your device. Untick to send the report without it.",
@@ -1309,8 +1309,8 @@
       "noMemberships": "No explicit access yet.",
       "addSpace": "Add",
       "recentChanges": "Recent changes",
-      "changeFailed": "Could not change the access"
-      ,"person": "Person",
+      "changeFailed": "Could not change the access",
+      "person": "Person",
       "access": "Access",
       "status": "Status",
       "actions": "Actions",
@@ -1503,7 +1503,9 @@
     }
   },
   "assistant": {
-    "menu": { "label": "Folio AI" },
+    "menu": {
+      "label": "Orbia AI"
+    },
     "writingRules": {
       "action": "Check against writing rules",
       "noRules": "This space has no writing rules yet. A space admin can create them in the .agent section of the sidebar.",
@@ -1515,12 +1517,18 @@
       "fixDisplay": "Fix with Agent: apply the suggested rewrites"
     },
     "settings": {
-      "title": "Folio AI",
+      "title": "Orbia AI",
       "source": "Key source",
-      "sources": { "personal": "My key", "space": "Shared key of this space", "instance": "Shared key of this instance", "environment": "Server key", "none": "Not configured" },
+      "sources": {
+        "personal": "My key",
+        "space": "Shared key of this space",
+        "instance": "Shared key of this instance",
+        "environment": "Server key",
+        "none": "Not configured"
+      },
       "keyName": "Key name",
       "connected": "Connected",
-      "personalDisabled": "This instance uses a shared Folio AI key managed by an administrator.",
+      "personalDisabled": "This instance uses a shared Orbia AI key managed by an administrator.",
       "personalIgnored": "Your saved personal key is ignored: personal keys are turned off on this instance.",
       "sharedInUse": "A shared key is in use. A key you connect here takes priority over it.",
       "runtimeUnavailable": "Cursor SDK needs Node.js 22.13 or newer. Update the server runtime.",
@@ -1556,7 +1564,13 @@
       "checkOk": "{{provider}} confirmed the key.",
       "checkFailed": "{{provider}} didn't confirm the key. Check it or create a new one.",
       "checkError": "Couldn't check the key.",
-      "names": { "cursor": "Cursor", "anthropic": "Claude (API key)", "minimax": "MiniMax", "codex": "Codex (ChatGPT)", "openai": "OpenAI-compatible" },
+      "names": {
+        "cursor": "Cursor",
+        "anthropic": "Claude (API key)",
+        "minimax": "MiniMax",
+        "codex": "Codex (ChatGPT)",
+        "openai": "OpenAI-compatible"
+      },
       "minimax": {
         "name": "MiniMax",
         "keyLabel": "MiniMax API key",
@@ -1644,8 +1658,8 @@
       "outcomeItems": "items: {{n}}"
     },
     "sharedKey": {
-      "titleInstance": "Shared Folio AI key",
-      "titleSpace": "Folio AI key of this space",
+      "titleInstance": "Shared Orbia AI key",
+      "titleSpace": "Orbia AI key of this space",
       "introInstance": "One Cursor key for the whole instance. It is used wherever a member has no personal key and the space has no key of its own.",
       "introSpace": "One Cursor key for this space. Members chatting with the assistant here use it unless they connected a personal key.",
       "connected": "Connected: {{name}}",
@@ -1667,7 +1681,7 @@
       "loadFailed": "Couldn't load the shared key."
     },
     "chat": {
-      "title": "Folio AI",
+      "title": "Orbia AI",
       "shortTitle": "Ask AI",
       "close": "Close chat",
       "minimize": "Minimize",
@@ -1698,10 +1712,16 @@
       "finished": "Agent finished",
       "reconnecting": "Reconnecting…",
       "sendFailed": "Couldn't send the message. Try again or check your connections in settings.",
-      "placeholder": "Ask about Folio…",
+      "placeholder": "Ask about Orbia…",
       "send": "Send",
-      "modes": { "ask": "Ask", "agent": "Agent" },
-      "modeHints": { "ask": "Read-only", "agent": "Can make allowed changes" },
+      "modes": {
+        "ask": "Ask",
+        "agent": "Agent"
+      },
+      "modeHints": {
+        "ask": "Read-only",
+        "agent": "Can make allowed changes"
+      },
       "routeVia": "{{model}} · via {{host}}",
       "modelDiffers": "This chat uses {{current}}. Start a new chat to use {{selected}}.",
       "routeViaHint": "This server receives your messages and the page content the assistant reads",
@@ -1864,9 +1884,18 @@
     "loadFailed": "Could not load the proposal",
     "decideFailed": "Could not save the decision",
     "decided": "Decision saved.",
-    "kind": {"update": "Edit", "create": "New page"},
-    "source": {"mcp": "external agent", "rest": "API token", "assistant": "Folio AI"},
-    "status": {"stale": "Page changed since"},
+    "kind": {
+      "update": "Edit",
+      "create": "New page"
+    },
+    "source": {
+      "mcp": "external agent",
+      "rest": "API token",
+      "assistant": "Orbia AI"
+    },
+    "status": {
+      "stale": "Page changed since"
+    },
     "meta": "Proposed by {{name}} via {{source}}, {{date}}",
     "staleNotice": "The page has changed since this edit was proposed. The differences below are against the text the page has now. Accepting replaces the page text with the proposed one.",
     "staleAgain": "The page changed again while you were looking. The differences were reloaded; check them and accept once more.",
@@ -1889,52 +1918,88 @@
   },
   "agentSettings": {
     "title": "AI agents",
-    "intro": "What happens when an AI agent (an external client over MCP or the API, or Folio AI) edits a page of this space.",
-    "direct": {"label": "Edit at once", "hint": "The default. The agent's edit goes into the page right away, as a person's edit does."},
-    "review": {"label": "Send edits for review", "hint": "An agent's edit to a Markdown page does not change the page until an editor accepts it. You and the other editors see it under \u201cOn review\u201d, with the differences."},
+    "intro": "What happens when an AI agent (an external client over MCP or the API, or Orbia AI) edits a page of this space.",
+    "direct": {
+      "label": "Edit at once",
+      "hint": "The default. The agent's edit goes into the page right away, as a person's edit does."
+    },
+    "review": {
+      "label": "Send edits for review",
+      "hint": "An agent's edit to a Markdown page does not change the page until an editor accepts it. You and the other editors see it under “On review”, with the differences."
+    },
     "scopeNote": "In review mode only Markdown pages are covered. Whiteboards, data tables, forms, bases, page properties, tags and artifacts cannot be changed by an agent at all while the mode is on; its comments still go through at once. People typing in the browser are never queued.",
     "gitNote": "git push is not covered: whoever can push to the space's Git remote can still change files directly. That is controlled by the access rights on the remote itself.",
     "save": "Save",
     "saving": "Saving…",
     "saveFailed": "Could not save the setting"
   },
-  "verification": {"assign": "Owner and review", "owner": "Owner", "noOwner": "No owner", "unknownOwner": "@{{name}} (no such person)", "verifiedOn": "Verified", "reviewBy": "Next review", "mark": "Mark as verified", "saveFailed": "Could not save", "invalid": "Ignored, not a valid date: {{keys}}", "treeOverdue": "Review overdue", "state": {"unverified": "Not verified"}, "badge": {"verified": "Verified {{date}} {{owner}}", "changed": "Changed after verification", "overdue": "Review overdue ({{days}} d)"}},
+  "verification": {
+    "assign": "Owner and review",
+    "owner": "Owner",
+    "noOwner": "No owner",
+    "unknownOwner": "@{{name}} (no such person)",
+    "verifiedOn": "Verified",
+    "reviewBy": "Next review",
+    "mark": "Mark as verified",
+    "saveFailed": "Could not save",
+    "invalid": "Ignored, not a valid date: {{keys}}",
+    "treeOverdue": "Review overdue",
+    "state": {
+      "unverified": "Not verified"
+    },
+    "badge": {
+      "verified": "Verified {{date}} {{owner}}",
+      "changed": "Changed after verification",
+      "overdue": "Review overdue ({{days}} d)"
+    }
+  },
   "notifications": {
     "untitledPage": "Untitled page",
     "someone": "Someone",
-    "comment": {"mention": "{{name}} mentioned you in a comment on “{{page}}”", "reply": "{{name}} replied in a thread on “{{page}}”", "generic": "New activity on “{{page}}”"},
-    "proposal": {"pending": "{{name}} proposed an edit to \u201c{{page}}\u201d", "pendingCreate": "{{name}} proposed a new page \u201c{{page}}\u201d", "accepted": "{{name}} accepted your edit to \u201c{{page}}\u201d", "rejected": "{{name}} rejected your edit to \u201c{{page}}\u201d"},
-    "review": {"due": "“{{page}}” is overdue for review (due {{date}})"},
+    "comment": {
+      "mention": "{{name}} mentioned you in a comment on “{{page}}”",
+      "reply": "{{name}} replied in a thread on “{{page}}”",
+      "generic": "New activity on “{{page}}”"
+    },
+    "proposal": {
+      "pending": "{{name}} proposed an edit to “{{page}}”",
+      "pendingCreate": "{{name}} proposed a new page “{{page}}”",
+      "accepted": "{{name}} accepted your edit to “{{page}}”",
+      "rejected": "{{name}} rejected your edit to “{{page}}”"
+    },
+    "review": {
+      "due": "“{{page}}” is overdue for review (due {{date}})"
+    },
     "bell": "Notifications",
     "bellUnread": "Notifications ({{count}} unread)",
     "empty": "No notifications yet.",
     "decideFailed": "Could not save the decision",
     "request": {
-      "asks": "{{name}} is asking for access to \u201c{{space}}\u201d",
-      "asksPage": "{{name}} is asking for access to the page \u201c{{page}}\u201d in \u201c{{space}}\u201d",
-      "stillRestricted": "Access granted, but a restriction on a page above this one is owned by somebody else \u2014 its owner has to open it too.",
+      "asks": "{{name}} is asking for access to “{{space}}”",
+      "asksPage": "{{name}} is asking for access to the page “{{page}}” in “{{space}}”",
+      "stillRestricted": "Access granted, but a restriction on a page above this one is owned by somebody else — its owner has to open it too.",
       "roleLabel": "Role",
       "approve": "Grant access",
       "deny": "Deny",
       "someone": "An administrator",
-      "approvedBy": "{{name}} granted access \u2014 {{role}}",
+      "approvedBy": "{{name}} granted access — {{role}}",
       "deniedBy": "{{name}} denied the request"
     },
     "decision": {
-      "approved": "Access to \u201c{{space}}\u201d granted \u2014 {{role}}",
-      "denied": "Access to \u201c{{space}}\u201d was denied",
-      "approvedPage": "Access to the page \u201c{{page}}\u201d granted \u2014 {{role}}",
-      "deniedPage": "Access to the page \u201c{{page}}\u201d was denied"
+      "approved": "Access to “{{space}}” granted — {{role}}",
+      "denied": "Access to “{{space}}” was denied",
+      "approvedPage": "Access to the page “{{page}}” granted — {{role}}",
+      "deniedPage": "Access to the page “{{page}}” was denied"
     },
     "requestAccess": {
       "action": "Request access",
-      "sending": "Sending\u2026",
-      "sent": "Request sent \u2014 the space administrators will see it.",
-      "already": "You already have access to this space \u2014 try reloading the page.",
-      "pageSent": "Request sent \u2014 the page owner will see it.",
-      "pageAlready": "You already have access to this page \u2014 try reloading.",
+      "sending": "Sending…",
+      "sent": "Request sent — the space administrators will see it.",
+      "already": "You already have access to this space — try reloading the page.",
+      "pageSent": "Request sent — the page owner will see it.",
+      "pageAlready": "You already have access to this page — try reloading.",
       "selfGrant": "Give myself access",
-      "selfGranting": "Opening\u2026",
+      "selfGranting": "Opening…",
       "selfGrantFailed": "Could not give you access",
       "failed": "Could not send the request"
     }
@@ -1946,7 +2011,7 @@
     "progress": "Step {{step}} of {{total}}",
     "menuLabel": "Welcome tour",
     "start": {
-      "title": "Welcome to Folio! What do you want to create first?",
+      "title": "Welcome to Orbia! What do you want to create first?",
       "subtitleFirstRun": "We will set up your first space around it. Everything else is one click away later.",
       "subtitleTour": "It will be added to the space “{{space}}”. Everything else is one click away later.",
       "subtitleReadOnly": "Take a look at what each of them is. Creating one needs editing rights in a space.",
@@ -1971,7 +2036,7 @@
       "gitAction": "Connect it instead"
     },
     "features": {
-      "title": "What you can do in Folio",
+      "title": "What you can do in Orbia",
       "subtitle": "One place for what your team knows — and it stays yours.",
       "items": {
         "git": {
@@ -2001,8 +2066,8 @@
       }
     },
     "ai": {
-      "title": "Meet Folio AI",
-      "subtitle": "An assistant that knows your wiki. It is optional: Folio works in full without it.",
+      "title": "Meet Orbia AI",
+      "subtitle": "An assistant that knows your wiki. It is optional: Orbia works in full without it.",
       "items": {
         "ask": {
           "title": "Ask",
@@ -2026,13 +2091,13 @@
         "answer": "On the “Release process” page: seven steps, the last one is the rollback plan.",
         "source": "Release process"
       },
-      "byos": "Bring your own model: the assistant runs on your own Cursor, Claude, MiniMax or OpenAI-compatible connection. Connect one whenever you like — the account menu, “Folio AI”."
+      "byos": "Bring your own model: the assistant runs on your own Cursor, Claude, MiniMax or OpenAI-compatible connection. Connect one whenever you like — the account menu, “Orbia AI”."
     },
     "finish": {
       "doc": "Create my first document",
       "board": "Create my first whiteboard",
       "table": "Create my first table",
-      "done": "Go to Folio",
+      "done": "Go to Orbia",
       "creating": "Setting things up…",
       "failed": "Could not finish the setup"
     },
@@ -2120,11 +2185,11 @@
     "closeMenu": "Close the menu",
     "breadcrumbs": "Breadcrumbs",
     "signIn": "Sign in",
-    "poweredBy": "Powered by Folio",
-    "formReadOnly": "This form can only be filled in inside Folio — sign in to submit it.",
+    "poweredBy": "Powered by Orbia",
+    "formReadOnly": "This form can only be filled in inside Orbia — sign in to submit it.",
     "notPublic": {
       "title": "This space is not public",
-      "hint": "The site may have been unpublished, or the address is wrong. If you have an account, sign in to open it in Folio."
+      "hint": "The site may have been unpublished, or the address is wrong. If you have an account, sign in to open it in Orbia."
     },
     "nav": {
       "home": "Space home"
@@ -2162,11 +2227,11 @@
       "send": "Send",
       "stop": "Stop",
       "newConversation": "New conversation",
-      "notConfigured": "Folio AI is not set up for this site yet.",
+      "notConfigured": "Orbia AI is not set up for this site yet.",
       "rateLimited": "Too many questions for now, try again in a few minutes.",
       "rateLimitedIn_one": "Too many questions for now, try again in {{count}} minute.",
       "rateLimitedIn_other": "Too many questions for now, try again in {{count}} minutes.",
-      "poweredBy": "Powered by Folio AI"
+      "poweredBy": "Powered by Orbia AI"
     }
   },
   "publish": {
@@ -2174,8 +2239,8 @@
     "indexingHint": "When off, every page is marked noindex and robots.txt disallows the site.",
     "primaryHost": "Primary address",
     "primaryHostHint": "The canonical address that search engines are pointed to.",
-    "primaryHostAuto": "Automatic (custom domain, then subdomain, then the address on this Folio)",
-    "primaryHostPath": "Address on this Folio",
+    "primaryHostAuto": "Automatic (custom domain, then subdomain, then the address on this Orbia)",
+    "primaryHostPath": "Address on this Orbia",
     "primaryHostSubdomain": "Subdomain",
     "primaryHostDomain": "Custom domain",
     "appearanceLink": "Appearance, SEO and CSS of the site →",
@@ -2187,21 +2252,21 @@
     "visibility": {
       "heading": "Who can read this space",
       "privateHint": "Only the people you add as members.",
-      "instanceHint": "Every signed-in user of this Folio instance can read it.",
+      "instanceHint": "Every signed-in user of this Orbia instance can read it.",
       "publicHint": "Anyone on the internet can read it as a website, without signing in. Restricted pages and .agent rules stay hidden."
     },
     "site": {
       "heading": "Website",
       "needsPublic": "Make the space public to turn the website on.",
-      "pathUrl": "Address on this Folio",
+      "pathUrl": "Address on this Orbia",
       "subdomain": "Subdomain",
       "subdomainPlaceholder": "my-docs",
       "subdomainInvalid": "Lowercase letters, digits and hyphens (not at the start or the end).",
       "domain": "Custom domain",
       "domainInvalid": "Enter a host name such as docs.example.com.",
-      "domainHint": "Point a CNAME to {{mainHost}} and route the host to Folio in your reverse proxy",
+      "domainHint": "Point a CNAME to {{mainHost}} and route the host to Orbia in your reverse proxy",
       "allowDownload": "Allow visitors to download pages (Markdown, PDF, DOCX)",
-      "allowAssistant": "Allow visitors to ask Folio AI about this space (uses the space or instance shared key)"
+      "allowAssistant": "Allow visitors to ask Orbia AI about this space (uses the space or instance shared key)"
     }
   },
   "spaceSettings": {
@@ -2238,7 +2303,7 @@
     },
     "publication": {
       "title": "Publication",
-      "storedInFolio": "Stored in Folio, not in git",
+      "storedInFolio": "Stored in Orbia, not in git",
       "change": "Change…",
       "visibility": "Visibility",
       "addresses": "Addresses",
@@ -2280,7 +2345,7 @@
       "editorLabel": "Site stylesheet (CSS)",
       "warnings": "These parts will not be applied as written:",
       "hooks": "Stable selectors",
-      "hooksHint": "These hooks stay the same between Folio versions; other class names may change.",
+      "hooksHint": "These hooks stay the same between Orbia versions; other class names may change.",
       "preview": "Preview",
       "previewTitle": "Preview of the published site",
       "previewHint": "Shows your draft as you type, without saving. The saved stylesheet is switched off in the preview.",
@@ -2346,7 +2411,7 @@
     "addItemPlaceholder": "Add…",
     "chipRejected": "Already there, or not a valid value here",
     "foreign": "foreign value",
-    "foreignHint": "Written by another tool; Folio keeps it as is",
+    "foreignHint": "Written by another tool; Orbia keeps it as is",
     "types": {
       "text": "Text",
       "number": "Number",
@@ -2447,7 +2512,7 @@
     "test": "Test connection",
     "testTitle": "Test: {{slug}}",
     "testWaiting": "Finish the sign-in in the popup window…",
-    "testOk": "The provider answered. What Folio would use (nothing was created or linked):",
+    "testOk": "The provider answered. What Orbia would use (nothing was created or linked):",
     "testClaims": "All claims",
     "jitHint": "A person without an account gets one (no password, not an administrator) at their first sign-in.",
     "enforceHint": "People in the allowed domains can't use a password. Instance administrators keep an audited emergency sign-in at /login?local.",
@@ -2461,24 +2526,24 @@
       "on": "on",
       "off": "off",
       "enable": "Sync groups at sign-in",
-      "enableHint": "The groups in the \"{{claim}}\" claim become Folio group memberships each time a person signs in through this provider. Memberships added by hand are never touched.",
-      "mode": "Match IdP groups to Folio groups",
+      "enableHint": "The groups in the \"{{claim}}\" claim become Orbia group memberships each time a person signs in through this provider. Memberships added by hand are never touched.",
+      "mode": "Match IdP groups to Orbia groups",
       "modeName": "By name or slug",
       "modeMapping": "By the table below",
-      "mapping": "Table: IdP group = Folio group slug (one per line)",
+      "mapping": "Table: IdP group = Orbia group slug (one per line)",
       "createMissing": "Create groups that do not exist yet",
-      "createMissingHint": "A Folio group is created for an IdP group with no match, marked as coming from this kind of provider.",
+      "createMissingHint": "An Orbia group is created for an IdP group with no match, marked as coming from this kind of provider.",
       "allow": "Only these IdP groups (optional)",
       "hint": "Empty = every group. Otherwise a list of prefixes (\"folio-, team-\") or a regular expression between slashes (\"/^team-/\"). Memberships from the provider are added and removed at each sign-in."
     },
     "saml": {
-      "idpHint": "Describe the identity provider with its metadata (a URL Folio re-reads hourly, or the pasted XML), or with the entity ID, SSO URL and signing certificate. Fields you fill in win over the metadata.",
+      "idpHint": "Describe the identity provider with its metadata (a URL Orbia re-reads hourly, or the pasted XML), or with the entity ID, SSO URL and signing certificate. Fields you fill in win over the metadata.",
       "metadataUrl": "IdP metadata URL",
       "metadataXml": "IdP metadata XML",
       "idpEntityId": "IdP entity ID (issuer)",
       "ssoUrl": "IdP SSO URL",
       "idpCert": "IdP signing certificate(s), PEM or base64",
-      "spEntityId": "Folio entity ID (SP)",
+      "spEntityId": "Orbia entity ID (SP)",
       "spEntityIdDefault": "default: the SP metadata URL",
       "acsUrl": "ACS (reply) URL",
       "spMetadataUrl": "SP metadata URL",
@@ -2493,7 +2558,7 @@
       "groupsAttr": "Groups attribute",
       "attrHint": "Left at email / name / groups, the usual Entra ID, Okta, Keycloak and Google attribute names are recognized too. Without an email attribute, an email-format NameID is used.",
       "emailAuthoritative": "The IdP is authoritative for these domains' emails",
-      "emailAuthoritativeHint": "SAML carries no \"email verified\" flag. Without this option, a person who already has a Folio account with the same email can't sign in through this IdP: they are told the provider isn't trusted to confirm emails. Turn it on only if the IdP owns the accounts of the allowed domains: their emails then count as verified, so the existing Folio account is linked on the first sign-in.",
+      "emailAuthoritativeHint": "SAML carries no \"email verified\" flag. Without this option, a person who already has an Orbia account with the same email can't sign in through this IdP: they are told the provider isn't trusted to confirm emails. Turn it on only if the IdP owns the accounts of the allowed domains: their emails then count as verified, so the existing Orbia account is linked on the first sign-in.",
       "allowIdpInitiated": "Accept IdP-initiated sign-in",
       "allowIdpInitiatedHint": "Lets people start from the IdP's app portal. Such a response answers no request of this browser, so it cannot be tied to it: leave off unless you need it.",
       "linkHint": "An existing account is linked only when the IdP is marked authoritative and the email's domain is allowed. The identity is the IdP entity ID plus the NameID: use a persistent NameID."
@@ -2517,7 +2582,7 @@
   },
   "scimAdmin": {
     "title": "SCIM provisioning",
-    "intro": "Let the identity provider create, update and deactivate people and groups in Folio over SCIM 2.0. Paste the base URL and the token into its provisioning settings (Okta: SCIM connector base URL + HTTP header token; Entra ID: Tenant URL + Secret token).",
+    "intro": "Let the identity provider create, update and deactivate people and groups in Orbia over SCIM 2.0. Paste the base URL and the token into its provisioning settings (Okta: SCIM connector base URL + HTTP header token; Entra ID: Tenant URL + Secret token).",
     "loadFailed": "Could not load the SCIM status",
     "saveFailed": "Could not change the SCIM token",
     "baseUrl": "SCIM base URL",
@@ -2548,7 +2613,7 @@
   },
   "chatAdmin": {
     "title": "Chat integrations",
-    "intro": "Previews of Folio links in Slack and Microsoft Teams. Each person connects their own Folio account the first time they share a link, and a preview shows only what that person can open in Folio. Setup steps: docs/CHAT-PREVIEWS.md.",
+    "intro": "Previews of Orbia links in Slack and Microsoft Teams. Each person connects their own Orbia account the first time they share a link, and a preview shows only what that person can open in Orbia. Setup steps: docs/CHAT-PREVIEWS.md.",
     "loadFailed": "Could not load the chat integrations.",
     "configured": "Configured",
     "notConfigured": "Not configured",
@@ -2564,7 +2629,7 @@
       "redirectUrl": "OAuth & Permissions: Redirect URL",
       "connectUrl": "Connect page (for people)",
       "messagingEndpoint": "Azure Bot: Messaging endpoint",
-      "folioCallbackUrl": "Folio sign-in callback"
+      "folioCallbackUrl": "Orbia sign-in callback"
     },
     "domains": "Link domains",
     "slackManifest": "Download Slack app manifest",
@@ -2575,7 +2640,7 @@
     "noPeople": "Nobody has connected yet.",
     "disconnectNamed": "Disconnect {{name}}",
     "confirmTitle": "Disconnect this person?",
-    "confirmBody": "{{name}}'s {{platform}} account will stop showing Folio previews. They can connect again.",
+    "confirmBody": "{{name}}'s {{platform}} account will stop showing Orbia previews. They can connect again.",
     "disconnectFailed": "Could not disconnect"
   },
   "graph": {
@@ -2888,35 +2953,35 @@
   "teams": {
     "connecting": "Signing in with Microsoft Teams…",
     "outsideTitle": "Open this in Microsoft Teams",
-    "outsideBody": "This page is the Folio tab for Microsoft Teams and only works inside Teams.",
-    "openFolio": "Open Folio in the browser",
-    "connectTitle": "Connect your Folio account",
-    "connectBody": "Your Teams account is not linked to a Folio account yet. Connect it once and this tab will sign you in automatically.",
-    "connectButton": "Connect Folio account",
+    "outsideBody": "This page is the Orbia tab for Microsoft Teams and only works inside Teams.",
+    "openFolio": "Open Orbia in the browser",
+    "connectTitle": "Connect your Orbia account",
+    "connectBody": "Your Teams account is not linked to an Orbia account yet. Connect it once and this tab will sign you in automatically.",
+    "connectButton": "Connect Orbia account",
     "connectFailed": "The connection was cancelled or failed.",
     "retry": "Try again",
     "error": "Could not sign in with Microsoft Teams.",
     "errorConsent": "Teams could not issue a sign-in token. Ask an administrator to check the Entra app setup (Expose an API, access_as_user).",
     "space": "Space",
-    "pickTitle": "Choose a Folio page for this tab",
+    "pickTitle": "Choose an Orbia page for this tab",
     "searchLabel": "Search pages",
     "searchPlaceholder": "Type a title…",
     "recentPages": "Recently changed",
     "noResults": "Nothing found.",
     "selected": "Selected: {{title}}",
-    "invalidCompose": "This Folio action is not available here.",
-    "newDocument": "New Folio document",
-    "newBoard": "New Folio board",
+    "invalidCompose": "This Orbia action is not available here.",
+    "newDocument": "New Orbia document",
+    "newBoard": "New Orbia board",
     "pageTitle": "Title",
     "loadingSpaces": "Loading spaces…",
     "spacesFailed": "Could not load spaces.",
-    "noWritableSpaces": "You need edit access to a Folio space to create a page.",
+    "noWritableSpaces": "You need edit access to an Orbia space to create a page.",
     "create": "Create",
     "creating": "Creating…",
     "createFailed": "Could not create the page.",
     "insertInMessage": "Insert in message",
     "insertFailed": "Could not insert the link into the message.",
     "openInBrowser": "Open in browser",
-    "noPage": "This tab has no Folio page set."
+    "noPage": "This tab has no Orbia page set."
   }
 }

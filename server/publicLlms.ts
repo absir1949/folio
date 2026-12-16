@@ -165,7 +165,7 @@ function sectionsOf(pages: ListedPage[], rootTitle: string): Section[] {
 }
 
 function summaryOf(ctx: SiteContext): string {
-  return oneLine(ctx.site.description || ctx.site.tagline || `${ctx.record.name} — published with Folio`);
+  return oneLine(ctx.site.description || ctx.site.tagline || `${ctx.record.name} — published with Orbia`);
 }
 
 function siteTitleOf(ctx: SiteContext): string {

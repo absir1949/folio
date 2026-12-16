@@ -1,18 +1,18 @@
 {
   "_language": "Français",
   "newVersion": {
-    "message": "Une nouvelle version de Folio est disponible.",
+    "message": "Une nouvelle version de Orbia est disponible.",
     "reload": "Recharger",
     "dismiss": "Ignorer"
   },
   "auth": {
     "loading": "Chargement…",
-    "connectionError": "Impossible de joindre le serveur Folio.",
+    "connectionError": "Impossible de joindre le serveur Orbia.",
     "retry": "Réessayer",
     "name": "Nom",
     "password": "Mot de passe",
     "login": {
-      "title": "Se connecter à Folio",
+      "title": "Se connecter à Orbia",
       "subtitle": "Connectez-vous pour continuer.",
       "failed": "Connexion impossible",
       "loggingIn": "Connexion…",
@@ -27,12 +27,12 @@
         "domain": "Cette connexion n’est disponible que pour les domaines d’e-mail de votre organisation.",
         "unverified": "Votre adresse e-mail n’est pas vérifiée auprès du fournisseur d’identité — connectez-vous autrement.",
         "disabled": "Ce compte est désactivé.",
-        "noAccount": "Vous n’avez pas encore de compte Folio. Demandez à un administrateur de vous inviter.",
+        "noAccount": "Vous n’avez pas encore de compte Orbia. Demandez à un administrateur de vous inviter.",
         "noEmail": "Le fournisseur d’identité n’a pas envoyé d’adresse e-mail. Demandez à un administrateur de vérifier la configuration de la connexion.",
         "linkUnverified": "Un compte avec cet e-mail existe déjà, mais le fournisseur d’identité n’a pas vérifié l’e-mail, les comptes ne peuvent donc pas être liés. Contactez un administrateur.",
         "linkNotAuthoritative": "Ce fournisseur de connexion n’est pas considéré comme fiable pour confirmer les adresses e-mail à des fins de liaison. Contactez un administrateur.",
         "linkDomain": "Un compte avec cet e-mail existe déjà et ne peut pas être lié via ce fournisseur. Connectez-vous de la manière habituelle ou contactez un administrateur.",
-        "alreadyLinked": "Ce compte Folio est déjà lié à un autre compte auprès de ce fournisseur. Contactez un administrateur.",
+        "alreadyLinked": "Ce compte Orbia est déjà lié à un autre compte auprès de ce fournisseur. Contactez un administrateur.",
         "invite": "L’invitation n’est plus valide.",
         "inviteEmail": "L’invitation a été envoyée à une autre adresse e-mail.",
         "denied": "La connexion a été annulée auprès du fournisseur d’identité.",
@@ -56,7 +56,7 @@
     },
     "setup": {
       "title": "Premier lancement",
-      "subtitle": "Il s’agit d’une nouvelle instance de Folio. Créez un compte administrateur pour commencer.",
+      "subtitle": "Il s’agit d’une nouvelle instance de Orbia. Créez un compte administrateur pour commencer.",
       "passwordLabel": "Mot de passe (8 caractères minimum)",
       "failed": "Impossible de créer le compte",
       "creating": "Création…",
@@ -223,7 +223,7 @@
     "requiresRole": "Nécessite le rôle « {{role}} » ou supérieur dans cet espace.",
     "requiresRolePage": "Nécessite le rôle « {{role}} » ou supérieur dans l’espace de cette page.",
     "requiresSpaceAdmin": "Nécessite le rôle d’administrateur dans cet espace.",
-    "requiresInstanceAdmin": "Nécessite les droits d’administrateur Folio.",
+    "requiresInstanceAdmin": "Nécessite les droits d’administrateur Orbia.",
     "tokenWriteScope": "Ce jeton d’accès est en lecture seule.",
     "demoDisabled": "Désactivé dans la démo publique.",
     "notViaToken": "Cette action n’est pas disponible avec un jeton d’API — connectez-vous à l’application.",
@@ -239,7 +239,7 @@
     "trashItemNotFound": "Cet élément n’est plus dans la corbeille.",
     "inviteInvalid": "Cette invitation n’est plus valide — épuisée, révoquée ou expirée.",
     "lastSpaceAdmin": "C’est le dernier administrateur de cet espace — nommez-en d’abord un autre.",
-    "lastInstanceAdmin": "C’est le dernier administrateur Folio actif — nommez-en d’abord un autre.",
+    "lastInstanceAdmin": "C’est le dernier administrateur Orbia actif — nommez-en d’abord un autre.",
     "pageSlugTaken": "Une page avec cette adresse existe déjà dans ce dossier.",
     "pageExistsAtDestination": "Le dossier de destination contient déjà une page portant ce nom.",
     "emailTaken": "Un utilisateur avec cet e-mail existe déjà.",
@@ -316,7 +316,7 @@
       "deleteFailed": "Impossible de supprimer l’espace",
       "lastSync": "{{date}} · {{name}}",
       "neverSynced": "Pas encore synchronisé",
-      "system": "Folio",
+      "system": "Orbia",
       "members_one": "{{count}} membre",
       "members_other": "{{count}} membres",
       "members_many": "{{count}} membres"
@@ -332,12 +332,12 @@
       "title": "Accès refusé",
       "space": "Vous n’avez pas accès à l’espace « {{space}} ».",
       "restrictedPage": "Cette page n’est ouverte qu’à certaines personnes. Demandez l’accès et son propriétaire recevra la demande.",
-      "restrictedPageAdmin": "Cette page n’est ouverte qu’à certaines personnes. En tant qu’administrateur Folio, vous pouvez vous donner l’accès (cela est consigné dans le journal d’accès).",
+      "restrictedPageAdmin": "Cette page n’est ouverte qu’à certaines personnes. En tant qu’administrateur Orbia, vous pouvez vous donner l’accès (cela est consigné dans le journal d’accès).",
       "generic": "Vous n’avez pas accès à cette page."
     },
     "root": {
-      "connectionError": "Impossible de joindre le serveur Folio. Vérifiez que le serveur est en marche, puis rechargez la page.",
-      "welcome": "Bienvenue dans Folio",
+      "connectionError": "Impossible de joindre le serveur Orbia. Vérifiez que le serveur est en marche, puis rechargez la page.",
+      "welcome": "Bienvenue dans Orbia",
       "noSpacesYet": "Aucun espace pour le moment. Créez le premier pour démarrer votre wiki — de zéro ou à partir d’un dépôt Git existant.",
       "createSpace": "Créer un espace"
     },
@@ -613,7 +613,7 @@
     "createLink": "Créer un lien",
     "public": {
       "pill": "Ouvert via un lien · {{mode}}",
-      "whatIs": "Qu’est-ce que Folio ?",
+      "whatIs": "Qu’est-ce que Orbia ?",
       "whatIsTagline": "Le wiki adapté à l’IA pour les équipes modernes",
       "editMode": "Modification",
       "viewMode": "Lecture seule",
@@ -627,11 +627,11 @@
       "requestAccess": "Demander l’accès",
       "accessRequested": "Accès demandé",
       "requestFailed": "Impossible d’envoyer la demande. Réessayez.",
-      "myFolio": "Mon Folio",
+      "myFolio": "Mon Orbia",
       "adminBadge": "Administrateur",
       "bannerRestricted": "Cette page n’est ouverte qu’à certaines personnes ; un rôle dans l’espace « {{space}} » ne suffit donc pas à l’ouvrir. Son propriétaire peut vous donner accès.",
-      "bannerAdmin": "Vous êtes administrateur Folio mais pas membre de l’espace « {{space}} » ; vous voyez donc cette page en tant qu’invité.",
-      "bannerRestrictedAdmin": "Cette page n’est ouverte qu’à certaines personnes. En tant qu’administrateur Folio, vous pouvez vous donner l’accès (cela est consigné dans le journal d’accès).",
+      "bannerAdmin": "Vous êtes administrateur Orbia mais pas membre de l’espace « {{space}} » ; vous voyez donc cette page en tant qu’invité.",
+      "bannerRestrictedAdmin": "Cette page n’est ouverte qu’à certaines personnes. En tant qu’administrateur Orbia, vous pouvez vous donner l’accès (cela est consigné dans le journal d’accès).",
       "bannerRestrictedMember": "Cette page n’est ouverte qu’à certaines personnes. Demandez l’accès et son propriétaire recevra la demande.",
       "giveMyselfAccess": "Me donner l’accès",
       "giveMyselfAccessFailed": "Impossible de vous donner l’accès. Réessayez.",
@@ -709,7 +709,7 @@
       "label": "Visibilité",
       "changed": "Visibilité de l’espace mise à jour.",
       "confirmInstanceTitle": "Rendre « {{space}} » visible pour toute l’instance ?",
-      "confirmInstanceBody": "Tous les utilisateurs actifs de Folio pourront lire cet espace sans invitation. La modification reste réservée aux membres explicites.",
+      "confirmInstanceBody": "Tous les utilisateurs actifs de Orbia pourront lire cet espace sans invitation. La modification reste réservée aux membres explicites.",
       "confirmPrivateTitle": "Rendre « {{space}} » privé ?",
       "confirmPrivateBody": "Seuls les membres explicites listés ci-dessus verront l’espace.",
       "confirmPublicTitle": "Publier « {{space}} » sur Internet ?",
@@ -890,7 +890,7 @@
       "connect": "Connecter",
       "github": {
         "connect": "Se connecter avec GitHub",
-        "connectHint": "Connectez-vous sur GitHub et Folio enregistre pour vous l’accès à github.com. Cela remplace un éventuel jeton github.com enregistré ici.",
+        "connectHint": "Connectez-vous sur GitHub et Orbia enregistre pour vous l’accès à github.com. Cela remplace un éventuel jeton github.com enregistré ici.",
         "connected": "GitHub connecté",
         "oauthBadge": "OAuth",
         "oauthBadgeTitle": "Connecté à GitHub en tant que @{{login}}",
@@ -900,7 +900,7 @@
           "exchange": "GitHub n’a pas terminé la connexion. Réessayez.",
           "scope": "GitHub n’a pas accordé l’accès aux dépôts.",
           "save": "Impossible d’enregistrer la connexion GitHub.",
-          "session": "Connectez-vous d’abord à Folio, puis connectez GitHub.",
+          "session": "Connectez-vous d’abord à Orbia, puis connectez GitHub.",
           "disabled": "La connexion avec GitHub n’est pas configurée sur ce serveur.",
           "demo": "La connexion à GitHub est désactivée dans la démo publique."
         }
@@ -909,7 +909,7 @@
         "github": "GitHub : un jeton classique nécessite la portée repo ; un jeton à granularité fine nécessite Contents (lecture et écriture) et Metadata (lecture).",
         "gitlab": "GitLab : le jeton nécessite les portées read_api et write_repository.",
         "createLink": "Créer un jeton",
-        "oauthNote": "« Se connecter avec GitHub » donne à Folio accès à tous les dépôts auxquels votre compte a accès ; un jeton à granularité fine peut être limité à certains dépôts."
+        "oauthNote": "« Se connecter avec GitHub » donne à Orbia accès à tous les dépôts auxquels votre compte a accès ; un jeton à granularité fine peut être limité à certains dépôts."
       }
     }
   },
@@ -992,13 +992,13 @@
     "scanSettings": {
       "title": "Indexation et fichiers",
       "ignoreLabel": "Ne pas indexer",
-      "ignoreHint": "Fichiers et dossiers de premier niveau que Folio ignore, un nom par ligne. « * » correspond à n’importe quels caractères ; un « / » final signifie dossiers uniquement. Les fichiers sur le disque ne sont jamais modifiés.",
+      "ignoreHint": "Fichiers et dossiers de premier niveau que Orbia ignore, un nom par ligne. « * » correspond à n’importe quels caractères ; un « / » final signifie dossiers uniquement. Les fichiers sur le disque ne sont jamais modifiés.",
       "defaultsLabel": "Toujours ignorés :",
       "ignorePlaceholder": "Templates/\ndraft-*",
       "invalid": "Entrée non valide : {{entry}}. Utilisez le nom d’un fichier ou d’un dossier de premier niveau, sans « .. » ni « / » à l’intérieur.",
       "tooMany": "{{max}} entrées au maximum.",
       "lightLabel": "Empreinte légère (pas d’identifiants dans les fichiers)",
-      "lightHint": "N’affecte que ce que Folio écrira à partir de maintenant ; les identifiants déjà présents dans les fichiers restent.",
+      "lightHint": "N’affecte que ce que Orbia écrira à partir de maintenant ; les identifiants déjà présents dans les fichiers restent.",
       "lightAlways": "Un espace lié à un sous-dossier d’un dépôt est toujours léger.",
       "rescanNote": "L’espace est réindexé lorsque vous enregistrez.",
       "save": "Enregistrer",
@@ -1017,7 +1017,7 @@
       "label": "Menu de l’espace",
       "sync": "Synchroniser",
       "siteSettings": "Paramètres du site et du PDF…",
-      "assistantKey": "Clé Folio AI",
+      "assistantKey": "Clé Orbia AI",
       "imageStorage": "Stockage des images",
       "scanSettings": "Indexation et fichiers…",
       "agentSettings": "Agents IA…",
@@ -1157,9 +1157,9 @@
       "enterManually": "Saisir manuellement",
       "tokenPlaceholder": "pour les dépôts https privés",
       "multiSpaceHint": "Plusieurs espaces peuvent pointer vers le même dépôt avec des racines différentes.",
-      "vaultDetected": "Coffre Obsidian détecté : Folio n’ajoute pas d’identifiants dans vos fichiers et ignore .obsidian/ et .trash/",
+      "vaultDetected": "Coffre Obsidian détecté : Orbia n’ajoute pas d’identifiants dans vos fichiers et ignore .obsidian/ et .trash/",
       "lightFootprint": "Empreinte légère (pas d’identifiants dans les fichiers)",
-      "lightFootprintHint": "Folio n’ajoute jamais d’identifiant à vos fichiers — les identifiants de page résident dans sa propre base de données. Pour un coffre Obsidian ou un dossier de documentation dans un dépôt de produit.",
+      "lightFootprintHint": "Orbia n’ajoute jamais d’identifiant à vos fichiers — les identifiants de page résident dans sa propre base de données. Pour un coffre Obsidian ou un dossier de documentation dans un dépôt de produit.",
       "failed": "Impossible de créer l’espace",
       "progress": {
         "preparing": "Préparation de l’import…",
@@ -1210,21 +1210,21 @@
     },
     "connected": {
       "title": "Applications connectées",
-      "empty": "Aucune application connectée pour l’instant. Ajoutez Folio comme connecteur dans Claude ou ChatGPT et il apparaîtra ici.",
+      "empty": "Aucune application connectée pour l’instant. Ajoutez Orbia comme connecteur dans Claude ou ChatGPT et il apparaîtra ici.",
       "disconnect": "Déconnecter",
       "disconnectNamed": "Déconnecter {{name}}",
       "confirmTitle": "Déconnecter cette application ?",
-      "confirmBody": "« {{name}} » perdra immédiatement l’accès à Folio. Vous pourrez la reconnecter plus tard.",
+      "confirmBody": "« {{name}} » perdra immédiatement l’accès à Orbia. Vous pourrez la reconnecter plus tard.",
       "failed": "Impossible de déconnecter l’application",
       "from": "via {{host}}",
       "demoNote": "Compte de démo partagé : les connexions des autres visiteurs sont visibles ici et réinitialisées chaque jour."
     },
     "chatApps": {
       "title": "Applications de messagerie",
-      "hint": "Comptes Slack et Teams qui affichent des aperçus des liens Folio que vous partagez. Les aperçus utilisent vos accès.",
+      "hint": "Comptes Slack et Teams qui affichent des aperçus des liens Orbia que vous partagez. Les aperçus utilisent vos accès.",
       "as": "en tant que {{name}}",
       "confirmTitle": "Déconnecter cette application de messagerie ?",
-      "confirmBody": "Les liens Folio que vous partagez dans {{name}} n’afficheront plus d’aperçu. Vous pourrez vous reconnecter depuis un aperçu dans {{name}}.",
+      "confirmBody": "Les liens Orbia que vous partagez dans {{name}} n’afficheront plus d’aperçu. Vous pourrez vous reconnecter depuis un aperçu dans {{name}}.",
       "failed": "Impossible de déconnecter l’application de messagerie"
     },
     "tokenPlaceholder": "<votre jeton>",
@@ -1247,14 +1247,14 @@
     "cropUse": "Utiliser la sélection",
     "cropWhole": "Page entière",
     "shotPrivacy": "La capture d’écran montre le contenu de la page — vérifiez qu’elle ne contient rien que vous ne souhaitez pas partager.",
-    "privacyShot": "Envoyé à l’équipe Folio avec l’adresse de la page (sans ses paramètres), le type de page, la version de l’application, votre navigateur et la capture d’écran jointe.",
+    "privacyShot": "Envoyé à l’équipe Orbia avec l’adresse de la page (sans ses paramètres), le type de page, la version de l’application, votre navigateur et la capture d’écran jointe.",
     "removeImage": "Retirer la capture d’écran",
     "tooLarge": "L’image dépasse 5 Mo.",
     "send": "Envoyer",
     "sending": "Envoi…",
     "thanks": "Merci, le signalement a été envoyé.",
     "failed": "Impossible d’envoyer le signalement. Réessayez dans un instant.",
-    "privacy": "Envoyé à l’équipe Folio avec l’adresse de la page (sans ses paramètres), le type de page, la version de l’application et votre navigateur. Le texte de la page n’est pas inclus.",
+    "privacy": "Envoyé à l’équipe Orbia avec l’adresse de la page (sans ses paramètres), le type de page, la version de l’application et votre navigateur. Le texte de la page n’est pas inclus.",
     "attachReplay": "Joindre un enregistrement des actions récentes (texte masqué)",
     "replayWhat": "Que enregistre-t-on ?",
     "replayInfo": "La dernière minute environ de vos actions dans cet onglet : clics, défilement et écrans ouverts. Tous les textes, champs de formulaire et images sont remplacés par des espaces réservés et les dessins des tableaux blancs ne sont pas enregistrés ; ce que vous avez écrit et lu reste donc sur votre appareil. Décochez pour envoyer le signalement sans cet enregistrement.",
@@ -1513,7 +1513,7 @@
   },
   "assistant": {
     "menu": {
-      "label": "Folio AI"
+      "label": "Orbia AI"
     },
     "writingRules": {
       "action": "Vérifier selon les règles de rédaction",
@@ -1526,7 +1526,7 @@
       "fixDisplay": "Corriger avec l’agent : appliquer les reformulations suggérées"
     },
     "settings": {
-      "title": "Folio AI",
+      "title": "Orbia AI",
       "source": "Source de la clé",
       "sources": {
         "personal": "Ma clé",
@@ -1537,7 +1537,7 @@
       },
       "keyName": "Nom de la clé",
       "connected": "Connecté",
-      "personalDisabled": "Cette instance utilise une clé Folio AI partagée, gérée par un administrateur.",
+      "personalDisabled": "Cette instance utilise une clé Orbia AI partagée, gérée par un administrateur.",
       "personalIgnored": "Votre clé personnelle enregistrée est ignorée : les clés personnelles sont désactivées sur cette instance.",
       "sharedInUse": "Une clé partagée est utilisée. Une clé que vous connectez ici a priorité sur elle.",
       "runtimeUnavailable": "Cursor SDK nécessite Node.js 22.13 ou une version plus récente. Mettez à jour l’environnement d’exécution du serveur.",
@@ -1667,8 +1667,8 @@
       "outcomeItems": "éléments : {{n}}"
     },
     "sharedKey": {
-      "titleInstance": "Clé Folio AI partagée",
-      "titleSpace": "Clé Folio AI de cet espace",
+      "titleInstance": "Clé Orbia AI partagée",
+      "titleSpace": "Clé Orbia AI de cet espace",
       "introInstance": "Une clé Cursor pour toute l’instance. Elle est utilisée partout où un membre n’a pas de clé personnelle et où l’espace n’a pas de clé propre.",
       "introSpace": "Une clé Cursor pour cet espace. Les membres qui discutent ici avec l’assistant l’utilisent, sauf s’ils ont connecté une clé personnelle.",
       "connected": "Connecté : {{name}}",
@@ -1690,7 +1690,7 @@
       "loadFailed": "Impossible de charger la clé partagée."
     },
     "chat": {
-      "title": "Folio AI",
+      "title": "Orbia AI",
       "shortTitle": "Demander à l’IA",
       "close": "Fermer le chat",
       "minimize": "Réduire",
@@ -1721,7 +1721,7 @@
       "finished": "L’agent a terminé",
       "reconnecting": "Reconnexion…",
       "sendFailed": "Impossible d’envoyer le message. Réessayez ou vérifiez vos connexions dans les paramètres.",
-      "placeholder": "Posez une question sur Folio…",
+      "placeholder": "Posez une question sur Orbia…",
       "send": "Envoyer",
       "modes": {
         "ask": "Question",
@@ -1902,7 +1902,7 @@
     "source": {
       "mcp": "agent externe",
       "rest": "jeton API",
-      "assistant": "Folio AI"
+      "assistant": "Orbia AI"
     },
     "status": {
       "stale": "Page modifiée depuis"
@@ -1930,7 +1930,7 @@
   },
   "agentSettings": {
     "title": "Agents IA",
-    "intro": "Ce qui se passe lorsqu’un agent IA (un client externe via MCP ou l’API, ou Folio AI) modifie une page de cet espace.",
+    "intro": "Ce qui se passe lorsqu’un agent IA (un client externe via MCP ou l’API, ou Orbia AI) modifie une page de cet espace.",
     "direct": {
       "label": "Modifier immédiatement",
       "hint": "Par défaut. La modification de l’agent est appliquée à la page tout de suite, comme celle d’une personne."
@@ -2023,7 +2023,7 @@
     "progress": "Étape {{step}} sur {{total}}",
     "menuLabel": "Visite de bienvenue",
     "start": {
-      "title": "Bienvenue dans Folio ! Que voulez-vous créer en premier ?",
+      "title": "Bienvenue dans Orbia ! Que voulez-vous créer en premier ?",
       "subtitleFirstRun": "Nous allons configurer votre premier espace autour de cela. Tout le reste sera à un clic plus tard.",
       "subtitleTour": "Cela sera ajouté à l’espace « {{space}} ». Tout le reste sera à un clic plus tard.",
       "subtitleReadOnly": "Découvrez ce que chacun d’eux représente. Pour en créer un, il faut des droits de modification dans un espace.",
@@ -2048,7 +2048,7 @@
       "gitAction": "Le connecter à la place"
     },
     "features": {
-      "title": "Ce que vous pouvez faire dans Folio",
+      "title": "Ce que vous pouvez faire dans Orbia",
       "subtitle": "Un seul endroit pour ce que votre équipe sait — et cela reste à vous.",
       "items": {
         "git": {
@@ -2078,8 +2078,8 @@
       }
     },
     "ai": {
-      "title": "Découvrez Folio AI",
-      "subtitle": "Un assistant qui connaît votre wiki. Il est facultatif : Folio fonctionne pleinement sans lui.",
+      "title": "Découvrez Orbia AI",
+      "subtitle": "Un assistant qui connaît votre wiki. Il est facultatif : Orbia fonctionne pleinement sans lui.",
       "items": {
         "ask": {
           "title": "Question",
@@ -2103,13 +2103,13 @@
         "answer": "Sur la page « Processus de publication » : sept étapes, la dernière est le plan de retour arrière.",
         "source": "Processus de publication"
       },
-      "byos": "Apportez votre propre modèle : l’assistant fonctionne avec votre propre connexion Cursor, Claude, MiniMax ou compatible OpenAI. Connectez-en une quand vous voulez — menu du compte, « Folio AI »."
+      "byos": "Apportez votre propre modèle : l’assistant fonctionne avec votre propre connexion Cursor, Claude, MiniMax ou compatible OpenAI. Connectez-en une quand vous voulez — menu du compte, « Orbia AI »."
     },
     "finish": {
       "doc": "Créer mon premier document",
       "board": "Créer mon premier tableau blanc",
       "table": "Créer mon premier tableau",
-      "done": "Aller dans Folio",
+      "done": "Aller dans Orbia",
       "creating": "Préparation en cours…",
       "failed": "Impossible de terminer la configuration"
     },
@@ -2197,11 +2197,11 @@
     "closeMenu": "Fermer le menu",
     "breadcrumbs": "Fil d’Ariane",
     "signIn": "Se connecter",
-    "poweredBy": "Propulsé par Folio",
-    "formReadOnly": "Ce formulaire ne peut être rempli que dans Folio — connectez-vous pour l’envoyer.",
+    "poweredBy": "Propulsé par Orbia",
+    "formReadOnly": "Ce formulaire ne peut être rempli que dans Orbia — connectez-vous pour l’envoyer.",
     "notPublic": {
       "title": "Cet espace n’est pas public",
-      "hint": "Le site a peut-être été dépublié, ou l’adresse est incorrecte. Si vous avez un compte, connectez-vous pour l’ouvrir dans Folio."
+      "hint": "Le site a peut-être été dépublié, ou l’adresse est incorrecte. Si vous avez un compte, connectez-vous pour l’ouvrir dans Orbia."
     },
     "nav": {
       "home": "Accueil de l’espace"
@@ -2239,12 +2239,12 @@
       "send": "Envoyer",
       "stop": "Arrêter",
       "newConversation": "Nouvelle conversation",
-      "notConfigured": "Folio AI n’est pas encore configuré pour ce site.",
+      "notConfigured": "Orbia AI n’est pas encore configuré pour ce site.",
       "rateLimited": "Trop de questions pour le moment, réessayez dans quelques minutes.",
       "rateLimitedIn_one": "Trop de questions pour le moment, réessayez dans {{count}} minute.",
       "rateLimitedIn_other": "Trop de questions pour le moment, réessayez dans {{count}} minutes.",
       "rateLimitedIn_many": "Trop de questions pour le moment, réessayez dans {{count}} minutes.",
-      "poweredBy": "Propulsé par Folio AI"
+      "poweredBy": "Propulsé par Orbia AI"
     }
   },
   "publish": {
@@ -2252,8 +2252,8 @@
     "indexingHint": "Si désactivé, chaque page est marquée noindex et robots.txt interdit l’accès au site.",
     "primaryHost": "Adresse principale",
     "primaryHostHint": "L’adresse canonique vers laquelle les moteurs de recherche sont orientés.",
-    "primaryHostAuto": "Automatique (domaine personnalisé, puis sous-domaine, puis adresse sur ce Folio)",
-    "primaryHostPath": "Adresse sur ce Folio",
+    "primaryHostAuto": "Automatique (domaine personnalisé, puis sous-domaine, puis adresse sur ce Orbia)",
+    "primaryHostPath": "Adresse sur ce Orbia",
     "primaryHostSubdomain": "Sous-domaine",
     "primaryHostDomain": "Domaine personnalisé",
     "appearanceLink": "Apparence, SEO et CSS du site →",
@@ -2265,21 +2265,21 @@
     "visibility": {
       "heading": "Qui peut lire cet espace",
       "privateHint": "Uniquement les personnes que vous ajoutez comme membres.",
-      "instanceHint": "Tout utilisateur connecté de cette instance Folio peut le lire.",
+      "instanceHint": "Tout utilisateur connecté de cette instance Orbia peut le lire.",
       "publicHint": "Toute personne sur Internet peut le lire comme un site web, sans se connecter. Les pages restreintes et les règles .agent restent masquées."
     },
     "site": {
       "heading": "Site web",
       "needsPublic": "Rendez l’espace public pour activer le site web.",
-      "pathUrl": "Adresse sur ce Folio",
+      "pathUrl": "Adresse sur ce Orbia",
       "subdomain": "Sous-domaine",
       "subdomainPlaceholder": "mes-docs",
       "subdomainInvalid": "Lettres minuscules, chiffres et traits d’union (pas au début ni à la fin).",
       "domain": "Domaine personnalisé",
       "domainInvalid": "Saisissez un nom d’hôte tel que docs.example.com.",
-      "domainHint": "Faites pointer un CNAME vers {{mainHost}} et dirigez l’hôte vers Folio dans votre proxy inverse",
+      "domainHint": "Faites pointer un CNAME vers {{mainHost}} et dirigez l’hôte vers Orbia dans votre proxy inverse",
       "allowDownload": "Autoriser les visiteurs à télécharger les pages (Markdown, PDF, DOCX)",
-      "allowAssistant": "Autoriser les visiteurs à interroger Folio AI sur cet espace (utilise la clé partagée de l’espace ou de l’instance)"
+      "allowAssistant": "Autoriser les visiteurs à interroger Orbia AI sur cet espace (utilise la clé partagée de l’espace ou de l’instance)"
     }
   },
   "spaceSettings": {
@@ -2316,7 +2316,7 @@
     },
     "publication": {
       "title": "Publication",
-      "storedInFolio": "Stocké dans Folio, pas dans Git",
+      "storedInFolio": "Stocké dans Orbia, pas dans Git",
       "change": "Modifier…",
       "visibility": "Visibilité",
       "addresses": "Adresses",
@@ -2358,7 +2358,7 @@
       "editorLabel": "Feuille de style du site (CSS)",
       "warnings": "Ces parties ne seront pas appliquées telles qu’écrites :",
       "hooks": "Sélecteurs stables",
-      "hooksHint": "Ces points d’accroche restent identiques entre les versions de Folio ; les autres noms de classe peuvent changer.",
+      "hooksHint": "Ces points d’accroche restent identiques entre les versions de Orbia ; les autres noms de classe peuvent changer.",
       "preview": "Aperçu",
       "previewTitle": "Aperçu du site publié",
       "previewHint": "Affiche votre brouillon au fil de la saisie, sans enregistrer. La feuille de style enregistrée est désactivée dans l’aperçu.",
@@ -2424,7 +2424,7 @@
     "addItemPlaceholder": "Ajouter…",
     "chipRejected": "Déjà présent, ou valeur non valide ici",
     "foreign": "valeur externe",
-    "foreignHint": "Écrite par un autre outil ; Folio la conserve telle quelle",
+    "foreignHint": "Écrite par un autre outil ; Orbia la conserve telle quelle",
     "types": {
       "text": "Texte",
       "number": "Nombre",
@@ -2527,7 +2527,7 @@
     "test": "Tester la connexion",
     "testTitle": "Test : {{slug}}",
     "testWaiting": "Terminez la connexion dans la fenêtre contextuelle…",
-    "testOk": "Le fournisseur a répondu. Ce que Folio utiliserait (rien n’a été créé ni lié) :",
+    "testOk": "Le fournisseur a répondu. Ce que Orbia utiliserait (rien n’a été créé ni lié) :",
     "testClaims": "Toutes les revendications",
     "jitHint": "Une personne sans compte en obtient un (sans mot de passe, non administrateur) à sa première connexion.",
     "enforceHint": "Les personnes des domaines autorisés ne peuvent pas utiliser de mot de passe. Les administrateurs de l’instance conservent une connexion de secours auditée à l’adresse /login?local.",
@@ -2541,24 +2541,24 @@
       "on": "activée",
       "off": "désactivée",
       "enable": "Synchroniser les groupes à la connexion",
-      "enableHint": "Les groupes de la revendication « {{claim}} » deviennent des appartenances à des groupes Folio chaque fois qu’une personne se connecte via ce fournisseur. Les appartenances ajoutées manuellement ne sont jamais modifiées.",
-      "mode": "Faire correspondre les groupes de l’IdP aux groupes Folio",
+      "enableHint": "Les groupes de la revendication « {{claim}} » deviennent des appartenances à des groupes Orbia chaque fois qu’une personne se connecte via ce fournisseur. Les appartenances ajoutées manuellement ne sont jamais modifiées.",
+      "mode": "Faire correspondre les groupes de l’IdP aux groupes Orbia",
       "modeName": "Par nom ou identifiant court",
       "modeMapping": "Selon la table ci-dessous",
-      "mapping": "Table : groupe de l’IdP = identifiant court du groupe Folio (un par ligne)",
+      "mapping": "Table : groupe de l’IdP = identifiant court du groupe Orbia (un par ligne)",
       "createMissing": "Créer les groupes qui n’existent pas encore",
-      "createMissingHint": "Un groupe Folio est créé pour chaque groupe de l’IdP sans correspondance, marqué comme provenant de ce type de fournisseur.",
+      "createMissingHint": "Un groupe Orbia est créé pour chaque groupe de l’IdP sans correspondance, marqué comme provenant de ce type de fournisseur.",
       "allow": "Uniquement ces groupes de l’IdP (facultatif)",
       "hint": "Vide = tous les groupes. Sinon, une liste de préfixes (« folio-, team- ») ou une expression régulière entre barres obliques (« /^team-/ »). Les appartenances issues du fournisseur sont ajoutées et retirées à chaque connexion."
     },
     "saml": {
-      "idpHint": "Décrivez le fournisseur d’identité avec ses métadonnées (une URL que Folio relit toutes les heures, ou le XML collé), ou avec l’ID d’entité, l’URL SSO et le certificat de signature. Les champs que vous renseignez l’emportent sur les métadonnées.",
+      "idpHint": "Décrivez le fournisseur d’identité avec ses métadonnées (une URL que Orbia relit toutes les heures, ou le XML collé), ou avec l’ID d’entité, l’URL SSO et le certificat de signature. Les champs que vous renseignez l’emportent sur les métadonnées.",
       "metadataUrl": "URL des métadonnées de l’IdP",
       "metadataXml": "XML des métadonnées de l’IdP",
       "idpEntityId": "ID d’entité de l’IdP (émetteur)",
       "ssoUrl": "URL SSO de l’IdP",
       "idpCert": "Certificat(s) de signature de l’IdP, PEM ou base64",
-      "spEntityId": "ID d’entité de Folio (SP)",
+      "spEntityId": "ID d’entité de Orbia (SP)",
       "spEntityIdDefault": "par défaut : l’URL des métadonnées du SP",
       "acsUrl": "URL ACS (de réponse)",
       "spMetadataUrl": "URL des métadonnées du SP",
@@ -2573,7 +2573,7 @@
       "groupsAttr": "Attribut groupes",
       "attrHint": "Si vous laissez email / name / groups, les noms d’attributs habituels d’Entra ID, Okta, Keycloak et Google sont aussi reconnus. Sans attribut e-mail, un NameID au format e-mail est utilisé.",
       "emailAuthoritative": "L’IdP fait autorité pour les e-mails de ces domaines",
-      "emailAuthoritativeHint": "SAML ne transmet aucun indicateur « e-mail vérifié ». Sans cette option, une personne qui possède déjà un compte Folio avec le même e-mail ne peut pas se connecter via cet IdP : on lui indique que le fournisseur n’est pas considéré comme fiable pour confirmer les e-mails. Activez-la uniquement si l’IdP gère les comptes des domaines autorisés : leurs e-mails comptent alors comme vérifiés, et le compte Folio existant est lié à la première connexion.",
+      "emailAuthoritativeHint": "SAML ne transmet aucun indicateur « e-mail vérifié ». Sans cette option, une personne qui possède déjà un compte Orbia avec le même e-mail ne peut pas se connecter via cet IdP : on lui indique que le fournisseur n’est pas considéré comme fiable pour confirmer les e-mails. Activez-la uniquement si l’IdP gère les comptes des domaines autorisés : leurs e-mails comptent alors comme vérifiés, et le compte Orbia existant est lié à la première connexion.",
       "allowIdpInitiated": "Accepter la connexion initiée par l’IdP",
       "allowIdpInitiatedHint": "Permet de démarrer depuis le portail d’applications de l’IdP. Une telle réponse ne correspond à aucune requête de ce navigateur et ne peut donc pas lui être rattachée : laissez cette option désactivée si vous n’en avez pas besoin.",
       "linkHint": "Un compte existant n’est lié que si l’IdP est marqué comme faisant autorité et que le domaine de l’e-mail est autorisé. L’identité est l’ID d’entité de l’IdP plus le NameID : utilisez un NameID persistant."
@@ -2597,7 +2597,7 @@
   },
   "scimAdmin": {
     "title": "Provisionnement SCIM",
-    "intro": "Permettez au fournisseur d’identité de créer, mettre à jour et désactiver des personnes et des groupes dans Folio via SCIM 2.0. Collez l’URL de base et le jeton dans ses paramètres de provisionnement (Okta : URL de base du connecteur SCIM + jeton d’en-tête HTTP ; Entra ID : URL du locataire + jeton secret).",
+    "intro": "Permettez au fournisseur d’identité de créer, mettre à jour et désactiver des personnes et des groupes dans Orbia via SCIM 2.0. Collez l’URL de base et le jeton dans ses paramètres de provisionnement (Okta : URL de base du connecteur SCIM + jeton d’en-tête HTTP ; Entra ID : URL du locataire + jeton secret).",
     "loadFailed": "Impossible de charger l’état de SCIM",
     "saveFailed": "Impossible de modifier le jeton SCIM",
     "baseUrl": "URL de base SCIM",
@@ -2630,7 +2630,7 @@
   },
   "chatAdmin": {
     "title": "Intégrations de messagerie",
-    "intro": "Aperçus des liens Folio dans Slack et Microsoft Teams. Chaque personne connecte son propre compte Folio la première fois qu’elle partage un lien, et un aperçu n’affiche que ce que cette personne peut ouvrir dans Folio. Étapes de configuration : docs/CHAT-PREVIEWS.md.",
+    "intro": "Aperçus des liens Orbia dans Slack et Microsoft Teams. Chaque personne connecte son propre compte Orbia la première fois qu’elle partage un lien, et un aperçu n’affiche que ce que cette personne peut ouvrir dans Orbia. Étapes de configuration : docs/CHAT-PREVIEWS.md.",
     "loadFailed": "Impossible de charger les intégrations de messagerie.",
     "configured": "Configurée",
     "notConfigured": "Non configurée",
@@ -2647,7 +2647,7 @@
       "redirectUrl": "OAuth & Permissions : Redirect URL",
       "connectUrl": "Page de connexion (pour les utilisateurs)",
       "messagingEndpoint": "Azure Bot : Messaging endpoint",
-      "folioCallbackUrl": "Callback de connexion Folio"
+      "folioCallbackUrl": "Callback de connexion Orbia"
     },
     "domains": "Domaines des liens",
     "slackManifest": "Télécharger le manifeste de l’application Slack",
@@ -2658,7 +2658,7 @@
     "noPeople": "Personne ne s’est encore connecté.",
     "disconnectNamed": "Déconnecter {{name}}",
     "confirmTitle": "Déconnecter cette personne ?",
-    "confirmBody": "Le compte {{platform}} de {{name}} n’affichera plus les aperçus Folio. Cette personne pourra se reconnecter.",
+    "confirmBody": "Le compte {{platform}} de {{name}} n’affichera plus les aperçus Orbia. Cette personne pourra se reconnecter.",
     "disconnectFailed": "Impossible de déconnecter"
   },
   "graph": {
@@ -2972,35 +2972,35 @@
   "teams": {
     "connecting": "Connexion avec Microsoft Teams…",
     "outsideTitle": "Ouvrez ceci dans Microsoft Teams",
-    "outsideBody": "Cette page est l’onglet Folio pour Microsoft Teams et ne fonctionne que dans Teams.",
-    "openFolio": "Ouvrir Folio dans le navigateur",
-    "connectTitle": "Connectez votre compte Folio",
-    "connectBody": "Votre compte Teams n’est pas encore lié à un compte Folio. Connectez-le une fois et cet onglet vous connectera automatiquement.",
-    "connectButton": "Connecter le compte Folio",
+    "outsideBody": "Cette page est l’onglet Orbia pour Microsoft Teams et ne fonctionne que dans Teams.",
+    "openFolio": "Ouvrir Orbia dans le navigateur",
+    "connectTitle": "Connectez votre compte Orbia",
+    "connectBody": "Votre compte Teams n’est pas encore lié à un compte Orbia. Connectez-le une fois et cet onglet vous connectera automatiquement.",
+    "connectButton": "Connecter le compte Orbia",
     "connectFailed": "La connexion a été annulée ou a échoué.",
     "retry": "Réessayer",
     "error": "Impossible de se connecter avec Microsoft Teams.",
     "errorConsent": "Teams n’a pas pu émettre de jeton de connexion. Demandez à un administrateur de vérifier la configuration de l’application Entra (Expose an API, access_as_user).",
     "space": "Espace",
-    "pickTitle": "Choisissez une page Folio pour cet onglet",
+    "pickTitle": "Choisissez une page Orbia pour cet onglet",
     "searchLabel": "Rechercher des pages",
     "searchPlaceholder": "Saisissez un titre…",
     "recentPages": "Modifiées récemment",
     "noResults": "Aucun résultat.",
     "selected": "Sélectionnée : {{title}}",
-    "invalidCompose": "Cette action Folio n’est pas disponible ici.",
-    "newDocument": "Nouveau document Folio",
-    "newBoard": "Nouveau tableau blanc Folio",
+    "invalidCompose": "Cette action Orbia n’est pas disponible ici.",
+    "newDocument": "Nouveau document Orbia",
+    "newBoard": "Nouveau tableau blanc Orbia",
     "pageTitle": "Titre",
     "loadingSpaces": "Chargement des espaces…",
     "spacesFailed": "Impossible de charger les espaces.",
-    "noWritableSpaces": "Vous avez besoin d’un accès en modification à un espace Folio pour créer une page.",
+    "noWritableSpaces": "Vous avez besoin d’un accès en modification à un espace Orbia pour créer une page.",
     "create": "Créer",
     "creating": "Création…",
     "createFailed": "Impossible de créer la page.",
     "insertInMessage": "Insérer dans le message",
     "insertFailed": "Impossible d’insérer le lien dans le message.",
     "openInBrowser": "Ouvrir dans le navigateur",
-    "noPage": "Aucune page Folio n’est définie pour cet onglet."
+    "noPage": "Aucune page Orbia n’est définie pour cet onglet."
   }
 }

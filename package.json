@@ -1,8 +1,8 @@
 {
-  "name": "folio",
+  "name": "orbia",
   "version": "0.4.9",
-  "description": "Collaborative wiki backed by Git: documents, tables, whiteboards, forms, and MCP access for AI agents.",
-  "license": "MIT",
+  "description": "Personal and small-team AI knowledge workbench backed by Git: Daily Journal, Spaces, Desk, Discussions, Unified Agents, tables, whiteboards, and MCP.",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "type": "module",
   "engines": {

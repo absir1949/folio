@@ -5,13 +5,13 @@
     "fallback": "árvore de páginas"
   },
   "base": {
-    "unavailable": "Uma visualização de base é exibida apenas para leitores conectados no Folio"
+    "unavailable": "Uma visualização de base é exibida apenas para leitores conectados no Orbia"
   },
   "form": {
     "loading": "Carregando formulário…",
     "notFound": "Formulário não encontrado",
     "fallback": "formulário",
-    "publicUnavailable": "Um formulário só pode ser preenchido dentro do Folio"
+    "publicUnavailable": "Um formulário só pode ser preenchido dentro do Orbia"
   },
   "alerts": {
     "note": "Nota",

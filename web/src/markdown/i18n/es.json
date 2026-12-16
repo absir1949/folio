@@ -5,13 +5,13 @@
     "fallback": "árbol de páginas"
   },
   "base": {
-    "unavailable": "La vista de una base solo se muestra en Folio a los lectores que han iniciado sesión"
+    "unavailable": "La vista de una base solo se muestra en Orbia a los lectores que han iniciado sesión"
   },
   "form": {
     "loading": "Cargando formulario…",
     "notFound": "Formulario no encontrado",
     "fallback": "formulario",
-    "publicUnavailable": "Un formulario solo se puede completar dentro de Folio"
+    "publicUnavailable": "Un formulario solo se puede completar dentro de Orbia"
   },
   "alerts": {
     "note": "Nota",

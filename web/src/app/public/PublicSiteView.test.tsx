@@ -159,18 +159,18 @@ describe('PublicSiteView', () => {
     // and the product credit, which points at the product site (not this instance) and is a plain link — no nofollow.
     const footer = sidebarFooter();
     expect(within(footer).getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('https://folio.example.com/s/docs/p/p1?signin=1');
-    const poweredBy = within(footer).getByRole('link', { name: 'Powered by Folio' });
-    expect(poweredBy.getAttribute('href')).toBe('https://foliowiki.online');
+    const poweredBy = within(footer).getByRole('link', { name: 'Powered by Orbia' });
+    expect(poweredBy.getAttribute('href')).toBe('https://github.com/absir1949/orbia');
     expect(poweredBy.getAttribute('target')).toBe('_blank');
     expect(poweredBy.getAttribute('rel')).toContain('noopener');
     expect(poweredBy.getAttribute('rel') ?? '').not.toContain('nofollow');
     // They live in the left column only: nothing is left under the main area.
     expect(screen.getAllByRole('link', { name: 'Sign in' })).toHaveLength(1);
-    expect(screen.getAllByRole('link', { name: 'Powered by Folio' })).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: 'Powered by Orbia' })).toHaveLength(1);
     expect(document.querySelector('footer')).toBeNull();
 
     // Nothing here is a login wall, and no request went to a session route.
-    expect(screen.queryByText('Log in to Folio')).toBeNull();
+    expect(screen.queryByText('Log in to Orbia')).toBeNull();
     expect(screen.queryByLabelText('Email')).toBeNull();
     for (const [url] of fetchMock.mock.calls) expect(String(url).startsWith('/api/public/')).toBe(true);
   });
@@ -244,7 +244,7 @@ describe('PublicSiteView', () => {
     expect(screen.queryByRole('dialog', { name: 'Ask AI' })).toBeNull();
   });
 
-  it('keeps the left column\'s footer inside it, so the phone menu carries "Sign in" and "Powered by Folio"', async () => {
+  it('keeps the left column\'s footer inside it, so the phone menu carries "Sign in" and "Powered by Orbia"', async () => {
     stubFetch();
     renderSite(SITE, '/public/docs');
     await waitFor(() => expect(treeLinks().length).toBeGreaterThan(0));
@@ -252,7 +252,7 @@ describe('PublicSiteView', () => {
     // The menu button is in the header; the aside is the collapsible column that holds the footer.
     expect(within(header()).getByRole('button', { name: 'Open the page menu' })).toBeTruthy();
     expect(sidebar().contains(screen.getByRole('link', { name: 'Sign in' }))).toBe(true);
-    expect(sidebar().contains(screen.getByRole('link', { name: 'Powered by Folio' }))).toBe(true);
+    expect(sidebar().contains(screen.getByRole('link', { name: 'Powered by Orbia' }))).toBe(true);
     // The footer is the last thing in the column, after the tree.
     const footer = sidebarFooter();
     expect(footer.contains(screen.getByRole('link', { name: 'Sign in' }))).toBe(true);

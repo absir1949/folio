@@ -208,7 +208,7 @@ export async function resolvePublicSiteHead(hostname: string | undefined, pathna
         ? entry.kind === 'doc' ? previewDescription(entry.body ?? '', entry.title) : excerptFromMarkdown(entry.body ?? '')
         : '') ||
       site.tagline ||
-      `${record.name} — published with Folio`;
+      `${record.name} — published with Orbia`;
     const imageField = entry?.cover ?? fields.image;
     const pageImage = status === 200 && entry && imageField ? absoluteImageUrl(imageField, origin, entry) : undefined;
     const generated = status === 200 && entry ? generatedPreviewUrl(origin, entry) : undefined;

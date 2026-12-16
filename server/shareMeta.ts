@@ -114,7 +114,7 @@ function injectShareMeta(html: string, title: string, description: string, url: 
   // property/name first) — regexes keyed on the attribute, never on the
   // content they currently hold, so this stays correct if that copy changes.
   let out = html;
-  out = replaceTag(out, /<title>[^<]*<\/title>/, `<title>${escTitle} · Folio</title>`);
+  out = replaceTag(out, /<title>[^<]*<\/title>/, `<title>${escTitle} · Orbia</title>`);
   out = replaceTag(out, /<meta\s+property="og:title"[^>]*\/>/, `<meta property="og:title" content="${escTitle}" />`);
   out = replaceTag(out, /<meta\s+name="twitter:title"[^>]*\/>/, `<meta name="twitter:title" content="${escTitle}" />`);
   // Only when there IS an excerpt: a board indexes as unsearchable (storage's
@@ -172,7 +172,7 @@ export async function renderShareIndexHtml(originalHtml: string, pathname: strin
       if (!child) return originalHtml;
       entry = child;
     }
-    const title = entry.title?.trim() || 'Folio';
+    const title = entry.title?.trim() || 'Orbia';
     const description = entry.kind === 'doc'
       ? previewDescription(entry.body ?? '', title)
       : excerptFromMarkdown(entry.body ?? '');

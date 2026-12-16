@@ -103,14 +103,14 @@ function renderShare(initialPath: string) {
 }
 
 describe('SharedPageView — product mark', () => {
-  it('offers a "What is Folio?" badge with the tagline and a followable link to the product site', async () => {
+  it('offers a "What is Orbia?" badge with the tagline and a followable link to the product site', async () => {
     stubFetchByUrl({ '/api/share/t1': docPayload({}) });
     renderShare('/share/t1');
     await waitFor(() => expect(screen.getByTestId('markdown-body')).toBeTruthy());
-    expect(screen.getByRole('link', { name: 'What is Folio?' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'What is Orbia?' })).toBeTruthy();
     expect(screen.getByText('AI-friendly wiki for modern teams')).toBeTruthy();
-    const site = screen.getByRole('link', { name: 'foliowiki.online' });
-    expect(site.getAttribute('href')).toBe('https://foliowiki.online');
+    const site = screen.getByRole('link', { name: 'github.com/absir1949/orbia' });
+    expect(site.getAttribute('href')).toBe('https://github.com/absir1949/orbia');
     expect(site.getAttribute('rel') ?? '').not.toContain('nofollow');
   });
 });
@@ -313,7 +313,7 @@ describe('SharedPageView — viewer states', () => {
     expect(screen.getByText('Space')).toBeTruthy(); // breadcrumb space name
   });
 
-  it('B: signed in without a role sees the guest banner, request access and My Folio', async () => {
+  it('B: signed in without a role sees the guest banner, request access and My Orbia', async () => {
     stubFetchByUrl({ '/api/share/t1': docPayload({}, { viewer: viewerBase }) });
     renderShare('/share/t1');
     await waitFor(() => expect(screen.getByTestId('markdown-body')).toBeTruthy());
@@ -321,7 +321,7 @@ describe('SharedPageView — viewer states', () => {
     expect(screen.getByText('As a guest · View only')).toBeTruthy();
     expect(screen.getByRole('status').textContent).toContain("You don't have a role in the “Space” space yet.");
     expect(screen.getByRole('button', { name: 'Request access' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'My Folio' }).getAttribute('href')).toBe('/');
+    expect(screen.getByRole('link', { name: 'My Orbia' }).getAttribute('href')).toBe('/');
     expect(screen.getByLabelText('Signed in as Ada Lovelace').textContent).toBe('AL');
   });
 
@@ -377,10 +377,10 @@ describe('SharedPageView — viewer states', () => {
     });
     renderShare('/share/t1');
     await waitFor(() => expect(screen.getByTestId('markdown-body')).toBeTruthy());
-    expect(screen.getByRole('status').textContent).toContain('As a Folio admin you can give yourself access');
+    expect(screen.getByRole('status').textContent).toContain('As an Orbia admin you can give yourself access');
     expect(screen.queryByRole('button', { name: 'Add me to the space' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Request access' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'My Folio' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'My Orbia' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Give myself access' }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/s/sp/p/root1'));
     const call = fetchMock.mock.calls.find(([url]) => String(url) === '/api/pages/root1/access/self-grant') as unknown as [string, RequestInit] | undefined;

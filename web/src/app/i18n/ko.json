@@ -1,18 +1,18 @@
 {
   "_language": "한국어",
   "newVersion": {
-    "message": "새 Folio 버전을 사용할 수 있습니다.",
+    "message": "새 Orbia 버전을 사용할 수 있습니다.",
     "reload": "새로고침",
     "dismiss": "닫기"
   },
   "auth": {
     "loading": "불러오는 중…",
-    "connectionError": "Folio 서버에 연결할 수 없습니다.",
+    "connectionError": "Orbia 서버에 연결할 수 없습니다.",
     "retry": "다시 시도",
     "name": "이름",
     "password": "비밀번호",
     "login": {
-      "title": "Folio 로그인",
+      "title": "Orbia 로그인",
       "subtitle": "계속하려면 로그인해 주세요.",
       "failed": "로그인할 수 없습니다",
       "loggingIn": "로그인 중…",
@@ -27,12 +27,12 @@
         "domain": "소속 조직의 이메일 도메인으로만 로그인할 수 있습니다.",
         "unverified": "인증 제공자가 이메일 주소를 확인하지 않았습니다. 다른 방법으로 로그인해 주세요.",
         "disabled": "비활성화된 계정입니다.",
-        "noAccount": "아직 Folio 계정이 없습니다. 관리자에게 초대를 요청해 주세요.",
+        "noAccount": "아직 Orbia 계정이 없습니다. 관리자에게 초대를 요청해 주세요.",
         "noEmail": "인증 제공자가 이메일 주소를 보내지 않았습니다. 관리자에게 로그인 설정 확인을 요청해 주세요.",
         "linkUnverified": "같은 이메일의 계정이 있지만 인증 제공자가 이메일을 확인하지 않아 연결할 수 없습니다. 관리자에게 문의해 주세요.",
         "linkNotAuthoritative": "이 로그인 제공자는 계정 연결을 위한 이메일 확인 권한이 없습니다. 관리자에게 문의해 주세요.",
         "linkDomain": "같은 이메일의 계정이 있지만 이 제공자로 연결할 수 없습니다. 기존 방법으로 로그인하거나 관리자에게 문의해 주세요.",
-        "alreadyLinked": "이 Folio 계정은 해당 제공자의 다른 계정과 이미 연결되어 있습니다. 관리자에게 문의해 주세요.",
+        "alreadyLinked": "이 Orbia 계정은 해당 제공자의 다른 계정과 이미 연결되어 있습니다. 관리자에게 문의해 주세요.",
         "invite": "더 이상 유효하지 않은 초대입니다.",
         "inviteEmail": "다른 이메일 주소로 발송된 초대입니다.",
         "denied": "인증 제공자에서 로그인을 취소했습니다.",
@@ -54,7 +54,7 @@
     },
     "setup": {
       "title": "처음 시작하기",
-      "subtitle": "관리자 계정을 만들어 Folio를 시작해 주세요.",
+      "subtitle": "관리자 계정을 만들어 Orbia를 시작해 주세요.",
       "passwordLabel": "비밀번호(8자 이상)",
       "failed": "계정을 만들 수 없습니다",
       "creating": "만드는 중…",
@@ -217,7 +217,7 @@
     "requiresRole": "이 스페이스에서 “{{role}}” 이상의 역할이 필요합니다.",
     "requiresRolePage": "이 페이지의 스페이스에서 “{{role}}” 이상의 역할이 필요합니다.",
     "requiresSpaceAdmin": "이 스페이스의 관리자 역할이 필요합니다.",
-    "requiresInstanceAdmin": "Folio 관리자 권한이 필요합니다.",
+    "requiresInstanceAdmin": "Orbia 관리자 권한이 필요합니다.",
     "tokenWriteScope": "이 액세스 토큰은 읽기 전용입니다.",
     "demoDisabled": "공개 데모에서는 사용할 수 없습니다.",
     "notViaToken": "API 토큰으로 이 작업을 수행할 수 없습니다. 앱에 로그인해 주세요.",
@@ -233,7 +233,7 @@
     "trashItemNotFound": "해당 항목이 휴지통에 더 이상 없습니다.",
     "inviteInvalid": "사용 한도 초과, 폐기 또는 만료로 이 초대는 더 이상 유효하지 않습니다.",
     "lastSpaceAdmin": "이 스페이스의 마지막 관리자입니다. 먼저 다른 관리자를 지정해 주세요.",
-    "lastInstanceAdmin": "마지막 활성 Folio 관리자입니다. 먼저 다른 관리자를 지정해 주세요.",
+    "lastInstanceAdmin": "마지막 활성 Orbia 관리자입니다. 먼저 다른 관리자를 지정해 주세요.",
     "pageSlugTaken": "이 폴더에 같은 주소의 페이지가 이미 있습니다.",
     "pageExistsAtDestination": "대상 폴더에 같은 이름의 페이지가 이미 있습니다.",
     "emailTaken": "이 이메일을 사용하는 사용자가 이미 있습니다.",
@@ -310,7 +310,7 @@
       "deleteFailed": "스페이스를 삭제할 수 없습니다",
       "lastSync": "{{date}} · {{name}}",
       "neverSynced": "아직 동기화하지 않았습니다",
-      "system": "Folio",
+      "system": "Orbia",
       "members_one": "멤버 {{count}}명",
       "members_other": "멤버 {{count}}명"
     }
@@ -325,12 +325,12 @@
       "title": "접근 권한 없음",
       "space": "“{{space}}” 스페이스에 접근할 권한이 없습니다.",
       "restrictedPage": "이 페이지는 특정 사용자에게만 공개됩니다. 접근을 요청하면 페이지 소유자에게 전달됩니다.",
-      "restrictedPageAdmin": "이 페이지는 특정 사용자에게만 공개됩니다. Folio 관리자는 자신에게 접근 권한을 부여할 수 있으며, 이 작업은 접근 로그에 기록됩니다.",
+      "restrictedPageAdmin": "이 페이지는 특정 사용자에게만 공개됩니다. Orbia 관리자는 자신에게 접근 권한을 부여할 수 있으며, 이 작업은 접근 로그에 기록됩니다.",
       "generic": "이 페이지에 접근할 권한이 없습니다."
     },
     "root": {
-      "connectionError": "Folio 서버에 연결할 수 없습니다. 서버 실행 상태를 확인한 후 페이지를 새로고침해 주세요.",
-      "welcome": "Folio에 오신 것을 환영합니다",
+      "connectionError": "Orbia 서버에 연결할 수 없습니다. 서버 실행 상태를 확인한 후 페이지를 새로고침해 주세요.",
+      "welcome": "Orbia에 오신 것을 환영합니다",
       "noSpacesYet": "아직 스페이스가 없습니다. 새로 만들거나 기존 Git 저장소에서 첫 스페이스를 만들어 위키를 시작해 보세요.",
       "createSpace": "스페이스 만들기"
     },
@@ -606,7 +606,7 @@
     "createLink": "링크 만들기",
     "public": {
       "pill": "링크로 열었음 · {{mode}}",
-      "whatIs": "Folio란?",
+      "whatIs": "Orbia란?",
       "whatIsTagline": "AI와 함께 사용하는 팀 위키",
       "editMode": "편집",
       "viewMode": "보기 전용",
@@ -620,11 +620,11 @@
       "requestAccess": "접근 요청",
       "accessRequested": "접근 요청을 보냈습니다",
       "requestFailed": "접근 요청을 보내지 못했습니다. 다시 시도해 주세요.",
-      "myFolio": "내 Folio",
+      "myFolio": "내 Orbia",
       "adminBadge": "관리자",
       "bannerRestricted": "이 페이지는 특정 사용자에게만 공개되므로 “{{space}}” 스페이스의 역할만으로는 열 수 없습니다. 페이지 소유자가 접근 권한을 부여할 수 있습니다.",
-      "bannerAdmin": "Folio 관리자이지만 ‘{{space}}’ 스페이스의 멤버는 아니므로 이 페이지를 게스트로 보고 있습니다.",
-      "bannerRestrictedAdmin": "이 페이지는 특정 사용자에게만 공개됩니다. Folio 관리자는 자신에게 접근 권한을 부여할 수 있으며, 이 작업은 접근 로그에 기록됩니다.",
+      "bannerAdmin": "Orbia 관리자이지만 ‘{{space}}’ 스페이스의 멤버는 아니므로 이 페이지를 게스트로 보고 있습니다.",
+      "bannerRestrictedAdmin": "이 페이지는 특정 사용자에게만 공개됩니다. Orbia 관리자는 자신에게 접근 권한을 부여할 수 있으며, 이 작업은 접근 로그에 기록됩니다.",
       "bannerRestrictedMember": "이 페이지는 특정 사용자에게만 공개됩니다. 접근을 요청하면 페이지 소유자에게 전달됩니다.",
       "giveMyselfAccess": "나에게 접근 권한 부여",
       "giveMyselfAccessFailed": "접근 권한을 부여하지 못했습니다. 다시 시도해 주세요.",
@@ -702,7 +702,7 @@
       "label": "공개 범위",
       "changed": "스페이스 공개 범위를 변경했습니다.",
       "confirmInstanceTitle": "“{{space}}”을(를) 인스턴스 전체에 공개할까요?",
-      "confirmInstanceBody": "모든 활성 Folio 사용자가 초대 없이 이 스페이스를 읽을 수 있습니다. 편집은 명시적으로 추가된 멤버만 할 수 있습니다.",
+      "confirmInstanceBody": "모든 활성 Orbia 사용자가 초대 없이 이 스페이스를 읽을 수 있습니다. 편집은 명시적으로 추가된 멤버만 할 수 있습니다.",
       "confirmPrivateTitle": "“{{space}}”을(를) 비공개로 설정할까요?",
       "confirmPrivateBody": "위 목록에 명시적으로 추가된 멤버만 스페이스를 볼 수 있습니다.",
       "confirmPublicTitle": "“{{space}}”을(를) 인터넷에 공개할까요?",
@@ -882,7 +882,7 @@
       "connect": "연결",
       "github": {
         "connect": "GitHub로 연결",
-        "connectHint": "GitHub에 로그인하면 Folio가 github.com 접근 정보를 저장합니다. 여기에 저장된 github.com 토큰이 있으면 대체됩니다.",
+        "connectHint": "GitHub에 로그인하면 Orbia가 github.com 접근 정보를 저장합니다. 여기에 저장된 github.com 토큰이 있으면 대체됩니다.",
         "connected": "GitHub를 연결했습니다",
         "oauthBadge": "OAuth",
         "oauthBadgeTitle": "@{{login}} 계정으로 GitHub에 연결됨",
@@ -892,7 +892,7 @@
           "exchange": "GitHub 연결이 완료되지 않았습니다. 다시 시도해 주세요.",
           "scope": "GitHub에서 저장소 접근 권한을 부여하지 않았습니다.",
           "save": "GitHub 연결을 저장할 수 없습니다.",
-          "session": "먼저 Folio에 로그인한 후 GitHub를 연결해 주세요.",
+          "session": "먼저 Orbia에 로그인한 후 GitHub를 연결해 주세요.",
           "disabled": "이 서버에는 GitHub 연결이 설정되어 있지 않습니다.",
           "demo": "공개 데모에서는 GitHub를 연결할 수 없습니다."
         }
@@ -901,7 +901,7 @@
         "github": "GitHub: 클래식 토큰에는 repo 범위가 필요합니다. 세분화된 토큰에는 Contents(읽기 및 쓰기)와 Metadata(읽기) 권한이 필요합니다.",
         "gitlab": "GitLab: 토큰에 read_api 및 write_repository 범위가 필요합니다.",
         "createLink": "토큰 만들기",
-        "oauthNote": "“GitHub로 연결”은 계정으로 접근 가능한 모든 저장소에 Folio 접근 권한을 부여합니다. 세분화된 토큰은 선택한 저장소로 제한할 수 있습니다."
+        "oauthNote": "“GitHub로 연결”은 계정으로 접근 가능한 모든 저장소에 Orbia 접근 권한을 부여합니다. 세분화된 토큰은 선택한 저장소로 제한할 수 있습니다."
       }
     }
   },
@@ -984,13 +984,13 @@
     "scanSettings": {
       "title": "색인 및 파일",
       "ignoreLabel": "색인에서 제외",
-      "ignoreHint": "Folio가 건너뛸 최상위 파일과 폴더 이름을 한 줄에 하나씩 입력합니다. “*”는 모든 문자에 일치하며 끝에 “/”를 붙이면 폴더만 해당합니다. 디스크의 파일은 변경하지 않습니다.",
+      "ignoreHint": "Orbia가 건너뛸 최상위 파일과 폴더 이름을 한 줄에 하나씩 입력합니다. “*”는 모든 문자에 일치하며 끝에 “/”를 붙이면 폴더만 해당합니다. 디스크의 파일은 변경하지 않습니다.",
       "defaultsLabel": "항상 제외:",
       "ignorePlaceholder": "Templates/\ndraft-*",
       "invalid": "올바르지 않은 항목: {{entry}}. 이름 안에 “..” 또는 “/”가 없는 최상위 파일이나 폴더 이름을 사용해 주세요.",
       "tooMany": "최대 {{max}}개 항목까지 입력할 수 있습니다.",
       "lightLabel": "최소 기록(파일에 ID를 쓰지 않음)",
-      "lightHint": "이후 Folio가 기록하는 내용에만 적용합니다. 파일에 이미 있는 ID는 유지됩니다.",
+      "lightHint": "이후 Orbia가 기록하는 내용에만 적용합니다. 파일에 이미 있는 ID는 유지됩니다.",
       "lightAlways": "저장소의 하위 폴더에 연결된 스페이스는 항상 최소 기록 모드입니다.",
       "rescanNote": "저장하면 스페이스의 색인을 다시 만듭니다.",
       "save": "저장",
@@ -1009,7 +1009,7 @@
       "label": "스페이스 메뉴",
       "sync": "동기화",
       "siteSettings": "사이트 및 PDF 설정…",
-      "assistantKey": "Folio AI 키",
+      "assistantKey": "Orbia AI 키",
       "imageStorage": "이미지 저장",
       "scanSettings": "색인 및 파일…",
       "agentSettings": "AI 에이전트…",
@@ -1148,9 +1148,9 @@
       "enterManually": "직접 입력",
       "tokenPlaceholder": "비공개 HTTPS 저장소용",
       "multiSpaceHint": "서로 다른 루트 경로를 지정하여 여러 스페이스를 같은 저장소에 연결할 수 있습니다.",
-      "vaultDetected": "Obsidian 보관함을 감지했습니다. Folio는 파일에 ID를 쓰지 않고 .obsidian/ 및 .trash/를 제외합니다",
+      "vaultDetected": "Obsidian 보관함을 감지했습니다. Orbia는 파일에 ID를 쓰지 않고 .obsidian/ 및 .trash/를 제외합니다",
       "lightFootprint": "최소 기록(파일에 ID를 쓰지 않음)",
-      "lightFootprintHint": "Folio는 파일에 ID를 추가하지 않습니다. 페이지 ID는 자체 데이터베이스에 저장합니다. Obsidian 보관함이나 제품 저장소 내 문서 폴더에 적합합니다.",
+      "lightFootprintHint": "Orbia는 파일에 ID를 추가하지 않습니다. 페이지 ID는 자체 데이터베이스에 저장합니다. Obsidian 보관함이나 제품 저장소 내 문서 폴더에 적합합니다.",
       "failed": "스페이스를 만들 수 없습니다",
       "progress": {
         "preparing": "가져오기 준비 중…",
@@ -1201,21 +1201,21 @@
     },
     "connected": {
       "title": "연결된 앱",
-      "empty": "아직 연결된 앱이 없습니다. Claude나 ChatGPT에 Folio를 커넥터로 추가하면 여기에 표시됩니다.",
+      "empty": "아직 연결된 앱이 없습니다. Claude나 ChatGPT에 Orbia를 커넥터로 추가하면 여기에 표시됩니다.",
       "disconnect": "연결 해제",
       "disconnectNamed": "{{name}} 연결 해제",
       "confirmTitle": "이 앱의 연결을 해제할까요?",
-      "confirmBody": "“{{name}}”의 Folio 접근 권한이 즉시 사라집니다. 나중에 다시 연결할 수 있습니다.",
+      "confirmBody": "“{{name}}”의 Orbia 접근 권한이 즉시 사라집니다. 나중에 다시 연결할 수 있습니다.",
       "failed": "앱의 연결을 해제할 수 없습니다",
       "from": "{{host}} 경유",
       "demoNote": "공유 데모 계정: 다른 방문자의 연결도 여기에 표시되며 매일 초기화됩니다."
     },
     "chatApps": {
       "title": "채팅 앱",
-      "hint": "공유한 Folio 링크의 미리보기를 표시하는 Slack 및 Teams 계정입니다. 미리보기에는 본인의 접근 권한이 적용됩니다.",
+      "hint": "공유한 Orbia 링크의 미리보기를 표시하는 Slack 및 Teams 계정입니다. 미리보기에는 본인의 접근 권한이 적용됩니다.",
       "as": "{{name}} 계정",
       "confirmTitle": "이 채팅 앱의 연결을 해제할까요?",
-      "confirmBody": "{{name}}에서 공유한 Folio 링크에 미리보기가 표시되지 않습니다. {{name}}의 미리보기에서 다시 연결할 수 있습니다.",
+      "confirmBody": "{{name}}에서 공유한 Orbia 링크에 미리보기가 표시되지 않습니다. {{name}}의 미리보기에서 다시 연결할 수 있습니다.",
       "failed": "채팅 앱의 연결을 해제할 수 없습니다"
     },
     "tokenPlaceholder": "<your token>",
@@ -1238,14 +1238,14 @@
     "cropUse": "선택 영역 사용",
     "cropWhole": "전체 페이지",
     "shotPrivacy": "스크린샷에는 페이지 내용이 표시됩니다. 공유할 수 없는 내용이 없는지 확인해 주세요.",
-    "privacyShot": "페이지 주소(쿼리 제외), 페이지 종류, 앱 버전, 브라우저 정보와 첨부한 스크린샷을 Folio 팀에 전송합니다.",
+    "privacyShot": "페이지 주소(쿼리 제외), 페이지 종류, 앱 버전, 브라우저 정보와 첨부한 스크린샷을 Orbia 팀에 전송합니다.",
     "removeImage": "스크린샷 제거",
     "tooLarge": "이미지가 5 MB보다 큽니다.",
     "send": "보내기",
     "sending": "보내는 중…",
     "thanks": "감사합니다. 신고를 보냈습니다.",
     "failed": "신고를 보낼 수 없습니다. 잠시 후 다시 시도해 주세요.",
-    "privacy": "페이지 주소(쿼리 제외), 페이지 유형, 앱 버전 및 브라우저 정보와 함께 Folio 팀에 전송됩니다. 페이지 본문은 포함되지 않습니다.",
+    "privacy": "페이지 주소(쿼리 제외), 페이지 유형, 앱 버전 및 브라우저 정보와 함께 Orbia 팀에 전송됩니다. 페이지 본문은 포함되지 않습니다.",
     "attachReplay": "최근 조작 기록 첨부 (텍스트 숨김)",
     "replayWhat": "무엇을 기록하나요?",
     "replayInfo": "이 탭에서 최근 약 1분간의 클릭, 스크롤, 열린 화면을 기록합니다. 텍스트·입력란·이미지는 자리 표시자로 대체하고 화이트보드 그림은 기록하지 않아 읽고 쓴 내용은 기기에 남습니다. 선택을 해제하면 기록 없이 전송합니다.",
@@ -1504,7 +1504,7 @@
   },
   "assistant": {
     "menu": {
-      "label": "Folio AI"
+      "label": "Orbia AI"
     },
     "writingRules": {
       "action": "작성 규칙 확인",
@@ -1517,7 +1517,7 @@
       "fixDisplay": "에이전트로 수정: 제안된 수정 사항 적용"
     },
     "settings": {
-      "title": "Folio AI",
+      "title": "Orbia AI",
       "source": "키 출처",
       "sources": {
         "personal": "내 키",
@@ -1528,7 +1528,7 @@
       },
       "keyName": "키 이름",
       "connected": "연결됨",
-      "personalDisabled": "이 인스턴스는 관리자가 관리하는 공유 Folio AI 키를 사용합니다.",
+      "personalDisabled": "이 인스턴스는 관리자가 관리하는 공유 Orbia AI 키를 사용합니다.",
       "personalIgnored": "이 인스턴스에서 개인 키가 비활성화되어 저장된 개인 키는 사용되지 않습니다.",
       "sharedInUse": "공유 키를 사용 중입니다. 여기에 연결하는 키가 공유 키보다 우선합니다.",
       "runtimeUnavailable": "Cursor SDK에는 Node.js 22.13 이상이 필요합니다. 서버 런타임을 업데이트해 주세요.",
@@ -1658,8 +1658,8 @@
       "outcomeItems": "항목: {{n}}"
     },
     "sharedKey": {
-      "titleInstance": "공유 Folio AI 키",
-      "titleSpace": "이 스페이스의 Folio AI 키",
+      "titleInstance": "공유 Orbia AI 키",
+      "titleSpace": "이 스페이스의 Orbia AI 키",
       "introInstance": "인스턴스 전체에서 사용하는 Cursor 키입니다. 개인 키가 없고 스페이스에도 자체 키가 없는 구성원에게 적용됩니다.",
       "introSpace": "이 스페이스에서 사용하는 Cursor 키입니다. 개인 키를 연결하지 않은 멤버가 이곳에서 AI 도우미와 대화할 때 사용됩니다.",
       "connected": "연결됨: {{name}}",
@@ -1681,7 +1681,7 @@
       "loadFailed": "공유 키를 불러올 수 없습니다."
     },
     "chat": {
-      "title": "Folio AI",
+      "title": "Orbia AI",
       "shortTitle": "AI에게 질문",
       "close": "채팅 닫기",
       "minimize": "최소화",
@@ -1712,7 +1712,7 @@
       "finished": "에이전트 작업 완료",
       "reconnecting": "다시 연결 중…",
       "sendFailed": "메시지를 보낼 수 없습니다. 다시 시도하거나 설정에서 AI 연결을 확인해 주세요.",
-      "placeholder": "Folio에 대해 질문해 주세요…",
+      "placeholder": "Orbia에 대해 질문해 주세요…",
       "send": "보내기",
       "modes": {
         "ask": "질문",
@@ -1891,7 +1891,7 @@
     "source": {
       "mcp": "외부 에이전트",
       "rest": "API 토큰",
-      "assistant": "Folio AI"
+      "assistant": "Orbia AI"
     },
     "status": {
       "stale": "제안 후 문서 변경됨"
@@ -1918,7 +1918,7 @@
   },
   "agentSettings": {
     "title": "AI 에이전트",
-    "intro": "외부 MCP·API 클라이언트 또는 Folio AI가 이 스페이스의 문서를 수정할 때 적용할 방식입니다.",
+    "intro": "외부 MCP·API 클라이언트 또는 Orbia AI가 이 스페이스의 문서를 수정할 때 적용할 방식입니다.",
     "direct": {
       "label": "즉시 수정",
       "hint": "기본 방식입니다. 에이전트의 수정 사항을 문서에 바로 적용합니다."
@@ -2011,7 +2011,7 @@
     "progress": "{{total}}단계 중 {{step}}단계",
     "menuLabel": "시작 안내",
     "start": {
-      "title": "Folio에 오신 것을 환영합니다! 무엇을 먼저 만들까요?",
+      "title": "Orbia에 오신 것을 환영합니다! 무엇을 먼저 만들까요?",
       "subtitleFirstRun": "선택한 항목에 맞춰 첫 스페이스를 설정합니다. 다른 항목도 나중에 한 번의 클릭으로 만들 수 있습니다.",
       "subtitleTour": "“{{space}}” 스페이스에 추가합니다. 다른 항목도 나중에 한 번의 클릭으로 만들 수 있습니다.",
       "subtitleReadOnly": "각 항목을 살펴보세요. 만들려면 스페이스 편집 권한이 필요합니다.",
@@ -2036,7 +2036,7 @@
       "gitAction": "기존 저장소 연결"
     },
     "features": {
-      "title": "Folio에서 할 수 있는 일",
+      "title": "Orbia에서 할 수 있는 일",
       "subtitle": "팀의 지식을 한곳에 모으고 직접 소유하세요.",
       "items": {
         "git": {
@@ -2066,8 +2066,8 @@
       }
     },
     "ai": {
-      "title": "Folio AI를 만나 보세요",
-      "subtitle": "위키를 이해하는 AI 도우미입니다. 선택 사항이며 AI 없이도 Folio의 모든 기능을 사용할 수 있습니다.",
+      "title": "Orbia AI를 만나 보세요",
+      "subtitle": "위키를 이해하는 AI 도우미입니다. 선택 사항이며 AI 없이도 Orbia의 모든 기능을 사용할 수 있습니다.",
       "items": {
         "ask": {
           "title": "질문",
@@ -2091,13 +2091,13 @@
         "answer": "“릴리스 절차” 페이지에 있습니다. 총 7단계이며 마지막 단계는 롤백 계획입니다.",
         "source": "릴리스 절차"
       },
-      "byos": "개인 모델 사용: 도우미는 본인의 Cursor, Claude, MiniMax 또는 OpenAI 호환 연결로 실행됩니다. 계정 메뉴의 “Folio AI”에서 언제든 연결할 수 있습니다."
+      "byos": "개인 모델 사용: 도우미는 본인의 Cursor, Claude, MiniMax 또는 OpenAI 호환 연결로 실행됩니다. 계정 메뉴의 “Orbia AI”에서 언제든 연결할 수 있습니다."
     },
     "finish": {
       "doc": "첫 문서 만들기",
       "board": "첫 화이트보드 만들기",
       "table": "첫 표 만들기",
-      "done": "Folio로 이동",
+      "done": "Orbia로 이동",
       "creating": "설정하는 중…",
       "failed": "설정을 완료할 수 없습니다"
     },
@@ -2185,11 +2185,11 @@
     "closeMenu": "메뉴 닫기",
     "breadcrumbs": "탐색 경로",
     "signIn": "로그인",
-    "poweredBy": "Folio 제공",
-    "formReadOnly": "이 양식은 Folio 안에서만 작성할 수 있습니다. 제출하려면 로그인해 주세요.",
+    "poweredBy": "Orbia 제공",
+    "formReadOnly": "이 양식은 Orbia 안에서만 작성할 수 있습니다. 제출하려면 로그인해 주세요.",
     "notPublic": {
       "title": "공개되지 않은 스페이스입니다",
-      "hint": "사이트 게시가 중지되었거나 주소가 올바르지 않을 수 있습니다. 계정이 있으면 로그인하여 Folio에서 열어 주세요."
+      "hint": "사이트 게시가 중지되었거나 주소가 올바르지 않을 수 있습니다. 계정이 있으면 로그인하여 Orbia에서 열어 주세요."
     },
     "nav": {
       "home": "스페이스 홈"
@@ -2227,11 +2227,11 @@
       "send": "보내기",
       "stop": "중지",
       "newConversation": "새 대화",
-      "notConfigured": "이 사이트에 아직 Folio AI가 설정되지 않았습니다.",
+      "notConfigured": "이 사이트에 아직 Orbia AI가 설정되지 않았습니다.",
       "rateLimited": "현재 질문이 너무 많습니다. 몇 분 후 다시 시도해 주세요.",
       "rateLimitedIn_one": "현재 질문이 너무 많습니다. {{count}}분 후 다시 시도해 주세요.",
       "rateLimitedIn_other": "현재 질문이 너무 많습니다. {{count}}분 후 다시 시도해 주세요.",
-      "poweredBy": "Folio AI 제공"
+      "poweredBy": "Orbia AI 제공"
     }
   },
   "publish": {
@@ -2239,8 +2239,8 @@
     "indexingHint": "끄면 모든 페이지에 noindex를 표시하고 robots.txt에서 사이트 접근을 차단합니다.",
     "primaryHost": "대표 주소",
     "primaryHostHint": "검색 엔진에 제공하는 표준 주소입니다.",
-    "primaryHostAuto": "자동(사용자 지정 도메인, 하위 도메인, 이 Folio의 주소 순서)",
-    "primaryHostPath": "이 Folio에서의 주소",
+    "primaryHostAuto": "자동(사용자 지정 도메인, 하위 도메인, 이 Orbia의 주소 순서)",
+    "primaryHostPath": "이 Orbia에서의 주소",
     "primaryHostSubdomain": "하위 도메인",
     "primaryHostDomain": "사용자 지정 도메인",
     "appearanceLink": "사이트 디자인, SEO 및 CSS →",
@@ -2252,21 +2252,21 @@
     "visibility": {
       "heading": "이 스페이스를 읽을 수 있는 사람",
       "privateHint": "멤버로 추가한 사람만 읽을 수 있습니다.",
-      "instanceHint": "이 Folio 인스턴스에 로그인한 모든 사용자가 읽을 수 있습니다.",
+      "instanceHint": "이 Orbia 인스턴스에 로그인한 모든 사용자가 읽을 수 있습니다.",
       "publicHint": "인터넷의 누구나 로그인 없이 웹사이트로 읽을 수 있습니다. 접근이 제한된 페이지와 .agent 규칙은 공개되지 않습니다."
     },
     "site": {
       "heading": "웹사이트",
       "needsPublic": "웹사이트를 켜려면 스페이스를 공개로 설정해 주세요.",
-      "pathUrl": "이 Folio에서의 주소",
+      "pathUrl": "이 Orbia에서의 주소",
       "subdomain": "하위 도메인",
       "subdomainPlaceholder": "my-docs",
       "subdomainInvalid": "영문 소문자, 숫자와 하이픈을 사용할 수 있습니다(하이픈으로 시작하거나 끝날 수 없음).",
       "domain": "사용자 지정 도메인",
       "domainInvalid": "docs.example.com과 같은 호스트 이름을 입력해 주세요.",
-      "domainHint": "CNAME이 {{mainHost}}를 가리키도록 설정하고 리버스 프록시에서 해당 호스트를 Folio로 연결해 주세요",
+      "domainHint": "CNAME이 {{mainHost}}를 가리키도록 설정하고 리버스 프록시에서 해당 호스트를 Orbia로 연결해 주세요",
       "allowDownload": "방문자의 페이지 다운로드 허용(Markdown, PDF, DOCX)",
-      "allowAssistant": "방문자가 이 스페이스에 대해 Folio AI에 질문하도록 허용(스페이스 또는 인스턴스의 공유 키 사용)"
+      "allowAssistant": "방문자가 이 스페이스에 대해 Orbia AI에 질문하도록 허용(스페이스 또는 인스턴스의 공유 키 사용)"
     }
   },
   "spaceSettings": {
@@ -2303,7 +2303,7 @@
     },
     "publication": {
       "title": "게시",
-      "storedInFolio": "Git이 아닌 Folio에 저장",
+      "storedInFolio": "Git이 아닌 Orbia에 저장",
       "change": "변경…",
       "visibility": "공개 범위",
       "addresses": "주소",
@@ -2345,7 +2345,7 @@
       "editorLabel": "사이트 스타일시트(CSS)",
       "warnings": "다음 부분은 작성한 그대로 적용되지 않습니다:",
       "hooks": "안정적인 선택자",
-      "hooksHint": "이 선택자는 Folio 버전이 바뀌어도 유지됩니다. 다른 클래스 이름은 변경될 수 있습니다.",
+      "hooksHint": "이 선택자는 Orbia 버전이 바뀌어도 유지됩니다. 다른 클래스 이름은 변경될 수 있습니다.",
       "preview": "미리보기",
       "previewTitle": "게시된 사이트 미리보기",
       "previewHint": "저장하지 않고 입력 중인 초안을 표시합니다. 미리보기에서는 저장된 스타일시트를 적용하지 않습니다.",
@@ -2411,7 +2411,7 @@
     "addItemPlaceholder": "추가…",
     "chipRejected": "이미 있거나 이곳에 사용할 수 없는 값입니다",
     "foreign": "외부 값",
-    "foreignHint": "다른 도구에서 작성한 값입니다. Folio는 그대로 유지합니다",
+    "foreignHint": "다른 도구에서 작성한 값입니다. Orbia는 그대로 유지합니다",
     "types": {
       "text": "텍스트",
       "number": "숫자",
@@ -2512,7 +2512,7 @@
     "test": "연결 테스트",
     "testTitle": "테스트: {{slug}}",
     "testWaiting": "팝업 창에서 로그인을 완료해 주세요…",
-    "testOk": "제공자가 응답했습니다. Folio에서 사용할 정보입니다. 계정 생성·연결은 수행하지 않았습니다.",
+    "testOk": "제공자가 응답했습니다. Orbia에서 사용할 정보입니다. 계정 생성·연결은 수행하지 않았습니다.",
     "testClaims": "전체 클레임",
     "jitHint": "첫 로그인 시 계정이 없는 사용자를 비밀번호 없는 일반 계정으로 생성합니다.",
     "enforceHint": "허용 도메인의 사용자는 비밀번호로 로그인할 수 없습니다. 인스턴스 관리자는 감사 로그에 기록되는 /login?local 비상 로그인을 사용할 수 있습니다.",
@@ -2526,13 +2526,13 @@
       "on": "켜짐",
       "off": "꺼짐",
       "enable": "로그인 시 그룹 동기화",
-      "enableHint": "이 제공자로 로그인할 때마다 ‘{{claim}}’ 클레임의 그룹을 Folio 구성원 정보에 반영합니다. 수동으로 추가한 구성원은 유지합니다.",
-      "mode": "IdP 그룹과 Folio 그룹 연결",
+      "enableHint": "이 제공자로 로그인할 때마다 ‘{{claim}}’ 클레임의 그룹을 Orbia 구성원 정보에 반영합니다. 수동으로 추가한 구성원은 유지합니다.",
+      "mode": "IdP 그룹과 Orbia 그룹 연결",
       "modeName": "이름 또는 슬러그로 연결",
       "modeMapping": "아래 대응표로 연결",
-      "mapping": "대응표: IdP 그룹 = Folio 그룹 슬러그 (한 줄에 하나)",
+      "mapping": "대응표: IdP 그룹 = Orbia 그룹 슬러그 (한 줄에 하나)",
       "createMissing": "없는 그룹 자동 생성",
-      "createMissingHint": "일치하는 Folio 그룹이 없으면 제공자 종류를 표시하여 새 그룹을 생성합니다.",
+      "createMissingHint": "일치하는 Orbia 그룹이 없으면 제공자 종류를 표시하여 새 그룹을 생성합니다.",
       "allow": "동기화할 IdP 그룹 제한 (선택)",
       "hint": "비우면 모든 그룹을 사용합니다. 접두사 목록(‘folio-, team-’)이나 슬래시로 감싼 정규식(‘/^team-/’)을 지정할 수 있습니다. 로그인할 때마다 제공자의 구성원을 추가·제거합니다."
     },
@@ -2543,7 +2543,7 @@
       "idpEntityId": "IdP 엔터티 ID (발급자)",
       "ssoUrl": "IdP SSO URL",
       "idpCert": "IdP 서명 인증서 (PEM 또는 base64)",
-      "spEntityId": "Folio 엔터티 ID (SP)",
+      "spEntityId": "Orbia 엔터티 ID (SP)",
       "spEntityIdDefault": "기본값: SP 메타데이터 URL",
       "acsUrl": "ACS (응답) URL",
       "spMetadataUrl": "SP 메타데이터 URL",
@@ -2558,7 +2558,7 @@
       "groupsAttr": "그룹 속성",
       "attrHint": "email / name / groups를 사용하면 Entra ID, Okta, Keycloak, Google의 일반 속성명도 인식합니다. 이메일 속성이 없으면 이메일 형식 NameID를 사용합니다.",
       "emailAuthoritative": "이 도메인의 이메일에 대한 IdP 확인 권한 인정",
-      "emailAuthoritativeHint": "SAML에는 “이메일 확인됨” 플래그가 없습니다. 이 옵션이 없으면 같은 이메일의 Folio 계정이 이미 있는 사용자는 이 IdP로 로그인할 수 없으며, 제공자가 이메일 확인을 신뢰받지 못한다는 안내를 받습니다. IdP가 허용 도메인의 계정을 소유하는 경우에만 켜 주세요. 그러면 해당 이메일이 확인된 것으로 취급되어 첫 로그인 시 기존 Folio 계정과 연결됩니다.",
+      "emailAuthoritativeHint": "SAML에는 “이메일 확인됨” 플래그가 없습니다. 이 옵션이 없으면 같은 이메일의 Orbia 계정이 이미 있는 사용자는 이 IdP로 로그인할 수 없으며, 제공자가 이메일 확인을 신뢰받지 못한다는 안내를 받습니다. IdP가 허용 도메인의 계정을 소유하는 경우에만 켜 주세요. 그러면 해당 이메일이 확인된 것으로 취급되어 첫 로그인 시 기존 Orbia 계정과 연결됩니다.",
       "allowIdpInitiated": "IdP에서 시작한 로그인 허용",
       "allowIdpInitiatedHint": "IdP 앱 포털에서 로그인을 시작할 수 있습니다. 이 브라우저의 요청과 연결할 수 없는 응답이므로 필요한 경우에만 켜 주세요.",
       "linkHint": "IdP의 이메일 확인 권한을 인정하고 이메일 도메인이 허용된 경우에만 기존 계정을 연결합니다. IdP 엔터티 ID와 NameID로 계정을 식별하므로 고정 NameID를 사용해 주세요."
@@ -2582,7 +2582,7 @@
   },
   "scimAdmin": {
     "title": "SCIM 프로비저닝",
-    "intro": "SCIM 2.0으로 인증 제공자가 Folio 사용자·그룹을 생성·수정·비활성화하도록 합니다. 제공자의 프로비저닝 설정에 기본 URL과 토큰을 입력해 주세요. Okta는 SCIM 연결 기본 URL과 HTTP 헤더 토큰, Entra ID는 테넌트 URL과 비밀 토큰을 사용합니다.",
+    "intro": "SCIM 2.0으로 인증 제공자가 Orbia 사용자·그룹을 생성·수정·비활성화하도록 합니다. 제공자의 프로비저닝 설정에 기본 URL과 토큰을 입력해 주세요. Okta는 SCIM 연결 기본 URL과 HTTP 헤더 토큰, Entra ID는 테넌트 URL과 비밀 토큰을 사용합니다.",
     "loadFailed": "SCIM 상태를 불러오지 못했습니다",
     "saveFailed": "SCIM 토큰을 변경하지 못했습니다",
     "baseUrl": "SCIM 기본 URL",
@@ -2613,7 +2613,7 @@
   },
   "chatAdmin": {
     "title": "채팅 연동",
-    "intro": "Slack 및 Microsoft Teams에서 Folio 링크 미리보기를 제공합니다. 각 사용자는 처음 링크를 공유할 때 자신의 Folio 계정을 연결하며, 미리보기에는 해당 사용자가 Folio에서 열 수 있는 내용만 표시됩니다. 설정 절차: docs/CHAT-PREVIEWS.md.",
+    "intro": "Slack 및 Microsoft Teams에서 Orbia 링크 미리보기를 제공합니다. 각 사용자는 처음 링크를 공유할 때 자신의 Orbia 계정을 연결하며, 미리보기에는 해당 사용자가 Orbia에서 열 수 있는 내용만 표시됩니다. 설정 절차: docs/CHAT-PREVIEWS.md.",
     "loadFailed": "채팅 연동 설정을 불러올 수 없습니다.",
     "configured": "설정됨",
     "notConfigured": "설정되지 않음",
@@ -2629,7 +2629,7 @@
       "redirectUrl": "OAuth 및 권한: 리디렉션 URL",
       "connectUrl": "연결 페이지(사용자용)",
       "messagingEndpoint": "Azure Bot: 메시징 엔드포인트",
-      "folioCallbackUrl": "Folio 로그인 콜백"
+      "folioCallbackUrl": "Orbia 로그인 콜백"
     },
     "domains": "링크 도메인",
     "slackManifest": "Slack 앱 매니페스트 다운로드",
@@ -2640,7 +2640,7 @@
     "noPeople": "아직 연결한 사용자가 없습니다.",
     "disconnectNamed": "{{name}} 연결 해제",
     "confirmTitle": "이 사용자의 연결을 해제할까요?",
-    "confirmBody": "{{name}} 님의 {{platform}} 계정에서 Folio 미리보기가 표시되지 않습니다. 나중에 다시 연결할 수 있습니다.",
+    "confirmBody": "{{name}} 님의 {{platform}} 계정에서 Orbia 미리보기가 표시되지 않습니다. 나중에 다시 연결할 수 있습니다.",
     "disconnectFailed": "연결을 해제할 수 없습니다"
   },
   "graph": {
@@ -2953,35 +2953,35 @@
   "teams": {
     "connecting": "Microsoft Teams로 로그인하는 중…",
     "outsideTitle": "Microsoft Teams에서 여세요",
-    "outsideBody": "이 페이지는 Microsoft Teams용 Folio 탭이며 Teams 안에서만 작동합니다.",
-    "openFolio": "브라우저에서 Folio 열기",
-    "connectTitle": "Folio 계정 연결",
-    "connectBody": "Teams 계정이 아직 Folio 계정에 연결되지 않았습니다. 한 번 연결하면 이 탭에서 자동으로 로그인됩니다.",
-    "connectButton": "Folio 계정 연결",
+    "outsideBody": "이 페이지는 Microsoft Teams용 Orbia 탭이며 Teams 안에서만 작동합니다.",
+    "openFolio": "브라우저에서 Orbia 열기",
+    "connectTitle": "Orbia 계정 연결",
+    "connectBody": "Teams 계정이 아직 Orbia 계정에 연결되지 않았습니다. 한 번 연결하면 이 탭에서 자동으로 로그인됩니다.",
+    "connectButton": "Orbia 계정 연결",
     "connectFailed": "연결이 취소되었거나 실패했습니다.",
     "retry": "다시 시도",
     "error": "Microsoft Teams로 로그인할 수 없습니다.",
     "errorConsent": "Teams에서 로그인 토큰을 발급하지 못했습니다. 관리자에게 Entra 앱 설정(API 노출, access_as_user)을 확인해 달라고 요청하세요.",
     "space": "스페이스",
-    "pickTitle": "이 탭에 표시할 Folio 페이지 선택",
+    "pickTitle": "이 탭에 표시할 Orbia 페이지 선택",
     "searchLabel": "페이지 검색",
     "searchPlaceholder": "제목을 입력하세요…",
     "recentPages": "최근 변경됨",
     "noResults": "결과가 없습니다.",
     "selected": "선택됨: {{title}}",
-    "invalidCompose": "이 Folio 작업은 여기서 사용할 수 없습니다.",
-    "newDocument": "새 Folio 문서",
-    "newBoard": "새 Folio 보드",
+    "invalidCompose": "이 Orbia 작업은 여기서 사용할 수 없습니다.",
+    "newDocument": "새 Orbia 문서",
+    "newBoard": "새 Orbia 보드",
     "pageTitle": "제목",
     "loadingSpaces": "스페이스를 불러오는 중…",
     "spacesFailed": "스페이스를 불러올 수 없습니다.",
-    "noWritableSpaces": "페이지를 만들려면 Folio 스페이스에 대한 편집 권한이 필요합니다.",
+    "noWritableSpaces": "페이지를 만들려면 Orbia 스페이스에 대한 편집 권한이 필요합니다.",
     "create": "만들기",
     "creating": "만드는 중…",
     "createFailed": "페이지를 만들 수 없습니다.",
     "insertInMessage": "메시지에 삽입",
     "insertFailed": "메시지에 링크를 삽입할 수 없습니다.",
     "openInBrowser": "브라우저에서 열기",
-    "noPage": "이 탭에는 Folio 페이지가 설정되어 있지 않습니다."
+    "noPage": "이 탭에는 Orbia 페이지가 설정되어 있지 않습니다."
   }
 }

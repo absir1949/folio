@@ -1,21 +1,33 @@
-MIT License
+Orbia Non-Commercial Source-Available License
 
-Copyright (c) 2026 Evergreen and Folio contributors
+Copyright (c) 2026 Orbia contributors. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Permitted Non-Commercial Use
+You may view, download, copy, modify, self-host, and use this software and its
+source code solely for personal, educational, research, or other non-commercial
+purposes, provided that you retain this license notice and all copyright
+notices intact.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. Prohibited Commercial Use
+You may not use this software, or any derivative work based on it, for any
+commercial purpose without prior written permission or a separate commercial
+license from the copyright holders. Prohibited commercial uses include, without
+limitation:
+- selling, licensing, sublicensing, or otherwise charging for access to the
+  software or a hosted/managed service offering it;
+- operating the software in production for a for-profit business or commercial
+  organization;
+- incorporating the software into a commercial product or paid service.
 
+3. No Warranty
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDERS OR CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY ARISING FROM OR IN CONNECTION WITH THE SOFTWARE.
+
+4. Upstream Attribution (Folio — MIT License)
+Orbia is derived from Folio (v0.4.9), Copyright (c) 2026 Evergreen and Folio
+contributors, which is licensed under the MIT License. The original Folio MIT
+license and copyright notice are preserved in LICENSE-FOLIO-MIT and continue to
+apply to the original upstream Folio portions of this codebase.

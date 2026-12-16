@@ -21,16 +21,16 @@ import { escapeHtmlAttr } from './shareMeta.js';
 import { pwaEnabled } from './pwa.js';
 import { sessionTtlMs } from './auth/sessionTtl.js';
 
-export const DEFAULT_OG_TITLE = 'Folio — team wiki in Git';
+export const DEFAULT_OG_TITLE = 'Orbia — AI knowledge workbench in Git';
 export const DEFAULT_OG_DESCRIPTION =
-  'Markdown pages, data tables, whiteboards and forms for your team, stored as plain files in Git. Self-hosted, open source, with AI agents through MCP.';
+  'Personal and small-team AI knowledge workbench in Git: Daily Journal, Spaces, Desk, Discussions, Unified Agents, tables, and whiteboards.';
 export const DEFAULT_OG_IMAGE = '/og/og-folio.png';
-export const DEMO_OG_TITLE = 'Folio public demo — try a Git-backed team wiki with AI agents';
+export const DEMO_OG_TITLE = 'Orbia public demo — try a Git-backed AI knowledge workbench';
 export const DEMO_OG_DESCRIPTION =
-  'Sign in as Sam in one click: pages, data tables, whiteboards, forms, PDFs and the .agent rules. Resets daily.';
+  'Sign in in one click: Daily Journal, Spaces, Desk, Discussions, Agents, tables, whiteboards, and forms. Resets daily.';
 export const DEMO_OG_IMAGE = '/og/og-demo.png';
-const OG_IMAGE_ALT_DEFAULT = 'Folio: the wiki that lives in Git. Made by agents, for agents.';
-const OG_IMAGE_ALT_DEMO = 'Folio public demo: try Folio in your browser, AI-friendly from day one.';
+const OG_IMAGE_ALT_DEFAULT = 'Orbia: personal and small-team AI knowledge workbench in Git.';
+const OG_IMAGE_ALT_DEMO = 'Orbia public demo: try Orbia in your browser.';
 
 export interface PageMeta {
   title: string;
@@ -87,7 +87,7 @@ export function applyPageMeta(html: string, meta: PageMeta, absoluteUrl: string)
   const lines = [
     `<meta name="description" content="${d}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="${escapeHtmlAttr(meta.siteName ?? 'Folio')}" />`,
+    `<meta property="og:site_name" content="${escapeHtmlAttr(meta.siteName ?? 'Orbia')}" />`,
     `<meta property="og:title" content="${t}" />`,
     `<meta property="og:description" content="${d}" />`,
     `<meta property="og:url" content="${escapeHtmlAttr(absoluteUrl)}" />`,

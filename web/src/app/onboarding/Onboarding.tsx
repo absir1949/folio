@@ -150,7 +150,7 @@ export function Onboarding() {
   return (
     <div className="flex h-full min-h-screen flex-col overflow-y-auto bg-neutral-50 dark:bg-neutral-950">
       <header className="flex shrink-0 items-center gap-4 px-5 pt-4 sm:px-8">
-        <span className="text-sm font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">Folio</span>
+        <span className="text-sm font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">Orbia</span>
         <div
           className="flex flex-1 gap-1.5"
           role="progressbar"

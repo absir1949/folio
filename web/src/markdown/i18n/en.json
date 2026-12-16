@@ -5,13 +5,13 @@
     "fallback": "page tree"
   },
   "base": {
-    "unavailable": "A base view is shown to signed-in readers in Folio only"
+    "unavailable": "A base view is shown to signed-in readers in Orbia only"
   },
   "form": {
     "loading": "Loading form…",
     "notFound": "Form not found",
     "fallback": "form",
-    "publicUnavailable": "A form can be filled in inside Folio only"
+    "publicUnavailable": "A form can be filled in inside Orbia only"
   },
   "alerts": {
     "note": "Note",

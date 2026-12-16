@@ -17,8 +17,8 @@ import { PUBLIC_SITE_PATH_PREFIX, type PublicSiteInfo } from '@shared/contracts'
 /** The part of PublicSiteInfo that decides where links point. */
 export type PublicSiteRef = Pick<PublicSiteInfo, 'space' | 'mode'>;
 
-/** The product site the "Powered by Folio" link points to (promotion), not the visitor's own Folio instance. */
-export const FOLIO_PRODUCT_URL = 'https://foliowiki.online';
+/** The product site the "Powered by Orbia" link points to, not the visitor's own instance. */
+export const FOLIO_PRODUCT_URL = 'https://github.com/absir1949/orbia';
 
 /** Name of the meta tag the server writes into index.html when the SPA is served on a site's own host. */
 export const PUBLIC_SITE_META_NAME = 'folio-public-site';
