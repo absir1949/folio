@@ -1576,16 +1576,7 @@ export const api = {
   listSpaceDeskItems: (space: string) =>
     request<AssistantConversationsResponse>(`/api/assistant/conversations?space=${encodeURIComponent(space)}`),
 
-  listAssistantAdvisors: (space?: string) =>
-    request<DeskAdvisorsResponse>(
-      `/api/assistant/advisors${space ? `?space=${encodeURIComponent(space)}` : ''}`,
-    ),
-
-  seedSpaceAdvisors: (space: string) =>
-    request<{ created: number; items: DeskAdvisorsResponse['items'] }>(
-      `/api/spaces/${encodeURIComponent(space)}/advisors/seed`,
-      { method: 'POST', body: JSON.stringify({}) },
-    ),
+  listAssistantAdvisors: () => request<DeskAdvisorsResponse>('/api/assistant/advisors'),
 
   updateAssistantConversation: (conversationId: string, body: UpdateConversationBody) =>
     request<AssistantConversationSummary>(`/api/assistant/conversations/${encodeURIComponent(conversationId)}`, {

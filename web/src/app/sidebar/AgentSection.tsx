@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Bot, FileText, LayoutDashboard, Plus, SpellCheck, Table2, Users } from 'lucide-react';
+import { Bot, FileText, LayoutDashboard, Plus, SpellCheck, Table2 } from 'lucide-react';
 import { ChevronGlyph, RowIconBox, kindIconProps } from './PageGlyph';
 import { AGENT_FOLDER } from '@shared/contracts';
 import type { PageKind } from '@shared/contracts';
@@ -90,18 +90,6 @@ export function AgentSection({ space, activeId, activeFolderPath }: AgentSection
     onError: (err) => showToast(errorText(err, 'sidebar.agent.createRulesFailed')),
   });
 
-  const hasAdvisorsFolder = children.some((c) => c.path === `${AGENT_FOLDER}/advisors`);
-  const seedAdvisors = useMutation({
-    mutationFn: () => api.seedSpaceAdvisors(space),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tree', space] });
-      queryClient.invalidateQueries({ queryKey: ['assistant', 'advisors', space] });
-      setOpen(true);
-      setExpanded((prev) => new Set(prev).add(`${AGENT_FOLDER}/advisors`));
-    },
-    onError: (err) => showToast(errorText(err, 'sidebar.createPageFailed')),
-  });
-
   return (
     <div>
       <div
@@ -178,18 +166,6 @@ export function AgentSection({ space, activeId, activeFolderPath }: AgentSection
             >
               <SpellCheck size={12} aria-hidden="true" />
               {t('sidebar.agent.createRules')}
-            </button>
-          )}
-          {!hasAdvisorsFolder && (
-            <button
-              type="button"
-              onClick={() => seedAdvisors.mutate()}
-              disabled={seedAdvisors.isPending}
-              title="Create editable .agent/advisors/*.md persona files (Host, Red Team, First Principles, Consistency)"
-              className="mx-3 mb-1 flex items-center gap-1.5 rounded-md border border-neutral-300 px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-600 dark:text-neutral-300 dark:hover:bg-neutral-800"
-            >
-              <Users size={12} aria-hidden="true" />
-              {seedAdvisors.isPending ? 'Initializing advisors…' : 'Initialize default advisors'}
             </button>
           )}
           {children.length === 0 ? (
