@@ -11,7 +11,7 @@
  *   authenticated by `callbackToken` (no cookie required) to push messages,
  *   "Needs You" Action Gates, or status updates back into Desk.
  */
-import { randomBytes } from 'node:crypto';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { ActionGateButton, AgentDetail, DeskStatus, User } from '../../shared/contracts.js';
@@ -29,29 +29,68 @@ interface CallbackGrant {
 }
 
 const CALLBACK_TTL_MS = 24 * 60 * 60 * 1000;
-const callbackGrants = new Map<string, CallbackGrant>();
+const CALLBACK_PREFIX = 'orb_cb_';
 
-export function issueCallbackToken(grant: Omit<CallbackGrant, 'expiresAt'>): string {
-  // Prune expired tokens opportunistically.
-  const now = Date.now();
-  if (callbackGrants.size > 500) {
-    for (const [k, v] of callbackGrants) {
-      if (v.expiresAt <= now) callbackGrants.delete(k);
-    }
-  }
-  const token = `orb_cb_${randomBytes(24).toString('hex')}`;
-  callbackGrants.set(token, { ...grant, expiresAt: now + CALLBACK_TTL_MS });
-  return token;
+function callbackSecret(): string {
+  return (
+    process.env.ORBIA_CALLBACK_SECRET ||
+    process.env.SESSION_SECRET ||
+    process.env.ENCRYPTION_KEY ||
+    'orbia-local-callback-secret'
+  );
+}
+
+function signPayload(encodedPayload: string): string {
+  return createHmac('sha256', callbackSecret()).update(encodedPayload).digest('base64url');
+}
+
+/**
+ * Issues a stateless HMAC-SHA256 signed callback token (`orb_cb_<payload>.<sig>`).
+ * Survives server restarts and container deploys without needing an in-memory map
+ * or extra database table.
+ */
+export function issueCallbackToken(
+  grant: Omit<CallbackGrant, 'expiresAt'>,
+  ttlMs = CALLBACK_TTL_MS,
+): string {
+  const full: CallbackGrant = { ...grant, expiresAt: Date.now() + ttlMs };
+  const encoded = Buffer.from(JSON.stringify(full), 'utf8').toString('base64url');
+  const sig = signPayload(encoded);
+  return `${CALLBACK_PREFIX}${encoded}.${sig}`;
 }
 
 export function verifyCallbackToken(token: string): CallbackGrant | null {
-  const grant = callbackGrants.get(token);
-  if (!grant) return null;
-  if (grant.expiresAt <= Date.now()) {
-    callbackGrants.delete(token);
+  if (!token.startsWith(CALLBACK_PREFIX)) return null;
+  const rest = token.slice(CALLBACK_PREFIX.length);
+  const dot = rest.indexOf('.');
+  if (dot <= 0 || dot === rest.length - 1) return null;
+  const encoded = rest.slice(0, dot);
+  const providedSig = rest.slice(dot + 1);
+  const expectedSig = signPayload(encoded);
+  const a = Buffer.from(providedSig, 'utf8');
+  const b = Buffer.from(expectedSig, 'utf8');
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as Partial<CallbackGrant>;
+    if (
+      typeof parsed.conversationId !== 'string' ||
+      typeof parsed.userId !== 'string' ||
+      typeof parsed.agentId !== 'string' ||
+      typeof parsed.expiresAt !== 'number'
+    ) {
+      return null;
+    }
+    if (parsed.expiresAt <= Date.now()) return null;
+    return {
+      conversationId: parsed.conversationId,
+      userId: parsed.userId,
+      agentId: parsed.agentId,
+      space: typeof parsed.space === 'string' ? parsed.space : null,
+      expiresAt: parsed.expiresAt,
+    };
+  } catch {
     return null;
   }
-  return grant;
 }
 
 const externalActionGateSchema = z.object({

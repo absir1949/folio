@@ -19,6 +19,7 @@ import type {
 } from '../../shared/contracts.js';
 import { decryptSecret, encryptSecret, hasSecretConfigured } from '../secretCrypto.js';
 import { normalizeAssistantModelPreference } from './models.js';
+import { notifyActionGateCreated } from '../agents/notify.js';
 
 export interface AssistantSettingsRow {
   userId: string;
@@ -466,7 +467,9 @@ export async function insertActionGate(input: {
       JSON.stringify(input.actions),
     ],
   );
-  return toActionGate(row!);
+  const gate = toActionGate(row!);
+  void notifyActionGateCreated(gate);
+  return gate;
 }
 
 export async function listActionGates(conversationId: string): Promise<ActionGate[]> {
