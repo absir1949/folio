@@ -45,7 +45,7 @@ export function JournalPage() {
   const [selectedDate, setSelectedDate] = useState<string>(today);
   const [creatingDate, setCreatingDate] = useState<string | null>(null);
 
-  // Cmd/Ctrl+Shift+J or clicking the sidebar Journal link snaps back to Today.
+  // Cmd/Ctrl+J or clicking the sidebar Journal link snaps back to Today.
   const jumpToToday = (location.state as { jumpToToday?: number } | null)?.jumpToToday;
   useEffect(() => {
     if (jumpToToday) setSelectedDate(today);
@@ -107,7 +107,15 @@ export function JournalPage() {
           resetKey={activeEntry.pageId}
           fallback={(error, reset, eventId) => <PageCrashed onRetry={reset} eventId={eventId} error={error} />}
         >
-          <PageContent id={activeEntry.pageId} rightPanel={calendarPanel} />
+          {/* A journal is written, not read (owner, 16.12): TODAY's entry
+              opens straight in Live edit, every other date is a page like any
+              other and opens in Reading. PageEditor re-reads its defaultMode
+              whenever pageId changes, so switching dates resets the surface. */}
+          <PageContent
+            id={activeEntry.pageId}
+            rightPanel={calendarPanel}
+            startInEditMode={canEdit && selectedDate === today}
+          />
         </ErrorBoundary>
       </div>
     );
