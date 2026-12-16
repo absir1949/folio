@@ -16,6 +16,7 @@ import {
   updateUserBodySchema,
 } from '@shared/contracts';
 import type {
+  ActionGate,
   AgentDetail,
   AgentRoutine,
   AgentRoutinesResponse,
@@ -27,6 +28,7 @@ import type {
   EnsureJournalBody,
   EnsureJournalResponse,
   JournalListResponse,
+  ResolveActionGateBody,
   RunAgentRoutineResponse,
   UpdateAgentBody,
   UpdateAgentRoutineBody,
@@ -1666,6 +1668,12 @@ export const api = {
   /** POST /api/assistant/conversations/:id/survey — upserts on (conversation, afterMessageId), so a later POST adds the comment. */
   submitAssistantSurvey: (conversationId: string, body: AssistantSurveyBody) =>
     request<{ ok: true }>(`/api/assistant/conversations/${encodeURIComponent(conversationId)}/survey`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  resolveActionGate: (gateId: string, body: ResolveActionGateBody) =>
+    request<ActionGate>(`/api/assistant/gates/${encodeURIComponent(gateId)}/resolve`, {
       method: 'POST',
       body: JSON.stringify(body),
     }),

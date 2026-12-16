@@ -37,6 +37,7 @@ import {
   assistantFeedbackBodySchema,
   assistantWarmBodySchema,
   assistantSurveyBodySchema,
+  resolveActionGateBodySchema,
   saveAssistantKeyBodySchema,
   sendAssistantMessageBodySchema,
   updateAssistantModelBodySchema,
@@ -51,7 +52,7 @@ import * as storage from '../storage.js';
 import { recordAudit } from '../audit.js';
 import * as assistantStore from './store.js';
 import type { AssistantConversationRow, AssistantMessageRow, AssistantSettingsRow } from './store.js';
-import { listAgents } from '../agents/store.js';
+import { getAgent, listAgents } from '../agents/store.js';
 import * as runs from './runs.js';
 import * as analytics from './analytics.js';
 import { authorizeAssistantNavigation, requireAssistantSpaceAccess } from './access.js';
@@ -625,6 +626,7 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
         : await assistantStore.findLatestConversation(user.id);
     if (conversationId && !conversation) throw notFound('assistant conversation');
     const messages = conversation ? await assistantStore.listMessages(conversation.id) : [];
+    const actionGates = conversation ? await assistantStore.listActionGates(conversation.id) : [];
     const ratings = await analytics.listFeedback(
       messages.filter((m) => m.role === 'assistant').map((m) => m.id),
       user.id,
@@ -643,6 +645,7 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
       routeModel: plan && plan.provider !== 'cursor' ? plan.modelId : null,
       endpointHost: plan?.provider === 'openai' ? (plan.endpointHost ?? null) : null,
       messages: messages.map((m) => (m.role === 'assistant' ? { ...serializeMessage(m), feedback: ratings.get(m.id) ?? null } : serializeMessage(m))),
+      actionGates,
       surveyDue,
       activeRun: conversation ? runs.getActiveRunForConversation(conversation.id) : null,
     } satisfies AssistantConversation;
@@ -680,6 +683,75 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
     return { ok: true };
   });
 
+  app.post('/api/assistant/gates/:gateId/resolve', async (request) => {
+    assertNotDemo('Resolving an action gate');
+    session.requireCookieAuth(request);
+    const user = request.authUser!;
+    const { gateId } = request.params as { gateId: string };
+    const body = parseBody(resolveActionGateBodySchema, request.body);
+    const gate = UUID_RE.test(gateId) ? await assistantStore.findActionGate(gateId, user.id) : null;
+    if (!gate) throw notFound('action gate');
+    if (gate.status === 'resolved') return gate;
+    const chosen = gate.actions.find((a) => a.id === body.actionId);
+    if (!chosen) throw badRequest('Unknown actionId for this gate');
+
+    const conversation = await assistantStore.findConversation(gate.conversationId, user.id);
+    let targetUrl = chosen.webhookUrl?.trim() || null;
+    if (!targetUrl && chosen.useAgentEndpoint && gate.agentId) {
+      const agent = await getAgent(gate.agentId).catch(() => null);
+      targetUrl = agent?.externalEndpoint?.trim() || null;
+    }
+
+    let webhookResult: string | null = null;
+    if (targetUrl) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15_000);
+        try {
+          const resp = await fetch(targetUrl, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              gateId: gate.id,
+              actionId: chosen.id,
+              label: chosen.label,
+              note: body.note ?? null,
+              payload: chosen.payload ?? null,
+              conversationId: gate.conversationId,
+              space: conversation?.spaceSlug ?? null,
+              pageId: gate.pageId,
+            }),
+            signal: controller.signal,
+          });
+          const text = (await resp.text()).slice(0, 400);
+          webhookResult = `HTTP ${resp.status}${text ? `: ${text}` : ''}`;
+        } finally {
+          clearTimeout(timer);
+        }
+      } catch (err) {
+        webhookResult = `Error: ${err instanceof Error ? err.message : 'webhook call failed'}`;
+      }
+    }
+
+    const resolved = await assistantStore.resolveActionGate(gate.id, user.id, {
+      chosenActionId: chosen.id,
+      resolutionNote: body.note ?? null,
+      webhookResult,
+    });
+    const noteLine = body.note ? `\n${body.note}` : '';
+    const webhookLine = webhookResult ? `\n\nExecutor result: ${webhookResult}` : '';
+    await assistantStore.insertMessage(
+      gate.conversationId,
+      'user',
+      `[Decision: ${chosen.label}]${noteLine}${webhookLine}`,
+    );
+    // Routine/task sessions complete automatically once the human decides on the gate.
+    if (conversation?.kind === 'session') {
+      await assistantStore.setConversationDeskStatus(gate.conversationId, 'done');
+    }
+    return resolved!;
+  });
+
   app.get('/api/assistant/advisors', async (request) => {
     session.requireCookieAuth(request);
     const space = queryString(request.query, 'space') || undefined;
@@ -704,12 +776,15 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
     if (rawSpace) {
       await requireAssistantSpaceAccess(user, rawSpace);
     }
-    const items = (
-      await assistantStore.listConversations(user.id, 50, {
-        ...(rawSpace ? { spaceSlug: rawSpace } : {}),
-        ...(rawPageId ? { pageId: rawPageId } : {}),
-      })
-    ).map((conversation) => {
+    const rows = await assistantStore.listConversations(user.id, 50, {
+      ...(rawSpace ? { spaceSlug: rawSpace } : {}),
+      ...(rawPageId ? { pageId: rawPageId } : {}),
+    });
+    const pendingGates = await assistantStore.listPendingActionGatesByConversation(
+      user.id,
+      rows.map((r) => r.id),
+    );
+    const items = rows.map((conversation) => {
       const activeRunId = runs.getActiveRunForConversation(conversation.id)?.runId ?? null;
       return {
         conversationId: conversation.id,
@@ -722,6 +797,7 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
         createdAt: conversation.createdAt.toISOString(),
         updatedAt: conversation.updatedAt.toISOString(),
         activeRunId,
+        pendingGate: pendingGates.get(conversation.id) ?? null,
       };
     });
     return { items } satisfies AssistantConversationsResponse;
