@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate, matchPath } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Bot, ChevronUp, History, Loader2, MessageCircle, Minus, Plus, Send, Settings, Shield, Square, Wand2, X } from 'lucide-react';
+import { ChevronUp, Loader2, Minus, RotateCcw, Send, Settings, Shield, Sparkles, Square, Wand2, X } from 'lucide-react';
 import type { AssistantFeedbackRating, AssistantMessage, AssistantRunMode } from '@shared/contracts';
 import { api } from '../api';
 import { useAssistantRun } from './runState';
@@ -13,7 +13,6 @@ import { useRunElapsed } from './useRunElapsed';
 import { useApiErrorText } from '../errorText';
 import { useActivePageId, useLocalStorage } from '../hooks';
 import { useToast } from '../ui/Toast';
-import { Menu } from '../ui/Menu';
 import { AssistantSettingsModal } from './AssistantSettingsModal';
 import { AssistantMessageContent, AssistantStreamingContent } from './AssistantMessageContent';
 import { canEditContent } from '../auth/roles';
@@ -97,44 +96,11 @@ function segmentClass(active: boolean): string {
  * (Sidebar's own width/collapse state lives there) via ResizeObserver, so it
  * follows drag-resize and collapse without prop plumbing across the app.
  */
-function useSidebarRightEdge(): number {
-  const [edge, setEdge] = useState(0);
-  useEffect(() => {
-    let observer: ResizeObserver | null = null;
-    let observed: Element | null = null;
-    const measure = () => {
-      const el = document.querySelector('[data-folio-sidebar]');
-      if (el !== observed) {
-        observer?.disconnect();
-        observed = el;
-        if (el && typeof ResizeObserver !== 'undefined') {
-          observer = new ResizeObserver(measure);
-          observer.observe(el);
-        }
-      }
-      if (!el) {
-        setEdge(0);
-        return;
-      }
-      const rect = el.getBoundingClientRect();
-      // md+ only: the mobile drawer is position:fixed and overlays content.
-      const desktop = window.matchMedia('(min-width: 768px)').matches;
-      const visible = desktop && rect.width > 0 && getComputedStyle(el).position !== 'fixed';
-      setEdge(visible ? Math.round(rect.right) : 0);
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    // Sidebar mounts/unmounts with the space route — re-find it after route changes.
-    const mo = new MutationObserver(measure);
-    mo.observe(document.body, { childList: true, subtree: false });
-    return () => {
-      window.removeEventListener('resize', measure);
-      observer?.disconnect();
-      mo.disconnect();
-    };
-  }, []);
-  return edge;
-}
+const QUICK_PROMPTS = [
+  "What's waiting for me on Desk?",
+  "Summarize today's journal",
+  'List my agents',
+] as const;
 
 export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled }: AssistantPanelProps) {
   const { t, i18n } = useTranslation('app');
@@ -146,7 +112,9 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
   const navigate = useNavigate();
   const pageId = useActivePageId();
   const currentPath = location.pathname;
-  const sidebarEdge = useSidebarRightEdge();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform ?? navigator.userAgent);
+  const shortcut = isMac ? '⌘I' : 'Ctrl+I';
   // Mounted above the route tree (AssistantHost), so the space comes from the
   // URL rather than from a Sidebar prop — null outside /s/<space>/…
   const space = matchPath('/s/:space/*', currentPath)?.params.space ?? matchPath('/s/:space', currentPath)?.params.space ?? null;
@@ -188,14 +156,12 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
 
   // Per space: a space admin's shared key (source 'space') exists only while the chat is opened in that space.
   const settings = useQuery({ queryKey: ['assistant', 'settings', space], queryFn: () => api.getAssistantSettings(space) });
+  // Single continuous Orbia Steward conversation (never mixes with Desk Discussions).
   const conversation = useQuery({
-    queryKey: ['assistant', 'chat', conversationId ?? 'latest'],
-    queryFn: () => api.getAssistantConversation(conversationId),
-    // Stays enabled during a run: after F5 the saved user question must show
-    // above the live stream (the run hook invalidates it again on complete).
+    queryKey: ['assistant', 'chat', 'steward', conversationId ?? 'default'],
+    queryFn: () => (conversationId ? api.getAssistantConversation(conversationId) : api.getStewardConversation()),
     enabled: !isSubmitting,
   });
-  const conversations = useQuery({ queryKey: ['assistant', 'conversations'], queryFn: api.listAssistantConversations });
 
   // Tells the run hook whether it's OK to toast "finished" — only while this
   // panel isn't visible (open prop only toggles CSS `hidden`, panel itself
@@ -208,19 +174,21 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, run.setPanelOpen]);
 
-  // A run started elsewhere in this app instance (F5 reconnect via
-  // AssistantRunProvider's mount effect, or a run started before this
-  // conversation was selected) may belong to a different conversation than
-  // the one currently shown — follow it so the live text lands somewhere visible.
+  // Auto-focus the composer when summoned via Cmd/Ctrl+I or the bottom-right launcher.
   useEffect(() => {
-    const runConversationId = run.activeRun?.conversationId;
-    if (runConversationId && runConversationId !== conversationId) {
-      setStartNew(false);
-      setConversationId(runConversationId);
-      storeConversationId(runConversationId);
+    if (open && !minimized) {
+      requestAnimationFrame(() => textareaRef.current?.focus());
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [run.activeRun?.conversationId]);
+  }, [open, minimized]);
+
+  // Only mirror a run when it belongs to this steward stream (so background Desk
+  // Discussions do not hijack the Orbia companion popup).
+  const stewardConversationId = conversationId ?? conversation.data?.conversationId ?? null;
+  const isStewardRun = Boolean(
+    run.isRunning &&
+      run.activeRun &&
+      (run.activeRun.conversationId === stewardConversationId || isSubmitting),
+  );
 
   // A run's finished message, applied optimistically the instant it lands
   // (deduped by id below) rather than waiting for the invalidated query's
@@ -228,7 +196,9 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
   useEffect(() => {
     const message = run.lastMessage;
     if (!message) return;
+    if (run.activeRun && stewardConversationId && run.activeRun.conversationId !== stewardConversationId) return;
     setPendingMessages((current) => (current.some((m) => m.id === message.id) ? current : [...current, message]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run.lastMessage]);
 
   // Once the invalidated conversation query has actually refetched, its
@@ -281,7 +251,7 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
   const runElapsed = useRunElapsed(run.isRunning, run.step, run.streamText);
   const status = runStepParts(t, run.step, runElapsed);
 
-  function newConversation() {
+  function resetStewardContext() {
     if (busy) return;
     setStartNew(true);
     setConversationId(null);
@@ -289,15 +259,6 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
     setPendingMessages([]);
     setEngagedSurveyId(null);
     setDraft('');
-  }
-
-  function selectConversation(id: string) {
-    if (busy) return;
-    setStartNew(false);
-    setConversationId(id);
-    storeConversationId(id);
-    setPendingMessages([]);
-    setEngagedSurveyId(null);
   }
 
   async function stop() {
@@ -333,6 +294,7 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
         message,
         ...(opts.displayMessage ? { displayMessage: opts.displayMessage } : {}),
         runMode: mode,
+        kind: 'steward',
         conversationId: fresh ? null : activeConversationId,
         startNew: fresh,
         currentPath,
@@ -402,57 +364,41 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
   return (
     <section
       role="dialog"
-      aria-label={t('assistant.chat.title')}
+      aria-label="Orbia"
       data-report-exclude=""
       hidden={!open}
-      // Owner (17.09): the panel is on the right and can be minimized.
-      // Minimizing is a crop to the height of the header, NOT unmounting: the
-      // conversation, an unfinished run and unsent text stay in place, and
-      // expanding brings everything back as it was.
-      className={`ph-no-capture fixed bottom-14 right-2 z-[70] flex w-[440px] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-2xl max-md:inset-x-2 max-md:bottom-2 max-md:w-auto md:bottom-2 dark:border-neutral-700 dark:bg-neutral-900 ${
-        minimized ? 'h-[52px]' : 'h-[min(88vh,960px)] max-md:h-[min(70vh,720px)]'
+      className={`ph-no-capture fixed bottom-5 right-5 z-[70] flex w-[430px] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-2xl max-md:inset-x-2 max-md:bottom-2 max-md:w-auto dark:border-neutral-700/90 dark:bg-neutral-900 ${
+        minimized ? 'h-[52px]' : 'h-[min(82vh,760px)] max-md:h-[min(70vh,680px)]'
       }`}
     >
       <div className="flex shrink-0 items-center gap-2 border-b border-neutral-200 px-3 py-2.5 dark:border-neutral-800">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
-          <Bot size={16} aria-hidden="true" />
+        <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-xs">
+          <Sparkles size={14} aria-hidden="true" />
+          <span
+            className={`absolute -right-0.5 -bottom-0.5 h-2 w-2 rounded-full ring-2 ring-white dark:ring-neutral-900 ${
+              isStewardRun ? 'animate-pulse bg-amber-400' : 'bg-emerald-400'
+            }`}
+            aria-hidden="true"
+          />
         </span>
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-neutral-900 dark:text-neutral-100">{t('assistant.chat.title')}</h2>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <h2 className="truncate text-sm font-semibold text-neutral-900 dark:text-neutral-100">Orbia</h2>
+            <kbd className="rounded bg-neutral-100 px-1 py-px font-sans text-[10px] font-normal text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500">
+              {shortcut}
+            </kbd>
+          </div>
+        </div>
         <button
           type="button"
-          onClick={newConversation}
+          onClick={resetStewardContext}
           disabled={busy}
-          aria-label={t('assistant.chat.new')}
-          title={t('assistant.chat.new')}
-          className="shrink-0 rounded p-1.5 text-neutral-500 hover:bg-neutral-100 disabled:opacity-40 dark:hover:bg-neutral-800"
+          aria-label="Fresh context"
+          title="Start a fresh context"
+          className="shrink-0 rounded p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 disabled:opacity-40 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
         >
-          <Plus size={15} />
+          <RotateCcw size={14} />
         </button>
-        <Menu trigger={<History size={15} />} triggerLabel={t('assistant.chat.history')} align="right" className="w-auto shrink-0">
-          {(close) => (
-            <div className="max-h-80 w-64 overflow-y-auto">
-              {conversations.isLoading && <p className="px-2.5 py-3 text-xs text-neutral-400">{t('ui.loading')}</p>}
-              {!conversations.isLoading && (conversations.data?.items.length ?? 0) === 0 && (
-                <p className="px-2.5 py-3 text-xs text-neutral-400">{t('assistant.chat.noHistory')}</p>
-              )}
-              {conversations.data?.items.map((item) => (
-                <button
-                  key={item.conversationId}
-                  type="button"
-                  onClick={() => {
-                    selectConversation(item.conversationId);
-                    close();
-                  }}
-                  className={`block w-full truncate rounded-md px-2.5 py-1.5 text-left text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 ${
-                    activeConversationId === item.conversationId ? 'bg-neutral-100 dark:bg-neutral-800' : ''
-                  }`}
-                >
-                  {item.title || t('assistant.chat.untitled')}
-                </button>
-              ))}
-            </div>
-          )}
-        </Menu>
         <button
           type="button"
           onClick={() => setMinimized((v) => !v)}
@@ -499,9 +445,28 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
                 </div>
               )}
               {!conversation.isLoading && messages.length === 0 && (
-                <div className="py-10 text-center">
-                  <MessageCircle className="mx-auto h-7 w-7 text-neutral-300 dark:text-neutral-600" />
-                  <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">{t('assistant.chat.emptyTitle')}</p>
+                <div className="px-2 py-8 text-center">
+                  <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/15 to-indigo-500/15 text-violet-600 dark:text-violet-400">
+                    <Sparkles size={18} />
+                  </span>
+                  <p className="mt-2.5 text-sm font-medium text-neutral-800 dark:text-neutral-200">
+                    Orbia is here.
+                  </p>
+                  <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                    Ask about Desk, Journals, Agents, or spin up a Discussion.
+                  </p>
+                  <div className="mt-4 flex flex-wrap justify-center gap-1.5">
+                    {QUICK_PROMPTS.map((prompt) => (
+                      <button
+                        key={prompt}
+                        type="button"
+                        onClick={() => void send(prompt, runMode)}
+                        className="rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-xs text-neutral-600 transition-colors hover:border-violet-300 hover:bg-violet-50/50 hover:text-neutral-900 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300 dark:hover:border-violet-600/60 dark:hover:text-white"
+                      >
+                        {prompt}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
               {messages.map((message, index) => {
@@ -551,7 +516,7 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
                   {runErrorText(t, run.runError)}
                 </div>
               )}
-              {run.isRunning && (
+              {isStewardRun && (
                 <div className="mr-auto max-w-[88%] rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800/60">
                   {run.activeRun && (run.approvals ?? []).map((approval) => <ApprovalCard key={approval.approvalId} runId={run.activeRun!.runId} approval={approval} />)}
                   {run.streamText && <AssistantStreamingContent text={run.streamText} className="text-neutral-800 dark:text-neutral-100" />}
@@ -669,6 +634,7 @@ export function AssistantPanel({ open, onClose, pendingAsk = null, onAskHandled 
             )}
             <div className="flex items-end gap-2">
               <textarea
+                ref={textareaRef}
                 rows={2}
                 value={draft}
                 disabled={busy}

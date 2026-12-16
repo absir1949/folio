@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Loader2, Sparkles } from 'lucide-react';
 import { track } from '../../analytics';
-import { AssistantRunProvider } from './runState';
+import { AssistantRunProvider, useAssistantRun } from './runState';
 import { AssistantPanel } from './AssistantPanel';
 import type { AssistantRunMode } from '@shared/contracts';
 
@@ -63,6 +64,43 @@ function readStoredOpen(): boolean {
   }
 }
 
+function OrbiaLauncher({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const { isRunning } = useAssistantRun();
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform ?? navigator.userAgent);
+  const shortcut = isMac ? '⌘I' : 'Ctrl+I';
+
+  if (open) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={`Open Orbia (${shortcut})`}
+      title={`Orbia (${shortcut})`}
+      data-report-exclude=""
+      className="group fixed right-5 bottom-5 z-[65] flex h-11 items-center gap-2 rounded-full border border-neutral-200/90 bg-white/95 pl-2.5 pr-3.5 text-sm font-medium text-neutral-800 shadow-lg backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-xl active:translate-y-0 dark:border-neutral-700/90 dark:bg-neutral-900/95 dark:text-neutral-100 dark:hover:border-violet-600/70"
+    >
+      <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-xs">
+        {isRunning ? (
+          <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+        ) : (
+          <Sparkles size={13} aria-hidden="true" />
+        )}
+        <span
+          className={`absolute -right-0.5 -bottom-0.5 h-2 w-2 rounded-full ring-2 ring-white dark:ring-neutral-900 ${
+            isRunning ? 'animate-pulse bg-amber-400' : 'bg-emerald-400'
+          }`}
+          aria-hidden="true"
+        />
+      </span>
+      <span className="text-[13px] font-medium tracking-tight">Orbia</span>
+      <kbd className="hidden rounded bg-neutral-100 px-1.5 py-0.5 font-sans text-[10px] font-normal text-neutral-400 group-hover:text-neutral-600 sm:inline-block dark:bg-neutral-800 dark:text-neutral-500 dark:group-hover:text-neutral-300">
+        {shortcut}
+      </kbd>
+    </button>
+  );
+}
+
 export function AssistantHost({ children }: { children: ReactNode }) {
   const [open, setOpenState] = useState<boolean>(readStoredOpen);
   const [pendingAsk, setPendingAsk] = useState<PendingAssistantAsk | null>(null);
@@ -96,6 +134,18 @@ export function AssistantHost({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  // Global Cmd/Ctrl+I shortcut: summon or dismiss Orbia from anywhere in the app.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'i') {
+        event.preventDefault();
+        toggle();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [toggle]);
+
   const ask = useCallback(
     (request: AssistantAskRequest) => {
       askCounter.current += 1;
@@ -113,6 +163,7 @@ export function AssistantHost({ children }: { children: ReactNode }) {
       <AssistantUiContext.Provider value={value}>
         {children}
         {/* Always mounted, above the routes: navigation never unmounts it. */}
+        <OrbiaLauncher open={open} onToggle={toggle} />
         <AssistantPanel open={open} onClose={() => setOpen(false)} pendingAsk={pendingAsk} onAskHandled={onAskHandled} />
       </AssistantUiContext.Provider>
     </AssistantRunProvider>

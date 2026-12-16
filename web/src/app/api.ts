@@ -1575,6 +1575,9 @@ export const api = {
       `/api/assistant/chat${conversationId ? `?conversationId=${encodeURIComponent(conversationId)}` : ''}`,
     ),
 
+  /** Returns the caller's single continuous Orbia Steward conversation (`kind = 'steward'`). */
+  getStewardConversation: () => request<AssistantConversation>('/api/assistant/chat?steward=1'),
+
   listAssistantConversations: () => request<AssistantConversationsResponse>('/api/assistant/conversations'),
 
   listSpaceDeskItems: (space: string) =>
