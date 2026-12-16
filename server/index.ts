@@ -53,6 +53,7 @@ import { registerFileRoutes } from './fileAccess.js';
 import { registerArtifactServeRoutes } from './artifact/serve.js';
 import { ensureAskpassScript } from './gitCredentials.js';
 import { startPeriodicFetchForAllSpaces, stopAllPeriodicFetch, flushAllPendingSyncs } from './gitSync.js';
+import { startRoutineScheduler, stopRoutineScheduler } from './agents/scheduler.js';
 import { stopGitTreeCache } from './gitTree.js';
 import { shouldServeSpaFallback, spaStaticOptions } from './spaFallback.js';
 import { registerPwaKillSwitch } from './pwa.js';
@@ -343,6 +344,7 @@ async function main(): Promise<void> {
   const spacesToIndex = await storage.prepareSpacesRegistry();
   await importJsonIfNeeded();
   await startPeriodicFetchForAllSpaces();
+  startRoutineScheduler();
 
   collab.initCollab();
   startReviewReminders();
@@ -386,6 +388,7 @@ async function shutdown(signal: string): Promise<void> {
   shuttingDown = true;
   app.log.info(`received ${signal}, flushing collab writes and pending git syncs before shutdown`);
   stopAllPeriodicFetch();
+  stopRoutineScheduler();
   try {
     await collab.flushAll();
     await flushAllPendingSyncs();
