@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -88,18 +89,39 @@ export function DiscussionPage() {
   const [draft, setDraft] = useState('');
   const [expandedDocId, setExpandedDocId] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [threadSwitcherOpen, setThreadSwitcherOpen] = useState(false);
   const [pendingUserMessage, setPendingUserMessage] = useState<string | null>(null);
   const [localLinkedIds, setLocalLinkedIds] = useState<string[]>(() => (isNew && initialDocId ? [initialDocId] : []));
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const threadSwitcherRef = useRef<HTMLDivElement>(null);
 
   // Reset per-thread UI state when switching conversations.
   useEffect(() => {
     setExpandedDocId(null);
     setPickerOpen(false);
+    setThreadSwitcherOpen(false);
     setPendingUserMessage(null);
     if (isNew) setLocalLinkedIds(initialDocId ? [initialDocId] : []);
   }, [rawId, isNew, initialDocId]);
+
+  // Close the top discussion switcher dropdown on outside click or Escape.
+  useEffect(() => {
+    if (!threadSwitcherOpen) return;
+    function onPointerDown(event: PointerEvent) {
+      if (threadSwitcherRef.current?.contains(event.target as Node)) return;
+      setThreadSwitcherOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setThreadSwitcherOpen(false);
+    }
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [threadSwitcherOpen]);
 
   const advisorsQuery = useQuery({
     queryKey: ['agents', space],
@@ -292,9 +314,68 @@ export function DiscussionPage() {
             Desk
           </button>
           <span className="text-neutral-300 dark:text-neutral-700">/</span>
-          <span className="truncate font-semibold text-neutral-900 dark:text-neutral-100">
-            {isNew ? 'New Discussion' : (chatQuery.data?.title || 'Discussion')}
-          </span>
+          <div ref={threadSwitcherRef} className="relative min-w-0">
+            <button
+              type="button"
+              onClick={() => setThreadSwitcherOpen((v) => !v)}
+              aria-expanded={threadSwitcherOpen}
+              className="inline-flex max-w-[360px] items-center gap-1 rounded-md px-2 py-1 text-left font-semibold text-neutral-900 hover:bg-neutral-100 dark:text-neutral-100 dark:hover:bg-white/10"
+            >
+              <span className="truncate">
+                {isNew ? 'New Discussion' : (chatQuery.data?.title || 'Discussion')}
+              </span>
+              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
+            </button>
+            {threadSwitcherOpen && (
+              <div className="absolute top-full left-0 z-40 mt-1 w-72 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-xl dark:border-neutral-700 dark:bg-neutral-900">
+                <div className="flex items-center justify-between border-b border-neutral-200/70 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:border-white/10">
+                  <span>Active on Desk</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setThreadSwitcherOpen(false);
+                      navigate(`/s/${encodeURIComponent(space)}/desk/new`);
+                    }}
+                    className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium normal-case tracking-normal text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-white/10"
+                  >
+                    <Plus className="h-3 w-3" />
+                    New
+                  </button>
+                </div>
+                <div className="max-h-72 overflow-y-auto p-1.5">
+                  {activeDeskItems.length === 0 ? (
+                    <p className="px-2.5 py-4 text-center text-xs text-neutral-400">No active discussions yet.</p>
+                  ) : (
+                    activeDeskItems.map((item) => {
+                      const active = item.conversationId === conversationId;
+                      return (
+                        <button
+                          key={item.conversationId}
+                          type="button"
+                          onClick={() => {
+                            setThreadSwitcherOpen(false);
+                            navigate(`/s/${encodeURIComponent(space)}/desk/${encodeURIComponent(item.conversationId)}`);
+                          }}
+                          className={`mb-0.5 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] transition-colors ${
+                            active
+                              ? 'bg-neutral-100 font-medium text-neutral-950 dark:bg-white/10 dark:text-white'
+                              : 'text-neutral-600 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:bg-white/5'
+                          }`}
+                        >
+                          {item.kind === 'session' ? (
+                            <Zap className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                          ) : (
+                            <MessageSquare className="h-3.5 w-3.5 shrink-0 text-blue-600" />
+                          )}
+                          <span className="min-w-0 flex-1 truncate">{item.title || 'Untitled'}</span>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
           {!isNew && (
             <span
               className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${
@@ -344,51 +425,6 @@ export function DiscussionPage() {
 
       {/* Elastic Split Body */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Left Quick-Switcher Rail — auto-collapses when right doc expands */}
-        {!docFocused && (
-          <aside className="hidden w-[212px] shrink-0 flex-col border-r border-neutral-200/70 bg-neutral-50/70 lg:flex dark:border-white/10 dark:bg-neutral-900/40">
-            <div className="flex items-center justify-between border-b border-neutral-200/60 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:border-white/10">
-              <span>Active on Desk</span>
-              <button
-                type="button"
-                onClick={() => navigate(`/s/${encodeURIComponent(space)}/desk/new`)}
-                className="rounded p-0.5 text-neutral-500 hover:bg-neutral-200/60 hover:text-neutral-900 dark:hover:bg-white/10"
-                title="New Discussion"
-              >
-                <Plus className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
-              {activeDeskItems.map((item) => {
-                const active = item.conversationId === conversationId;
-                return (
-                  <button
-                    key={item.conversationId}
-                    type="button"
-                    onClick={() =>
-                      navigate(`/s/${encodeURIComponent(space)}/desk/${encodeURIComponent(item.conversationId)}`)
-                    }
-                    className={`mb-0.5 flex w-full flex-col rounded-md px-2.5 py-2 text-left transition-colors ${
-                      active
-                        ? 'bg-white text-neutral-950 shadow-xs ring-1 ring-neutral-200/90 dark:bg-white/10 dark:text-white dark:ring-white/10'
-                        : 'text-neutral-600 hover:bg-neutral-200/50 dark:text-neutral-300 dark:hover:bg-white/5'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5 text-[12px] font-medium leading-snug">
-                      {item.kind === 'session' ? (
-                        <Zap className="h-3 w-3 shrink-0 text-emerald-600" />
-                      ) : (
-                        <MessageSquare className="h-3 w-3 shrink-0 text-blue-600" />
-                      )}
-                      <span className="truncate">{item.title || 'Untitled'}</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </aside>
-        )}
-
         {/* Center Discussion Pane — WIDE by default; compresses left when right doc is expanded */}
         <div
           className={
