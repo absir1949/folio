@@ -541,6 +541,10 @@
         "trigger": "⌘K",
         "desc": "пошук і переходи"
       },
+      "journalToday": {
+        "trigger": "⌘J / Ctrl+J",
+        "desc": "перейти до сьогоднішнього журналу"
+      },
       "pageSearch": {
         "trigger": "⌘F",
         "desc": "пошук на сторінці"

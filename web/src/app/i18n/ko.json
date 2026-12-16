@@ -533,6 +533,10 @@
         "trigger": "⌘K",
         "desc": "검색하고 이동"
       },
+      "journalToday": {
+        "trigger": "⌘J / Ctrl+J",
+        "desc": "오늘의 저널로 이동"
+      },
       "pageSearch": {
         "trigger": "⌘F",
         "desc": "페이지 내 검색"

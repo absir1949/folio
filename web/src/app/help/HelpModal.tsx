@@ -9,6 +9,7 @@ const SHORTCUT_KEYS: ReadonlyArray<readonly [triggerKey: string, descKey: string
   ['help.shortcuts.emojiPicker.trigger', 'help.shortcuts.emojiPicker.desc'],
   ['help.shortcuts.emojiName.trigger', 'help.shortcuts.emojiName.desc'],
   ['help.shortcuts.quickSwitcher.trigger', 'help.shortcuts.quickSwitcher.desc'],
+  ['help.shortcuts.journalToday.trigger', 'help.shortcuts.journalToday.desc'],
   ['help.shortcuts.pageSearch.trigger', 'help.shortcuts.pageSearch.desc'],
   ['help.shortcuts.sidebarToggle.trigger', 'help.shortcuts.sidebarToggle.desc'],
   ['help.shortcuts.dragDrop.trigger', 'help.shortcuts.dragDrop.desc'],

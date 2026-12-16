@@ -533,6 +533,10 @@
         "trigger": "⌘K",
         "desc": "検索して移動"
       },
+      "journalToday": {
+        "trigger": "⌘J / Ctrl+J",
+        "desc": "今日のジャーナルへ移動"
+      },
       "pageSearch": {
         "trigger": "⌘F",
         "desc": "ページ内を検索"

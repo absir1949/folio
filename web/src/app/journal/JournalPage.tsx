@@ -47,6 +47,7 @@ export function JournalPage() {
   const today = useToday();
   const [selectedDate, setSelectedDate] = useState<string>(today);
   const [creatingDate, setCreatingDate] = useState<string | null>(null);
+  const [focusNonce, setFocusNonce] = useState<number>(0);
 
   // Cmd/Ctrl+J or clicking the sidebar Journal link snaps back to Today —
   // read at the moment of the jump, not from the `today` state: depending on
@@ -54,7 +55,9 @@ export function JournalPage() {
   // off the page they are looking at.
   const jumpToToday = (location.state as { jumpToToday?: number } | null)?.jumpToToday;
   useEffect(() => {
-    if (jumpToToday) setSelectedDate(localJournalDate());
+    if (!jumpToToday) return;
+    setSelectedDate(localJournalDate());
+    setFocusNonce((n) => n + 1);
   }, [jumpToToday]);
 
   const journalsQuery = useQuery({
@@ -102,7 +105,9 @@ export function JournalPage() {
     const pageId = activeEntry?.pageId ?? null;
     if (pageId === openedPageRef.current) return;
     openedPageRef.current = pageId;
-    setEditPageId(pageId !== null && selectedDate === today ? pageId : null);
+    const openInEdit = pageId !== null && selectedDate === today;
+    setEditPageId(openInEdit ? pageId : null);
+    if (openInEdit) setFocusNonce((n) => n + 1);
   }, [activeEntry, selectedDate, today]);
 
   const calendarPanel = (
@@ -114,7 +119,10 @@ export function JournalPage() {
         existingDates={existingDates}
         selectedDate={selectedDate}
         today={today}
-        onSelectDate={(date) => setSelectedDate(date)}
+        onSelectDate={(date) => {
+          setSelectedDate(date);
+          if (date === today && selectedDate === today) setFocusNonce((n) => n + 1);
+        }}
       />
     </aside>
   );
@@ -135,6 +143,7 @@ export function JournalPage() {
             id={activeEntry.pageId}
             rightPanel={calendarPanel}
             startInEditMode={canEdit && activeEntry.pageId === editPageId}
+            focusAtEnd={canEdit && activeEntry.pageId === editPageId ? focusNonce : undefined}
           />
         </ErrorBoundary>
       </div>

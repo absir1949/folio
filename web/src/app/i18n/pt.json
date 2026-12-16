@@ -540,6 +540,10 @@
         "trigger": "⌘K",
         "desc": "buscar e ir para"
       },
+      "journalToday": {
+        "trigger": "⌘J / Ctrl+J",
+        "desc": "ir para o diário de hoje"
+      },
       "pageSearch": {
         "trigger": "⌘F",
         "desc": "buscar na página"

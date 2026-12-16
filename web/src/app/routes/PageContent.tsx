@@ -50,6 +50,8 @@ export interface PageContentProps {
    */
   embedded?: boolean;
   startInEditMode?: boolean;
+  /** Monotonic token to focus the editor at the end of the synced document. */
+  focusAtEnd?: number;
   /** Optional replacement for the right-hand OutlinePanel (e.g. Journal calendar). */
   rightPanel?: React.ReactNode;
 }
@@ -101,7 +103,7 @@ export async function fetchPage(id: string): Promise<PageDoc> {
  * route (id from the URL) so the fetch/dispatch logic exists in exactly one
  * place.
  */
-export function PageContent({ id, embedded = false, startInEditMode = false, rightPanel }: PageContentProps) {
+export function PageContent({ id, embedded = false, startInEditMode = false, focusAtEnd, rightPanel }: PageContentProps) {
   const { t } = useTranslation('app');
   // The space comes from the URL, not from `data`: when a page did not open
   // (403/404), the page itself is exactly what is missing — and the 403
@@ -479,6 +481,7 @@ export function PageContent({ id, embedded = false, startInEditMode = false, rig
               readOnly={!editable}
               comments={!embedded}
               defaultMode={startEditing || startInEditMode ? 'live' : 'reading'}
+              focusAtEnd={focusAtEnd}
               // Under the title (owner, 07.11.2026), not in the chrome row. Reading is reading (owner, 15.10.2026): in
               // reading mode the properties are shown, never added, edited or removed — even by an editor; Live and
               // Source edit them. An editor's "+ Property" in reading switches to Live edit first.

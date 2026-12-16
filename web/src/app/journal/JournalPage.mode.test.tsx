@@ -27,11 +27,11 @@ vi.mock('./useToday', () => ({
 }));
 
 /** Props of the most recent PageContent render. */
-let latest: { id: string; startInEditMode?: boolean } | null = null;
+let latest: { id: string; startInEditMode?: boolean; focusAtEnd?: number } | null = null;
 
 vi.mock('../routes/PageContent', () => ({
-  PageContent: (props: { id: string; startInEditMode?: boolean; rightPanel?: React.ReactNode }) => {
-    latest = { id: props.id, startInEditMode: props.startInEditMode };
+  PageContent: (props: { id: string; startInEditMode?: boolean; focusAtEnd?: number; rightPanel?: React.ReactNode }) => {
+    latest = { id: props.id, startInEditMode: props.startInEditMode, focusAtEnd: props.focusAtEnd };
     return <div data-testid="page-content">{props.rightPanel ?? null}</div>;
   },
 }));
@@ -104,19 +104,28 @@ describe('JournalPage opening mode', () => {
     const other = otherVisibleDate(today);
     renderJournal();
 
-    // Landing on Today: straight into Live edit.
+    // Landing on Today: straight into Live edit, focused at the end.
     await waitFor(() => expect(latest?.id).toBe('p-today'));
     expect(latest?.startInEditMode).toBe(true);
+    const firstFocus = latest?.focusAtEnd ?? 0;
+    expect(firstFocus).toBeGreaterThan(0);
 
-    // A past (or other) day: a page like any other, Reading.
+    // A past (or other) day: a page like any other, Reading, no auto-focus.
     fireEvent.click(screen.getByTitle(`${other} — open journal`));
     await waitFor(() => expect(latest?.id).toBe('p-other'));
     expect(latest?.startInEditMode).toBe(false);
+    expect(latest?.focusAtEnd).toBeUndefined();
 
-    // Back to Today from the calendar: writing again.
+    // Back to Today from the calendar: writing again, new focus token.
     fireEvent.click(screen.getByRole('button', { name: 'Today' }));
     await waitFor(() => expect(latest?.id).toBe('p-today'));
     expect(latest?.startInEditMode).toBe(true);
+    const secondFocus = latest?.focusAtEnd ?? 0;
+    expect(secondFocus).toBeGreaterThan(firstFocus);
+
+    // Clicking Today while already on Today bumps the focus token again.
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }));
+    await waitFor(() => expect(latest?.focusAtEnd).toBeGreaterThan(secondFocus));
   });
 
   it('keeps the open editor when midnight passes, and resets on the next date change', async () => {
