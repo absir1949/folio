@@ -1,6 +1,6 @@
-# Folio on one server, from the published image: the app, PostgreSQL, Redis,
-# and (optional) Caddy for automatic HTTPS. Written for install.sh, which also
-# creates the .env file next to this one; works by hand too.
+# One server: the app, PostgreSQL, Redis, and (optional) Caddy for automatic
+# HTTPS. Written for install.sh, which also creates the .env file next to this
+# one; works by hand too. FOLIO_IMAGE defaults to the upstream Folio image.
 #
 #   docker compose up -d                  # plain http on FOLIO_PORT
 #   docker compose --profile https up -d  # automatic HTTPS for FOLIO_DOMAIN
@@ -42,7 +42,7 @@ services:
           if [ ! -s "$$secret_file" ]; then
             umask 077
             node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))" > "$$secret_file"
-            echo "folio: generated a new secret in $$secret_file"
+            echo "orbia: generated a new secret in $$secret_file"
           fi
           FOLIO_SECRET="$$(cat "$$secret_file")"
           export FOLIO_SECRET

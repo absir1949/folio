@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Folio installer for a plain Linux server (or any machine with Docker).
+# Orbia installer for a plain Linux server (or any machine with Docker).
 #
-#   curl -fsSL https://raw.githubusercontent.com/evergreen-it-dev/folio/main/deploy/vps/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/absir1949/orbia/main/deploy/vps/install.sh | bash
 #
 # What it does: checks Docker, downloads docker-compose.yml, generates the
-# secrets, writes .env, starts Folio from the published image and waits until
+# secrets, writes .env, starts Orbia from the published image and waits until
 # it answers. Safe to run again: an existing .env (and its secrets) is kept.
 #
 #   install.sh            install, or re-apply after editing .env
@@ -15,6 +15,10 @@
 #   FOLIO_DOMAIN   wiki.example.com  -> automatic HTTPS with Caddy (needs DNS and ports 80/443)
 #   FOLIO_DIR      where to install (default: /opt/folio as root, ~/folio otherwise)
 #   FOLIO_IMAGE    image to run (default: ghcr.io/evergreen-it-dev/folio:latest)
+#                  That default is the upstream Folio image. This repository
+#                  does not publish a container image. To run Orbia, clone
+#                  https://github.com/absir1949/orbia and use docker compose
+#                  at the repository root (it builds locally).
 #   FOLIO_PORT     port without a domain (default: 4870)
 #   FOLIO_RAW_BASE where the compose file is downloaded from
 #   FOLIO_YES=1    never ask questions
@@ -23,7 +27,7 @@
 # $FOLIO_DIR/install.sh.
 set -euo pipefail
 
-RAW_BASE="${FOLIO_RAW_BASE:-https://raw.githubusercontent.com/evergreen-it-dev/folio/main/deploy/vps}"
+RAW_BASE="${FOLIO_RAW_BASE:-https://raw.githubusercontent.com/absir1949/orbia/main/deploy/vps}"
 if [ -n "${FOLIO_DIR:-}" ]; then DIR="$FOLIO_DIR"
 elif [ -f "$0" ] && [ -f "$(cd "$(dirname "$0")" && pwd)/.env" ]; then DIR="$(cd "$(dirname "$0")" && pwd)"
 elif [ "$(id -u)" -eq 0 ]; then DIR=/opt/folio
@@ -64,8 +68,8 @@ get_env() { sed -n "s/^$1=//p" "$DIR/.env" | tail -n 1; }
 backup() {
   umask 077
   stamp="$(date +%Y%m%d-%H%M%S)"; mkdir -p "$DIR/backups"
-  compose exec -T postgres pg_dump -U folio folio > "$DIR/backups/folio-db-$stamp.sql"
-  compose exec -T app tar czf - -C /app/data . > "$DIR/backups/folio-data-$stamp.tgz"
+  compose exec -T postgres pg_dump -U folio folio > "$DIR/backups/orbia-db-$stamp.sql"
+  compose exec -T app tar czf - -C /app/data . > "$DIR/backups/orbia-data-$stamp.tgz"
   say "Backup written to $DIR/backups ($stamp)"
 }
 
@@ -89,11 +93,11 @@ command -v curl >/dev/null 2>&1 || die "curl is required"
 
 if [ -r /proc/meminfo ]; then
   mem_mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
-  [ "$mem_mb" -ge 1500 ] || warn "only ${mem_mb} MB of RAM. Folio with its database needs about 2 GB; it may be killed under load."
+  [ "$mem_mb" -ge 1500 ] || warn "only ${mem_mb} MB of RAM. Orbia with its database needs about 2 GB; it may be killed under load."
 fi
 
 mkdir -p "$DIR"
-say "Installing Folio into $DIR"
+say "Installing into $DIR"
 curl -fsSL "$RAW_BASE/docker-compose.yml" -o "$DIR/docker-compose.yml" || die "could not download $RAW_BASE/docker-compose.yml"
 curl -fsSL "$RAW_BASE/install.sh" -o "$DIR/install.sh" && chmod +x "$DIR/install.sh" || warn "could not save install.sh next to the compose file"
 
@@ -129,13 +133,13 @@ fi
 # The compose file mounts ./Caddyfile even when HTTPS is off.
 curl -fsSL "$RAW_BASE/Caddyfile" -o "$DIR/Caddyfile" || die "could not download $RAW_BASE/Caddyfile"
 
-say "Starting Folio (the first start downloads a few hundred MB)"
+say "Starting the stack (the first start downloads a few hundred MB)"
 compose up -d --wait --wait-timeout 300
 
 url="$(get_env PUBLIC_URL)"
 cat <<DONE
 
-Folio is running.
+The stack is running.
 
   Open:     $url
   Sign up:  the first account becomes the administrator.
@@ -143,8 +147,12 @@ Folio is running.
   Update:   cd $DIR && ./install.sh update
   Backup:   cd $DIR && ./install.sh backup
 
-Questions and ideas: https://github.com/evergreen-it-dev/folio/discussions
-If Folio is useful, a star on GitHub helps other teams find it.
+Questions: https://github.com/absir1949/orbia/issues
+
+If FOLIO_IMAGE is unset, this is the upstream Folio image
+(ghcr.io/evergreen-it-dev/folio), not Orbia. To run Orbia, clone
+https://github.com/absir1949/orbia and start Compose from the repository root.
+See docs/INSTALL.md.
 
 DONE
 case "$url" in http://*) echo "This address is plain http. Do not expose it to the internet; re-run with FOLIO_DOMAIN=your.domain for HTTPS." ;; esac

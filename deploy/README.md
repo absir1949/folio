@@ -1,16 +1,26 @@
-# Deploying Folio
+# Deploying Orbia
 
-Folio needs four things from a host: a **long-running process**, **PostgreSQL**,
+Orbia needs four things from a host: a **long-running process**, **PostgreSQL**,
 **Redis**, and a **persistent disk** for the Git repositories of your spaces
-(plus WebSocket connections for real-time editing). Everything here installs
-exactly that, from the published image `ghcr.io/evergreen-it-dev/folio`
-(`linux/amd64` and `linux/arm64`).
+(plus WebSocket connections for real-time editing).
+
+Run this repository by cloning it and building locally:
+
+```bash
+git clone https://github.com/absir1949/orbia.git
+cd orbia
+docker compose up -d
+```
+
+This repository does not publish a container image. The kits below still pull
+the upstream Folio image `ghcr.io/evergreen-it-dev/folio` (`linux/amd64` and
+`linux/arm64`) and do not run Orbia until you build from this tree.
 
 | Platform | What you do | Kit | Persistent disk |
 |---|---|---|---|
 | **Any Linux server (VPS)** | Run one command | [vps/](vps/) | yes |
-| **Coolify** | Paste a Compose file (tested: Folio's own production runs on Coolify) | [coolify/](coolify/) | yes |
-| **Railway** | Click a button ([template](https://railway.com/deploy/folio)) | [railway/](railway/) | yes (volume) |
+| **Coolify** | Paste a Compose file (the upstream project runs its production on Coolify) | [coolify/](coolify/) | yes |
+| **Railway** | Click a button ([upstream template](https://railway.com/deploy/folio)) | [railway/](railway/) | yes (volume) |
 | **Render** | Click a button (Blueprint) | [render/](render/) and [`render.yaml`](../render.yaml) | paid plans only |
 | **DigitalOcean** | Droplet + cloud-init (App Platform is not possible) | [digitalocean/](digitalocean/) | yes (Droplet disk) |
 | **Dokploy** | Compose + template files | [dokploy/](dokploy/) (also in the official Dokploy template catalog) | yes |
@@ -29,7 +39,7 @@ the browser drops it. From the next release `PUBLIC_URL` may be left empty
 there: the cookie follows the request's scheme and links follow its address.
 
 Serverless hosting (Vercel, Netlify, Cloudflare Pages, AWS Lambda) cannot run
-Folio: it needs a disk and a process that stays alive.
+Orbia: it needs a disk and a process that stays alive.
 
 ## Sizing
 
