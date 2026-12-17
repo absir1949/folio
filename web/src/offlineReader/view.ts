@@ -46,30 +46,15 @@ export function parseDocumentPath(path: string): { space: string; id: string } |
   }
 }
 
-const SVG = 'http://www.w3.org/2000/svg';
-
-// The Folio mark (public/favicon.svg), drawn inline: the reader can only use what the worker precached.
-function mark(): SVGSVGElement {
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', '4 1.5 40 40');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
-  svg.setAttribute('aria-hidden', 'true');
-  const arms: [string, string][] = [
-    ['M18.69 14.7 L20.5 11.56 Q24 5.5 27.5 11.56 L29.31 14.7', '#36C5F0'],
-    ['M34.71 24.05 L36.52 27.19 Q40.02 33.25 33.02 33.25 L29.4 33.25', '#E01E5A'],
-    ['M18.6 33.25 L14.98 33.25 Q7.98 33.25 11.48 27.19 L13.29 24.05', '#ECB22E'],
-    ['M24 17.8 L24 24 L29.37 27.1 M24 24 L18.63 27.1', '#2EB67D'],
-  ];
-  arms.forEach(([d, color], index) => {
-    const path = document.createElementNS(SVG, 'path');
-    path.setAttribute('d', d);
-    path.setAttribute('stroke', color);
-    path.setAttribute('stroke-width', index === 3 ? '4.9' : '6.4');
-    svg.append(path);
-  });
-  return svg;
+// The Orbia mark (public/favicon.svg), served from the precached app shell.
+function mark(): HTMLImageElement {
+  const img = document.createElement('img');
+  img.src = '/favicon.svg';
+  img.alt = '';
+  img.width = 20;
+  img.height = 20;
+  img.setAttribute('aria-hidden', 'true');
+  return img;
 }
 
 function topBar(labels: Labels): HTMLElement {
