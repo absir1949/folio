@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Orbia Desktop Settings</title>
+    <style>
+      :root {
+        --bg: #fafafa;
+        --card: #ffffff;
+        --border: #e5e5e5;
+        --text: #171717;
+        --muted: #737373;
+        --input-bg: #ffffff;
+        --accent: #171717;
+        --accent-text: #ffffff;
+        --error: #dc2626;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a0a0a;
+          --card: #141414;
+          --border: #262626;
+          --text: #f5f5f5;
+          --muted: #a3a3a3;
+          --input-bg: #0f0f0f;
+          --accent: #f5f5f5;
+          --accent-text: #0a0a0a;
+          --error: #f87171;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        min-height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .card {
+        width: 100%;
+        max-width: 460px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 28px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        display: block;
+      }
+      h1 {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0;
+        letter-spacing: -0.01em;
+      }
+      p.sub {
+        margin: 0 0 20px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+      .field {
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: var(--muted);
+      }
+      input[type="url"],
+      input[type="text"] {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--input-bg);
+        color: var(--text);
+        outline: none;
+      }
+      input:focus {
+        border-color: var(--text);
+      }
+      .section-title {
+        font-size: 12px;
+        font-weight: 600;
+        margin: 20px 0 6px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+      }
+      .section-hint {
+        margin: 0 0 12px;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+      .shortcut-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .shortcut-input {
+        flex: 1;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .shortcut-input.recording {
+        border-color: #3b82f6;
+      }
+      .clear-btn {
+        flex: 0 0 auto;
+        padding: 9px 12px;
+        font-size: 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .clear-btn:hover {
+        color: var(--text);
+      }
+      .error {
+        margin-top: 8px;
+        font-size: 12px;
+        color: var(--error);
+        min-height: 16px;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      button.primary {
+        flex: 1;
+        padding: 10px 14px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background: var(--accent);
+        color: var(--accent-text);
+        cursor: pointer;
+      }
+      button.primary:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      button.secondary {
+        flex: 0 0 auto;
+        padding: 10px 14px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 8px;
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .footer-hint {
+        margin-top: 16px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      kbd {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="card">
+        <div class="brand">
+          <img class="brand-mark" src="icon.png" alt="" aria-hidden="true" />
+          <h1>Orbia Desktop</h1>
+        </div>
+        <p class="sub">Connect to your Orbia server and optionally configure global shortcuts. Open this screen anytime with <kbd>⌘ ,</kbd>.</p>
+        <form id="settings-form">
+          <div class="field">
+            <label for="server-url">Server URL</label>
+            <input
+              id="server-url"
+              type="url"
+              placeholder="http://localhost:4870"
+              autocomplete="url"
+              spellcheck="false"
+              required
+            />
+          </div>
+
+          <div class="section-title">Global Shortcuts (Optional)</div>
+          <p class="section-hint">Disabled by default to avoid conflicting with your other apps. Click a field and press a modifier + key combination, or leave blank.</p>
+
+          <div class="field">
+            <label for="toggle-shortcut">Show / Hide Orbia</label>
+            <div class="shortcut-row">
+              <input id="toggle-shortcut" type="text" class="shortcut-input" readonly placeholder="Not set (e.g. Alt+Space)" />
+              <button type="button" class="clear-btn" data-clear="toggle-shortcut">Clear</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="journal-shortcut">Today's Journal</label>
+            <div class="shortcut-row">
+              <input id="journal-shortcut" type="text" class="shortcut-input" readonly placeholder="Not set (e.g. Alt+J)" />
+              <button type="button" class="clear-btn" data-clear="journal-shortcut">Clear</button>
+            </div>
+          </div>
+
+          <div id="error" class="error" role="alert"></div>
+          <div class="actions">
+            <button type="submit" class="primary" id="submit-btn">Save & Connect</button>
+            <button type="button" class="secondary" id="cancel-btn" hidden>Back</button>
+          </div>
+        </form>
+      </section>
+    </main>
+    <script>
+      const urlInput = document.getElementById('server-url');
+      const toggleInput = document.getElementById('toggle-shortcut');
+      const journalInput = document.getElementById('journal-shortcut');
+      const form = document.getElementById('settings-form');
+      const errorEl = document.getElementById('error');
+      const submitBtn = document.getElementById('submit-btn');
+      const cancelBtn = document.getElementById('cancel-btn');
+
+      function invoke(cmd, args) {
+        return window.__TAURI__.core.invoke(cmd, args);
+      }
+
+      function keyCodeToShortcutToken(e) {
+        const code = e.code || '';
+        if (code.startsWith('Key') && code.length === 4) return code.slice(3);
+        if (code.startsWith('Digit') && code.length === 6) return code.slice(5);
+        if (/^F([1-9]|1[0-2])$/.test(code)) return code;
+        const map = {
+          Space: 'Space',
+          Enter: 'Enter',
+          Tab: 'Tab',
+          Backspace: 'Backspace',
+          Minus: 'Minus',
+          Equal: 'Equal',
+          BracketLeft: 'BracketLeft',
+          BracketRight: 'BracketRight',
+          Backslash: 'Backslash',
+          Semicolon: 'Semicolon',
+          Quote: 'Quote',
+          Comma: 'Comma',
+          Period: 'Period',
+          Slash: 'Slash',
+          Backquote: 'Backquote',
+        };
+        return map[code] || null;
+      }
+
+      function attachRecorder(el) {
+        el.addEventListener('focus', () => el.classList.add('recording'));
+        el.addEventListener('blur', () => el.classList.remove('recording'));
+        el.addEventListener('keydown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.key === 'Escape') {
+            el.blur();
+            return;
+          }
+          if (e.key === 'Backspace' || e.key === 'Delete') {
+            if (!e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+              el.value = '';
+              return;
+            }
+          }
+          const mods = [];
+          if (e.metaKey) mods.push('Super');
+          if (e.ctrlKey) mods.push('Control');
+          if (e.altKey) mods.push('Alt');
+          if (e.shiftKey) mods.push('Shift');
+          const key = keyCodeToShortcutToken(e);
+          if (!key || mods.length === 0) return;
+          el.value = [...mods, key].join('+');
+          el.blur();
+        });
+      }
+
+      attachRecorder(toggleInput);
+      attachRecorder(journalInput);
+
+      document.querySelectorAll('[data-clear]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.clear);
+          if (target) target.value = '';
+        });
+      });
+
+      let savedUrl = '';
+
+      async function init() {
+        try {
+          const cfg = await invoke('get_settings');
+          if (cfg && cfg.serverUrl) {
+            savedUrl = cfg.serverUrl;
+            urlInput.value = cfg.serverUrl;
+            cancelBtn.hidden = false;
+          } else {
+            urlInput.value = 'http://localhost:4870';
+          }
+          if (cfg && cfg.toggleShortcut) toggleInput.value = cfg.toggleShortcut;
+          if (cfg && cfg.journalShortcut) journalInput.value = cfg.journalShortcut;
+        } catch (err) {
+          errorEl.textContent = String(err);
+        }
+        urlInput.focus();
+      }
+
+      cancelBtn.addEventListener('click', async () => {
+        if (!savedUrl) return;
+        try {
+          await invoke('open_saved_server');
+        } catch (err) {
+          errorEl.textContent = String(err);
+        }
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorEl.textContent = '';
+        let raw = urlInput.value.trim();
+        if (raw && !/^https?:\/\//i.test(raw)) {
+          raw = 'http://' + raw;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving…';
+        try {
+          await invoke('save_settings', {
+            serverUrl: raw,
+            toggleShortcut: toggleInput.value.trim() || null,
+            journalShortcut: journalInput.value.trim() || null,
+          });
+        } catch (err) {
+          errorEl.textContent = String(err);
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Save & Connect';
+        }
+      });
+
+      init();
+    </script>
+  </body>
+</html>
