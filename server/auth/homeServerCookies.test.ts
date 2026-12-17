@@ -56,7 +56,7 @@ describe('no PUBLIC_URL: session cookie and links follow the request', () => {
 
   it('plain http: the cookie has no Secure, and the origin is the Host with its port', async () => {
     const setCookie = await login({ host: '192.168.1.20:4870' });
-    expect(setCookie).toMatch(/^folio_session=token;/);
+    expect(setCookie).toMatch(/^orbia_session=token;/);
     expect(setCookie).not.toMatch(/;\s*Secure/i);
     expect(await origin({ host: '192.168.1.20:4870' })).toBe('http://192.168.1.20:4870');
   });

@@ -135,7 +135,7 @@ function tableDrawing(table: Table, top: number): { svg: string; height: number 
 }
 
 function docDrawing(entry: PageIndexEntry): string {
-  const title = entry.title.trim() || 'Folio';
+  const title = entry.title.trim() || 'Orbia';
   const titleLines = wrap(title, CONTENT_WIDTH, 36, 2);
   const parts = titleLines.map((line, index) => svgText(line, CONTENT_X, 101 + index * 43, 36, '#241f38', 'bold'));
   let y = 76 + titleLines.length * 43;

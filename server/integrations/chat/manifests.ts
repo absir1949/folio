@@ -49,8 +49,8 @@ export function teamsDomains(d: PreviewDomains): string[] {
 export function slackManifestYaml(base: string, d: PreviewDomains): string {
   const list = (items: string[], indent: string) => items.map((i) => `${indent}- ${i}`).join('\n');
   return `display_information:
-  name: Folio
-  description: Previews of Folio links, built with each person's own Folio access.
+  name: Orbia
+  description: Previews of Orbia links, built with each person's own Orbia access.
   background_color: "#1c1917"
 features:
   bot_user:
@@ -89,11 +89,11 @@ export function teamsManifest(base: string, appId: string, d: PreviewDomains, ss
     manifestVersion: '1.25',
     version: version ?? (ssoAppId ? TEAMS_PACKAGE_VERSION : '1.0.0'),
     id: appId,
-    developer: { name: 'Folio', websiteUrl: base, privacyUrl: base, termsOfUseUrl: base },
-    name: { short: 'Folio', full: ssoAppId ? 'Folio documents and boards' : 'Folio link previews' },
+    developer: { name: 'Orbia', websiteUrl: base, privacyUrl: base, termsOfUseUrl: base },
+    name: { short: 'Orbia', full: ssoAppId ? 'Orbia documents and boards' : 'Orbia link previews' },
     description: {
-      short: ssoAppId ? 'Create, edit and pin Folio documents and boards in Teams.' : 'Previews of Folio links in Teams messages.',
-      full: 'Shows a card when a Folio link is pasted into a Teams message. Cards follow each person’s Folio access.' + (ssoAppId ? ' Use the apps menu beside the message box to create and edit documents and boards, or pin a document or board as a tab in a channel or chat.' : ''),
+      short: ssoAppId ? 'Create, edit and pin Orbia documents and boards in Teams.' : 'Previews of Orbia links in Teams messages.',
+      full: 'Shows a card when an Orbia link is pasted into a Teams message. Cards follow each person’s Orbia access.' + (ssoAppId ? ' Use the apps menu beside the message box to create and edit documents and boards, or pin a document or board as a tab in a channel or chat.' : ''),
     },
     icons: { color: 'color.png', outline: 'outline.png' },
     accentColor: '#FFFFFF',

@@ -37,7 +37,7 @@
     "unresolved": "Aucune page de ce nom (ou vous ne pouvez pas l’ouvrir)",
     "error": "erreur",
     "unsupported": "non pris en charge",
-    "unsupportedHint": "{{fn}} n’est pas encore pris en charge dans Folio",
+    "unsupportedHint": "{{fn}} n’est pas encore pris en charge dans Orbia",
     "formulaUnsupported": "formule non prise en charge"
   },
   "group": {
@@ -50,7 +50,7 @@
     "notEditable": "Cette colonne ne peut pas être modifiée",
     "noRights": "Vous ne pouvez pas modifier cette page",
     "readOnlyKey": "« {{key}} » est en lecture seule",
-    "foreign": "« {{key}} » contient une valeur que Folio n’écrit pas (elle est conservée telle quelle) : modifiez-la dans la page",
+    "foreign": "« {{key}} » contient une valeur que Orbia n’écrit pas (elle est conservée telle quelle) : modifiez-la dans la page",
     "changedMeanwhile": "Cette valeur a changé depuis le chargement de la base : la base est actualisée, réessayez",
     "conflict": "La page a changé entre-temps : la base est actualisée, réessayez"
   },
@@ -177,7 +177,7 @@
     "filtersViewHint": "S’applique à cette vue uniquement, en plus de ceux ci-dessus.",
     "displayNames": "Noms affichés",
     "formulas": "Formules",
-    "formulasHint": "Utilisez-les sous la forme formula.<name> dans les colonnes, les tris, les regroupements et les filtres. Folio évalue un sous-ensemble des fonctions d’Obsidian ; les autres affichent « formule non prise en charge ».",
+    "formulasHint": "Utilisez-les sous la forme formula.<name> dans les colonnes, les tris, les regroupements et les filtres. Orbia évalue un sous-ensemble des fonctions d’Obsidian ; les autres affichent « formule non prise en charge ».",
     "formulaName": "Nom de la formule",
     "formulaExpression": "Formule",
     "addFormula": "Ajouter une formule",

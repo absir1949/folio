@@ -2,7 +2,7 @@
   "mermaid": {
     "rendering": "Renderizando diagrama…",
     "errorTitle": "No se pudo renderizar el diagrama",
-    "staleVersion": "Hay una nueva versión de Folio disponible: recarga la página (⌘R)",
+    "staleVersion": "Hay una nueva versión de Orbia disponible: recarga la página (⌘R)",
     "copySource": "Copiar el código del diagrama",
     "copied": "Copiado"
   },

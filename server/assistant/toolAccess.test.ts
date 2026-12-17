@@ -169,7 +169,7 @@ describe('assistant tools only return what the user may read (real PG, in-proces
     expect((await call(t, 'list_tree', { space: slugB })).text).toContain(titleB);
     expect((await call(t, 'read_page', { id: ids.b })).text).toContain(markerB);
     expect((await call(t, 'search_pages', { query: markerB })).text).toContain(ids.b);
-    expect((await call(t, 'folio_table_list', {})).text).toContain(titleBTable);
+    expect((await call(t, 'orbia_table_list', {})).text).toContain(titleBTable);
   });
 
   it('list_spaces: a non-member sees the spaces she can read — her own and the instance-visible one — and not the private one', async () => {
@@ -201,22 +201,22 @@ describe('assistant tools only return what the user may read (real PG, in-proces
     expect((await call(t, 'list_tree', { space: slugB })).isError).toBe(true);
   });
 
-  it('every targeted read of B is refused and says nothing about B: list_tree, read_page, resolve_folio_url, history, tables, backlinks', async () => {
+  it('every targeted read of B is refused and says nothing about B: list_tree, read_page, resolve_orbia_url, history, tables, backlinks', async () => {
     const t = await tools(alice);
     const attempts: Array<[string, Record<string, unknown>]> = [
       ['list_tree', { space: slugB }],
       ['read_page', { id: ids.b }],
       ['read_page', { id: ids.bTable }],
       ['read_page', { id: ids.bAgent }],
-      ['resolve_folio_url', { url: `/s/${slugB}` }],
-      ['resolve_folio_url', { url: `/s/${slugB}/p/${ids.b}` }],
-      ['resolve_folio_url', { url: `https://folio.example.com/s/${slugB}/d/anything` }],
+      ['resolve_orbia_url', { url: `/s/${slugB}` }],
+      ['resolve_orbia_url', { url: `/s/${slugB}/p/${ids.b}` }],
+      ['resolve_orbia_url', { url: `https://folio.example.com/s/${slugB}/d/anything` }],
       ['get_backlinks', { id: ids.b }],
       ['page_history', { id: ids.b }],
       ['page_at_sha', { id: ids.b, sha: 'HEAD' }],
-      ['folio_table_schema', { id: ids.bTable }],
-      ['folio_table_query', { id: ids.bTable }],
-      ['folio_table_list', { space: slugB }],
+      ['orbia_table_schema', { id: ids.bTable }],
+      ['orbia_table_query', { id: ids.bTable }],
+      ['orbia_table_list', { space: slugB }],
     ];
     for (const [name, args] of attempts) {
       const out = await call(t, name, args);
@@ -227,8 +227,8 @@ describe('assistant tools only return what the user may read (real PG, in-proces
     }
   });
 
-  it('folio_table_list without a space: the instance-wide listing leaves out B\'s tables', async () => {
-    expectNoSecretsOfB((await call(await tools(alice), 'folio_table_list', {})).text);
+  it('orbia_table_list without a space: the instance-wide listing leaves out B\'s tables', async () => {
+    expectNoSecretsOfB((await call(await tools(alice), 'orbia_table_list', {})).text);
   });
 
   it('write tools cannot reach B either, in agent mode: pages, tables, columns, views, forms and bases are refused', async () => {
@@ -236,12 +236,12 @@ describe('assistant tools only return what the user may read (real PG, in-proces
     const attempts: Array<[string, Record<string, unknown>]> = [
       ['create_page', { space: slugB, parentPath: '', title: 'Planted', markdown: 'x' }],
       ['update_page', { id: ids.b, markdown: '# changed' }],
-      ['folio_table_create', { space: slugB, parentPath: '', title: 'Planted table' }],
-      ['folio_table_insert', { id: ids.bTable, rows: [{ who: 'x' }] }],
+      ['orbia_table_create', { space: slugB, parentPath: '', title: 'Planted table' }],
+      ['orbia_table_insert', { id: ids.bTable, rows: [{ who: 'x' }] }],
       ['create_form', { space: slugB, title: 'Planted form', fields: [{ label: 'Q' }] }],
       ['create_form', { space: slugA, title: 'Planted form', table: ids.bTable }],
-      ['folio_table_update_column', { id: ids.bTable, columnId: 'who', name: 'Planted' }],
-      ['folio_table_save_view', { id: ids.bTable, name: 'Planted view' }],
+      ['orbia_table_update_column', { id: ids.bTable, columnId: 'who', name: 'Planted' }],
+      ['orbia_table_save_view', { id: ids.bTable, name: 'Planted view' }],
       ['save_base', { space: slugB, path: 'planted.base', yaml: 'views:\n  - type: table\n    name: T\n' }],
     ];
     for (const [name, args] of attempts) {
@@ -344,11 +344,11 @@ describe('assistant tools only return what the user may read (real PG, in-proces
     const names = Object.keys((await tools(bob, 'agent')).tools);
     expect(names.sort()).toEqual(
       [
-        'add_comment', 'append_journal', 'board_ops', 'check_page_writing_rules', 'convert_canvas_to_board', 'create_board', 'create_discussion', 'create_form', 'create_page', 'create_page_from_template', 'create_space', 'create_template', 'folio_table_add_column', 'folio_table_create', 'folio_table_delete',
-        'folio_table_delete_column', 'folio_table_delete_view', 'folio_table_insert', 'folio_table_list', 'folio_table_query', 'folio_table_save_view', 'folio_table_schema',
-        'folio_table_update', 'folio_table_update_column', 'get_backlinks', 'get_graph', 'get_page_metadata', 'get_skill', 'list_agents', 'list_comments', 'list_desk_items', 'list_orphans', 'list_properties', 'list_skills', 'list_spaces', 'list_tags',
+        'add_comment', 'append_journal', 'board_ops', 'check_page_writing_rules', 'convert_canvas_to_board', 'create_board', 'create_discussion', 'create_form', 'create_page', 'create_page_from_template', 'create_space', 'create_template', 'orbia_table_add_column', 'orbia_table_create', 'orbia_table_delete',
+        'orbia_table_delete_column', 'orbia_table_delete_view', 'orbia_table_insert', 'orbia_table_list', 'orbia_table_query', 'orbia_table_save_view', 'orbia_table_schema',
+        'orbia_table_update', 'orbia_table_update_column', 'get_backlinks', 'get_graph', 'get_page_metadata', 'get_skill', 'list_agents', 'list_comments', 'list_desk_items', 'list_orphans', 'list_properties', 'list_skills', 'list_spaces', 'list_tags',
         'list_templates', 'list_tree', 'list_unresolved_links', 'move_page', 'page_at_sha', 'page_history', 'promote_page_to_space', 'publish_artifact', 'query_base', 'read_journals', 'read_page', 'read_skill', 'rename_tag', 'reply_comment', 'report_unanswered_question', 'request_human_action',
-        'resolve_folio_url', 'save_base', 'save_page_as_template', 'search_pages', 'set_page_properties', 'update_agent_memory', 'update_board', 'update_form', 'update_page',
+        'resolve_orbia_url', 'save_base', 'save_page_as_template', 'search_pages', 'set_page_properties', 'update_agent_memory', 'update_board', 'update_form', 'update_page',
       ].sort(),
     );
     // publish_artifact is offered, but without the two inputs that make Folio fetch or embed something foreign: no `url`, no `embedCode`.
@@ -357,10 +357,10 @@ describe('assistant tools only return what the user may read (real PG, in-proces
     expect(publish.inputSchema.properties).not.toHaveProperty('url');
     expect(publish.inputSchema.properties).not.toHaveProperty('embedCode');
     expect(publish.description).toContain('not available');
-    // No tool of the assistant has a URL-taking input except resolve_folio_url (it only parses a Folio link, nothing is fetched).
+    // No tool of the assistant has a URL-taking input except resolve_orbia_url (it only parses a Folio link, nothing is fetched).
     for (const [name, tool] of Object.entries((await tools(bob, 'agent')).tools)) {
       const props = Object.keys((tool as unknown as { inputSchema?: { properties?: Record<string, unknown> } }).inputSchema?.properties ?? {});
-      if (name !== 'resolve_folio_url') expect(props.filter((p) => /^(url|embedCode|href|uri)$/i.test(p)), name).toEqual([]);
+      if (name !== 'resolve_orbia_url') expect(props.filter((p) => /^(url|embedCode|href|uri)$/i.test(p)), name).toEqual([]);
     }
     // `search` / `fetch` are the ChatGPT-named MCP wrappers; the assistant has search_pages / read_page instead, in either mode.
     const askNames = Object.keys((await tools(bob, 'ask')).tools);
@@ -395,7 +395,7 @@ describe('assistant tools only return what the user may read (real PG, in-proces
       expect(askNames, name).not.toContain(name);
     }
     // Reading a form, a table's views, a base and the tags stays available in Ask.
-    for (const name of ['read_page', 'folio_table_schema', 'folio_table_query', 'query_base', 'list_tags', 'list_properties']) expect(askNames).toContain(name);
+    for (const name of ['read_page', 'orbia_table_schema', 'orbia_table_query', 'query_base', 'list_tags', 'list_properties']) expect(askNames).toContain(name);
     // board_ops used to slip into Ask through a hand-kept copy of the write list.
     expect(askNames).not.toContain('board_ops');
   });
@@ -414,7 +414,7 @@ describe('assistant tools only return what the user may read (real PG, in-proces
       for (const [name, args] of [
         ['create_form', { space: slugA, title: 'Nope', fields: [{ label: 'Q' }] }],
         ['update_form', { id: ids.a, title: 'Nope' }],
-        ['folio_table_save_view', { id: ids.a, name: 'Nope' }],
+        ['orbia_table_save_view', { id: ids.a, name: 'Nope' }],
         ['convert_canvas_to_board', { id: ids.a }],
       ] as const) {
         const r = await client.callTool({ name, arguments: args });

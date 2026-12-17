@@ -1,6 +1,6 @@
 {
   "loading": "Carregando canvas…",
-  "readOnlyNote": "Canvas do Obsidian — exibido como está, somente leitura. O arquivo nunca é alterado pelo Folio.",
+  "readOnlyNote": "Canvas do Obsidian — exibido como está, somente leitura. O arquivo nunca é alterado pelo Orbia.",
   "errorTitle": "Não foi possível abrir este canvas",
   "errorHint": "O arquivo permanece como está. Abra-o no Obsidian (ou corrija-o no Git) para repará-lo.",
   "warningsTitle": "Algumas partes deste canvas foram ignoradas ({{count}})",
@@ -10,7 +10,7 @@
     "zoomIn": "Aumentar zoom",
     "zoomOut": "Diminuir zoom",
     "zoomReset": "Zoom em 100%",
-    "convert": "Converter em quadro do Folio"
+    "convert": "Converter em quadro do Orbia"
   },
   "card": {
     "noAccess": "Sem acesso",
@@ -32,7 +32,7 @@
     }
   },
   "convert": {
-    "title": "Converter em quadro do Folio",
+    "title": "Converter em quadro do Orbia",
     "intro": "Um novo quadro é criado a partir deste canvas. O canvas em si permanece exatamente como está.",
     "name": "Nome do quadro",
     "location": "Pasta",

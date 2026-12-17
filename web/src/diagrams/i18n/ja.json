@@ -2,7 +2,7 @@
   "mermaid": {
     "rendering": "図を描画中…",
     "errorTitle": "図の描画に失敗しました",
-    "staleVersion": "Folioの新しいバージョンがあります。ページを再読み込みしてください（⌘R）",
+    "staleVersion": "Orbiaの新しいバージョンがあります。ページを再読み込みしてください（⌘R）",
     "copySource": "図のソースをコピー",
     "copied": "コピーしました"
   },

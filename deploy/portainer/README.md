@@ -18,12 +18,12 @@ Proxy Manager, Caddy).
    |---|---|
    | `PUBLIC_URL` | The address people will open, e.g. `https://wiki.example.com` (or `http://<server-ip>:4870` to try it) |
    | `POSTGRES_PASSWORD` | A long random string (`openssl rand -hex 24`) |
-   | `FOLIO_SECRET` | Optional. `openssl rand -hex 32`. Empty means the app generates one and keeps it on the data volume. Never change it afterwards. |
-   | `FOLIO_PORT` | Optional, default `4870` |
-   | `FOLIO_BIND` | Optional, default `0.0.0.0`. Use `127.0.0.1` behind a proxy on the same host. |
+   | `ORBIA_SECRET` | Optional. `openssl rand -hex 32`. Empty means the app generates one and keeps it on the data volume. Never change it afterwards. |
+   | `ORBIA_PORT` | Optional, default `4870` |
+   | `ORBIA_BIND` | Optional, default `0.0.0.0`. Use `127.0.0.1` behind a proxy on the same host. |
 
    Optional: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
-   `GOOGLE_ALLOWED_DOMAINS`, `CURSOR_API_KEY`, `FOLIO_IMAGE` (to pin a
+   `GOOGLE_ALLOWED_DOMAINS`, `CURSOR_API_KEY`, `ORBIA_IMAGE` (to pin a
    release, e.g. `ghcr.io/evergreen-it-dev/folio:v0.1.0`).
 4. **Deploy the stack**. When `app` shows **healthy**, open the address. The
    first account is the administrator.
@@ -49,7 +49,7 @@ and redeploy**. The database migrates itself on start.
 From the host (or Portainer's console for each container):
 
 ```bash
-docker exec <folio-postgres-container> pg_dump -U folio folio > folio-db.sql
+docker exec <folio-postgres-container> pg_dump -U orbia orbia > orbia-db.sql
 docker exec <folio-app-container> tar czf - -C /app/data . > folio-data.tgz
 ```
 

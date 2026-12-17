@@ -24,13 +24,13 @@ In a project:
      DATABASE_URL=postgresql://postgres:<db password>@<project>_folio-db:5432/<project>
      REDIS_URL=redis://:<redis password>@<project>_folio-redis:6379
      ASSET_BACKEND=local
-     FOLIO_SECRET=<run: openssl rand -hex 32>
+     ORBIA_SECRET=<run: openssl rand -hex 32>
      ```
    - **Domains**: your domain, port `4870`.
    - **Mounts**: a **Volume** named `data` at `/app/data`.
 4. **Deploy**. Open the address; the first account is the administrator.
 
-`FOLIO_SECRET` encrypts saved Git tokens and AI keys. Never change it later.
+`ORBIA_SECRET` encrypts saved Git tokens and AI keys. Never change it later.
 Optional: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_ALLOWED_DOMAINS`
 ("Sign in with Google"), `CURSOR_API_KEY` (shared AI assistant key).
 

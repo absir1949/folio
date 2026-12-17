@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv } from './env.js';
 /**
  * "Connect with GitHub" (server/auth/githubConnect.ts) end to end over HTTP,
  * against a real PostgreSQL schema and a local mock HTTP server standing in
@@ -134,7 +135,7 @@ describe('Connect with GitHub (OAuth App) over HTTP', () => {
     process.env.GITHUB_CLIENT_ID = CLIENT_ID;
     process.env.GITHUB_CLIENT_SECRET = CLIENT_SECRET;
     process.env.PUBLIC_URL = PUBLIC_URL;
-    delete process.env.FOLIO_DEMO_MODE;
+    deleteOrbiaEnv('DEMO_MODE');
     github.tokenRequests.length = 0;
     github.userAuth.length = 0;
     github.tokenResponse = { status: 200, body: { access_token: ISSUED_TOKEN, token_type: 'bearer', scope: 'repo' } };
@@ -177,7 +178,7 @@ describe('Connect with GitHub (OAuth App) over HTTP', () => {
   });
 
   it('is disabled in the public demo', async () => {
-    process.env.FOLIO_DEMO_MODE = '1';
+    setOrbiaEnv('DEMO_MODE', '1');
     expect(isGitHubConnectEnabled()).toBe(false);
     const res = await app.inject({ method: 'GET', url: GITHUB_CONNECT_START_PATH, headers: { cookie: userCookie } });
     expect(resultOf(res.headers.location)).toBe('demo');

@@ -19,7 +19,7 @@
     "showSource": "Показати вихідний код",
     "replace": "Замінити…"
   },
-  "partial": "Працює частково: {{what}} у Folio недоступні.",
+  "partial": "Працює частково: {{what}} у Orbia недоступні.",
   "capability": {
     "claude": "виклики Claude",
     "network": "мережеві запити",
@@ -61,7 +61,7 @@
       "label": "HTML",
       "placeholder": "<!doctype html>…"
     },
-    "mcpHint": "У Claude чи Cursor з підключеним Folio MCP скажіть «опублікуй цей артефакт у Folio».",
+    "mcpHint": "У Claude чи Cursor з підключеним Orbia MCP скажіть «опублікуй цей артефакт у Orbia».",
     "create": "Імпортувати",
     "creating": "Імпорт…",
     "replace": "Замінити",
@@ -71,11 +71,11 @@
     "replaced": "Артефакт замінено",
     "nothingToImport": "Спершу додайте посилання, файл або HTML.",
     "useMcp": {
-      "title": "Folio не завантажує сторінки claude.ai чи Cursor",
+      "title": "Orbia не завантажує сторінки claude.ai чи Cursor",
       "body": "Умови Anthropic не дозволяють копіювати спільні артефакти. Є два шляхи:",
       "optionEmbed": "У Claude відкрийте артефакт, оберіть Поділитися → Get embed code і вставте код на вкладці «Посилання».",
-      "optionMcp": "У Claude чи Cursor з підключеним Folio MCP попросіть:",
-      "prompt": "Опублікуй цей артефакт у Folio",
+      "optionMcp": "У Claude чи Cursor з підключеним Orbia MCP попросіть:",
+      "prompt": "Опублікуй цей артефакт у Orbia",
       "copy": "Копіювати запит",
       "copied": "Скопійовано"
     },

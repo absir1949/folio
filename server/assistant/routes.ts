@@ -98,7 +98,7 @@ const ndjsonHeaders = {
 } as const;
 
 /** The one answer to "no key anywhere" for a run start / model change; generic because the key can come from several places. */
-const NO_KEY_MESSAGE = 'No Folio AI key is configured — add your own key in account settings or ask an administrator';
+const NO_KEY_MESSAGE = 'No Orbia AI key is configured — add your own key in account settings or ask an administrator';
 
 /** `?space=<slug>` on the settings routes: optional, trimmed, bounded. */
 const keySpaceQuerySchema = z.object({ space: z.string().trim().max(200).optional() });
@@ -458,7 +458,7 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
     const user = request.authUser!;
     // The instance policy: an admin who switched personal keys off means the shared key is the only one in use, so a new personal key could never be used.
     if (!(await sharedKeys.getPersonalKeysAllowed())) throw forbidden('Personal AI keys are disabled on this instance');
-    if (!hasSecretConfigured()) throw conflict('FOLIO_SECRET is not configured on this server — Cursor API keys cannot be stored securely.');
+    if (!hasSecretConfigured()) throw conflict('ORBIA_SECRET is not configured on this server — Cursor API keys cannot be stored securely.');
     if (!cursorRuntimeAvailable()) throw new HttpError(503, 'Cursor SDK requires Node.js 22.13 or newer');
     const body = parseBody(saveAssistantKeyBodySchema, request.body);
     let identity: Awaited<ReturnType<typeof verifyCursorApiKey>>;
@@ -516,7 +516,7 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
     session.requireCookieAuth(request);
     const user = request.authUser!;
     if (!(await sharedKeys.getPersonalKeysAllowed())) throw forbidden('Personal AI keys are disabled on this instance');
-    if (!hasSecretConfigured()) throw conflict('FOLIO_SECRET is not configured on this server — the sign-in cannot be stored securely.');
+    if (!hasSecretConfigured()) throw conflict('ORBIA_SECRET is not configured on this server — the sign-in cannot be stored securely.');
     if (!codexRuntimeAvailable()) throw new HttpError(503, 'Codex is not available on this server');
     try {
       return await startCodexLogin(user.id, {

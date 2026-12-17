@@ -44,7 +44,7 @@ leaves out what the channel may not be meant to see:
 
 What Folio stores for a connected person: the chat user id and display name,
 the workspace or tenant id, and the OAuth tokens of the connection, encrypted
-with `FOLIO_SECRET`. For a Slack message posted before its author connected,
+with `ORBIA_SECRET`. For a Slack message posted before its author connected,
 Folio keeps the channel, message timestamp and Folio links for 30 minutes so it
 can add the preview later. Message text is never stored.
 
@@ -58,7 +58,7 @@ itself (its refresh token expires) and the person is asked to connect again.
 
 - `PUBLIC_URL` set to an `https://` address that Slack and Microsoft can reach
   from the internet. Previews and connections are built from it.
-- `FOLIO_SECRET` set (it always is with the bundled compose file).
+- `ORBIA_SECRET` set (it always is with the bundled compose file).
 - For Slack: permission to create an app in the workspace and install it.
 - For Teams: an Azure subscription to register a bot, and a Microsoft 365
   administrator who uploads the Teams app to the organization's catalog.
@@ -79,11 +79,11 @@ One workspace per Folio instance (a single bot token).
    choose the workspace and paste the manifest.
 3. In the app's **Basic Information**, copy the **Signing Secret**, the
    **Client ID** and the **Client Secret**. Set them as
-   `FOLIO_SLACK_SIGNING_SECRET`, `FOLIO_SLACK_CLIENT_ID` and
-   `FOLIO_SLACK_CLIENT_SECRET`.
+   `ORBIA_SLACK_SIGNING_SECRET`, `ORBIA_SLACK_CLIENT_ID` and
+   `ORBIA_SLACK_CLIENT_SECRET`.
 4. **OAuth & Permissions → Install to Workspace**, then copy the **Bot User
-   OAuth Token** (`xoxb-…`) into `FOLIO_SLACK_BOT_TOKEN`. Optionally set
-   `FOLIO_SLACK_TEAM_ID` (the workspace id, `T…`) so that only members of that
+   OAuth Token** (`xoxb-…`) into `ORBIA_SLACK_BOT_TOKEN`. Optionally set
+   `ORBIA_SLACK_TEAM_ID` (the workspace id, `T…`) so that only members of that
    workspace can connect.
 5. Restart Folio. The Chat integrations page now says **Configured**.
 6. Back in the Slack app settings, open **Event Subscriptions** and let Slack
@@ -132,10 +132,10 @@ connecting is the Slack user who shared the link.
 
 | Setting | What it is |
 |---|---|
-| `FOLIO_SLACK_SIGNING_SECRET` | Basic Information → Signing Secret. Every request from Slack is checked with it. |
-| `FOLIO_SLACK_BOT_TOKEN` | OAuth & Permissions → Bot User OAuth Token (`xoxb-…`). |
-| `FOLIO_SLACK_CLIENT_ID`, `FOLIO_SLACK_CLIENT_SECRET` | Basic Information → App Credentials. Used for Sign in with Slack. |
-| `FOLIO_SLACK_TEAM_ID` | Optional. Only this workspace may connect. |
+| `ORBIA_SLACK_SIGNING_SECRET` | Basic Information → Signing Secret. Every request from Slack is checked with it. |
+| `ORBIA_SLACK_BOT_TOKEN` | OAuth & Permissions → Bot User OAuth Token (`xoxb-…`). |
+| `ORBIA_SLACK_CLIENT_ID`, `ORBIA_SLACK_CLIENT_SECRET` | Basic Information → App Credentials. Used for Sign in with Slack. |
+| `ORBIA_SLACK_TEAM_ID` | Optional. Only this workspace may connect. |
 
 ## Microsoft Teams
 
@@ -148,10 +148,10 @@ Single tenant: one Microsoft Entra tenant per Folio instance.
    `<PUBLIC_URL>/api/integrations/teams/messages`. Copy the **Microsoft App ID**
    and the **App Tenant ID**.
 3. In **Channels**, add **Microsoft Teams**.
-4. Set `FOLIO_TEAMS_APP_ID` and `FOLIO_TEAMS_TENANT_ID` and restart Folio.
+4. Set `ORBIA_TEAMS_APP_ID` and `ORBIA_TEAMS_TENANT_ID` and restart Folio.
    Previews alone do not need the app password: Folio answers Teams in the same
    request. Connecting a person's Folio account does: create a client secret
-   (**Manage Password**) and set it as `FOLIO_TEAMS_APP_PASSWORD`. Without it,
+   (**Manage Password**) and set it as `ORBIA_TEAMS_APP_PASSWORD`. Without it,
    "Connect Folio" refuses. In Microsoft Entra, open the bot's **App
    registration → Authentication → Add a platform → Web** and add the redirect
    URI `<PUBLIC_URL>/api/integrations/teams/connect/callback`. The delegated
@@ -167,9 +167,9 @@ Single tenant: one Microsoft Entra tenant per Folio instance.
 
 | Setting | What it is |
 |---|---|
-| `FOLIO_TEAMS_APP_ID` | Azure Bot → Configuration → Microsoft App ID. Requests from Teams must be addressed to it. |
-| `FOLIO_TEAMS_TENANT_ID` | Azure Bot → Configuration → App Tenant ID. Requests from any other tenant are refused. |
-| `FOLIO_TEAMS_APP_PASSWORD` | Client secret of the app registration. Required to connect accounts (Folio signs the person in with Microsoft and checks it is the same Teams user); not used by previews. |
+| `ORBIA_TEAMS_APP_ID` | Azure Bot → Configuration → Microsoft App ID. Requests from Teams must be addressed to it. |
+| `ORBIA_TEAMS_TENANT_ID` | Azure Bot → Configuration → App Tenant ID. Requests from any other tenant are refused. |
+| `ORBIA_TEAMS_APP_PASSWORD` | Client secret of the app registration. Required to connect accounts (Folio signs the person in with Microsoft and checks it is the same Teams user); not used by previews. |
 
 Every request from Teams carries a token signed by the Bot Framework; Folio
 checks its signature against Microsoft's published keys, its issuer, that it is

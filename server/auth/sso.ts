@@ -1,3 +1,4 @@
+import { orbiaEnv } from '../env.js';
 /**
  * What OpenID Connect (oidc.ts) and SAML 2.0 (saml.ts) sign-in share (docs/AUTH.md): who gets in once the
  * provider's answer is validated, the audit trail, the session, the error redirect, the signed flow cookie and the
@@ -270,7 +271,7 @@ export async function publicProviders(): Promise<SsoProviderPublic[]> {
 
 const processKeys = new Map<string, Buffer>();
 function flowKey(purpose: string): Buffer {
-  const secret = process.env.FOLIO_SECRET;
+  const secret = orbiaEnv('SECRET');
   if (secret) return createHash('sha256').update(`${purpose}:${secret}`).digest();
   // Without FOLIO_SECRET a per-process key: a restart only invalidates sign-ins that are in flight.
   let key = processKeys.get(purpose);
@@ -321,7 +322,7 @@ function escapeHtml(s: string): string {
 export async function testPopupLanguage(request: FastifyRequest, adminId?: string): Promise<string> {
   let preferred: string | null | undefined;
   try {
-    const user = adminId ? await store.findStoredUserById(adminId) : await session.userForToken(request.cookies?.[session.SESSION_COOKIE_NAME]);
+    const user = adminId ? await store.findStoredUserById(adminId) : await session.userForToken(session.sessionCookieToken(request.cookies));
     preferred = user?.lang;
   } catch {
     preferred = undefined;

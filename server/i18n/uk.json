@@ -42,7 +42,7 @@
   "chat.denied": "Підключення скасовано.",
   "chat.failed": "Під час підключення щось пішло не так. Почніть знову з чат-застосунку.",
   "chat.teamsPasteAgain": "Щоб підключити Orbia до Teams, вставте посилання на Orbia в повідомлення Teams і натисніть «Connect Orbia» на прев'ю.",
-  "chat.teamsNoSecret": "Підключення Teams на цьому екземплярі Orbia не завершено: адміністратор має задати FOLIO_TEAMS_APP_PASSWORD (клієнтський секрет реєстрації застосунку Teams у Microsoft Entra).",
+  "chat.teamsNoSecret": "Підключення Teams на цьому екземплярі Orbia не завершено: адміністратор має задати ORBIA_TEAMS_APP_PASSWORD (клієнтський секрет реєстрації застосунку Teams у Microsoft Entra).",
   "chat.teamsLinking": "Користувача Teams {name} буде підключено до вашого облікового запису Orbia. Якщо це не ви, закрийте вкладку.",
   "chat.teamsContinue": "Перейти до Orbia",
   "chat.teamsWrongUser": "Ви увійшли в Microsoft як інша людина, ніж користувач Teams, для якого створено це посилання. Відкрийте посилання зі свого Teams.",

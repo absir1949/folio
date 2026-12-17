@@ -23,13 +23,13 @@ services:
     environment:
       NODE_ENV: production
       PORT: 4870
-      DATABASE_URL: postgresql://folio:${APP_FOLIOWIKI_POSTGRES_PASSWORD}@foliowiki_postgres_1:5432/folio
+      DATABASE_URL: postgresql://orbia:${APP_FOLIOWIKI_POSTGRES_PASSWORD}@foliowiki_postgres_1:5432/orbia
       REDIS_URL: redis://foliowiki_redis_1:6379
       # Must be the http address people open: with NODE_ENV=production Folio marks the
       # session cookie Secure unless PUBLIC_URL is an explicit http:// URL.
       PUBLIC_URL: http://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
       ASSET_BACKEND: local
-      FOLIO_SECRET: ${APP_FOLIOWIKI_SECRET}
+      ORBIA_SECRET: ${APP_FOLIOWIKI_SECRET}
       CURSOR_AGENT_WORKSPACE_ROOT: /app/data/assistant/workspaces
       CURSOR_AGENT_STATE_DIR: /app/data/assistant/state
     volumes:
@@ -51,13 +51,13 @@ services:
     restart: on-failure
     stop_grace_period: 1m
     environment:
-      POSTGRES_USER: folio
+      POSTGRES_USER: orbia
       POSTGRES_PASSWORD: ${APP_FOLIOWIKI_POSTGRES_PASSWORD}
-      POSTGRES_DB: folio
+      POSTGRES_DB: orbia
     volumes:
       - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U folio -d folio"]
+      test: ["CMD-SHELL", "pg_isready -U orbia -d orbia"]
       interval: 5s
       timeout: 5s
       retries: 20

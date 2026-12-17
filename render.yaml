@@ -25,7 +25,7 @@ services:
         value: local
       # Encrypts saved git tokens and personal AI keys. Generated once; never
       # change it afterwards.
-      - key: FOLIO_SECRET
+      - key: ORBIA_SECRET
         generateValue: true
       - key: DATABASE_URL
         fromDatabase:

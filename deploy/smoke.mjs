@@ -1,3 +1,4 @@
+import { orbiaEnv } from '../server/env.js';
 #!/usr/bin/env node
 // Checks a fresh Folio instance end to end: health, first-account setup, a
 // space, a page, and a real-time (WebSocket) connection to that page.
@@ -10,7 +11,7 @@ import crypto from 'node:crypto';
 import http from 'node:http';
 import https from 'node:https';
 
-const base = (process.argv[2] ?? process.env.FOLIO_URL ?? 'http://localhost:4870').replace(/\/$/, '');
+const base = (process.argv[2] ?? orbiaEnv('URL') ?? 'http://localhost:4870').replace(/\/$/, '');
 const email = `smoke-${crypto.randomBytes(3).toString('hex')}@example.com`;
 const password = crypto.randomBytes(12).toString('hex');
 let cookie = '';

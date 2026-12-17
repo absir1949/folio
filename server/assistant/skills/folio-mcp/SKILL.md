@@ -17,8 +17,8 @@ audit of the current user of the session, without a separate token.
 
 1. Find the entity: `search_pages` or `list_tree` — do not guess the `id` of
    a page.
-2. Read it: `read_page` (a document/board) or `folio_table_schema` +
-   `folio_table_query` (a table) — before any edit.
+2. Read it: `read_page` (a document/board) or `orbia_table_schema` +
+   `orbia_table_query` (a table) — before any edit.
 3. Change as little as possible: a pinpoint edit, not a rewrite of the whole
    body from scratch, unless exactly that was asked for.
 4. Re-read after the write and only then confirm the success to the user.
@@ -27,10 +27,10 @@ audit of the current user of the session, without a separate token.
 
 | Tool | Purpose |
 |---|---|
-| `resolve_folio_url` | A Folio link (`/s/<space>`, `/s/<space>/p/<id>`, `/s/<space>/d/<dir>`) → a particular page (`id`, `path`, `parentPathForChildren`). `/s/<space>` without `/p/` = the home page of the space (`index.md`), NOT "the whole space". Call it first if the message contains a link |
+| `resolve_orbia_url` | A Folio link (`/s/<space>`, `/s/<space>/p/<id>`, `/s/<space>/d/<dir>`) → a particular page (`id`, `path`, `parentPathForChildren`). `/s/<space>` without `/p/` = the home page of the space (`index.md`), NOT "the whole space". Call it first if the message contains a link |
 | `list_spaces` | The spaces available to the user: slug, name, number of pages, role |
 | `list_tree` | The full page tree of one space: id, title, kind, path, order |
-| `read_page` | One page by `id`: metadata + the full markdown body (doc), the scene (board), the definition and `etag` (form), the YAML (base), a readable outline (Obsidian canvas), `artifact` (manifest, file list) + `entryHtml` (the entry page's HTML, cut at 60 000 characters, `entryTruncated`) for an artifact; for a table — a note to use `folio_table_schema` |
+| `read_page` | One page by `id`: metadata + the full markdown body (doc), the scene (board), the definition and `etag` (form), the YAML (base), a readable outline (Obsidian canvas), `artifact` (manifest, file list) + `entryHtml` (the entry page's HTML, cut at 60 000 characters, `entryTruncated`) for an artifact; for a table — a note to use `orbia_table_schema` |
 | `search_pages` | Full-text search, optionally within one space |
 | `get_backlinks` | The links into the given page: the source page plus the line with the link (`context`) |
 | `get_page_metadata` | One page's outline (headings with anchors), `^block` ids, tags, properties (front matter) and outgoing links with their kind (page / asset / external / unresolved) |
@@ -44,9 +44,9 @@ audit of the current user of the session, without a separate token.
 | `check_page_writing_rules` | The space's writing rules (`.agent/writing-rules.md`) plus the text of one page (`page`): `hasRules`, `rules.markdown`, `page.markdown`. Judge the page against each rule; per violation give the rule, the exact fragment and a rewrite. Reads only |
 | `page_history` | The git commit history of a page: sha/author/date/message |
 | `page_at_sha` | The content of a page at the given commit (a sha from `page_history`) |
-| `folio_table_list` | The data tables of one space or of all available ones |
-| `folio_table_schema` | The real columns, their types/options, the views (id, name, filter, sort), the number of rows |
-| `folio_table_query` | The rows of a table with a filter/sort/search/limit |
+| `orbia_table_list` | The data tables of one space or of all available ones |
+| `orbia_table_schema` | The real columns, their types/options, the views (id, name, filter, sort), the number of rows |
+| `orbia_table_query` | The rows of a table with a filter/sort/search/limit |
 
 ## Built-in assistant tool (not an MCP tool; ASK and AGENT)
 
@@ -66,18 +66,18 @@ audit of the current user of the session, without a separate token.
 | `create_template` | A new document template in `_templates/` (`space`, `title`, optional `description`, `markdown` with `{{date}}`/`{{author}}`/`{{title}}`). To make a template of an existing page use `save_page_as_template` |
 | `create_board` | Create an Excalidraw board from the `sketch` DSL (or a full `scene`) — see the `folio-boards` skill |
 | `update_board` | Overwrite the scene of an existing board — `sketch` or `scene` |
-| `folio_table_create` | Create a data table with an explicit schema of columns |
-| `folio_table_add_column` | Add a column (the type, the options for select/status; a status column without options gets the status preset) |
-| `folio_table_update_column` | Change a column: rename, type (values are converted, the answer counts what was cleared), hint, options (the whole list), … |
-| `folio_table_delete_column` | Delete a column and its values. Ask first |
-| `folio_table_save_view` | Create a view (tab) of a table — `name`, `filter`, `sort`, `hiddenColumns`, `columnOrder` — or change one (`viewId`) |
-| `folio_table_delete_view` | Delete a view (not the last one) |
+| `orbia_table_create` | Create a data table with an explicit schema of columns |
+| `orbia_table_add_column` | Add a column (the type, the options for select/status; a status column without options gets the status preset) |
+| `orbia_table_update_column` | Change a column: rename, type (values are converted, the answer counts what was cleared), hint, options (the whole list), … |
+| `orbia_table_delete_column` | Delete a column and its values. Ask first |
+| `orbia_table_save_view` | Create a view (tab) of a table — `name`, `filter`, `sort`, `hiddenColumns`, `columnOrder` — or change one (`viewId`) |
+| `orbia_table_delete_view` | Delete a view (not the last one) |
 | `create_form` | Create a form: `title`, `fields` (label, type, required, help, options); a new paired table is created, or `table` = an existing table id. See the `folio-forms` skill |
 | `update_form` | Change a form: settings and/or the whole ordered `fields` list (keep `columnId` of the fields that stay); `etag` from `read_page` |
 | `convert_canvas_to_board` | Make a new editable board from an Obsidian canvas (the canvas stays as it is) |
-| `folio_table_insert` | Add rows |
-| `folio_table_update` | Change values in cells — by `rowId` or by a filter (then `limit` is mandatory) |
-| `folio_table_delete` | Delete rows by `rowId` |
+| `orbia_table_insert` | Add rows |
+| `orbia_table_update` | Change values in cells — by `rowId` or by a filter (then `limit` is mandatory) |
+| `orbia_table_delete` | Delete rows by `rowId` |
 | `rename_tag` | Rename a tag across a space (`from`, `to`): `#tag` in bodies, `tags:`/`labels:` in front matter, tags of tables/boards/files; children follow; pages the user cannot edit are skipped and counted. One commit. Ask first: it touches many pages |
 | `set_page_properties` | Set a page's properties (front matter) for any page kind. `properties` is the whole map by default (omitted keys are removed); with `merge: true` only the given keys change and `null` removes one — prefer `merge: true` to set one key. Optional `etag` from a previous call; a conflict error carries the current etag |
 | `publish_artifact` | Publish an interactive page (kind `artifact`): a new one under `parentPath` of `space`, or replace one by `id` with the WHOLE new content. ONE self-contained HTML in `html` (data inlined, scripts only from the CDN allowlist), or `text` (`svg`/`markdown`/`mermaid`), `files`, `sourceCode`. No `url`/`embedCode` in this chat. Rules and example: the `folio-artifacts` skill |
@@ -89,7 +89,7 @@ audit of the current user of the session, without a separate token.
 |---|---|---|
 | Document | `create_page` | `update_page`, `set_page_properties` |
 | Board | `create_board`, `convert_canvas_to_board` | `update_board`, `board_ops` |
-| Data table | `folio_table_create` (or `create_page` `kind: 'table'`) | rows: `folio_table_insert`/`update`/`delete`; columns: `folio_table_add_column`/`update_column`/`delete_column`; views: `folio_table_save_view`/`delete_view` |
+| Data table | `orbia_table_create` (or `create_page` `kind: 'table'`) | rows: `orbia_table_insert`/`update`/`delete`; columns: `orbia_table_add_column`/`update_column`/`delete_column`; views: `orbia_table_save_view`/`delete_view` |
 | Form | `create_form` | `update_form`; its answers are rows of the paired table |
 | Base | `save_base` (`path`) | `save_base` (`id`); values: `set_page_properties` on the row's page |
 | Artifact (interactive HTML page) | `publish_artifact` | `publish_artifact` with its `id` (replaced whole), `set_page_properties` |
@@ -144,7 +144,7 @@ A template is a page under the space's `_templates/` folder; `list_tree` and
   `title` argument then only names the file) — check `title` in the reply.
   To change the text of an existing page, call `update_page`.
 - **`update_page` works for documents only.** For a table — only
-  `folio_table_*`; a board — `update_board`/`board_ops`; a form —
+  `orbia_table_*`; a board — `update_board`/`board_ops`; a form —
   `update_form`; a base — `save_base`; an artifact — `publish_artifact`
   with its `id`.
 - **A form's fields are columns of its paired table.** `update_form` takes
@@ -154,12 +154,12 @@ A template is a page under the space's `_templates/` folder; `list_tree` and
 - **The git commit is delayed** by about 90 seconds of silence in the
   space: right after a write `page_history` can look empty — that is
   expected.
-- **Before changing a table always call `folio_table_schema` first.** The
+- **Before changing a table always call `orbia_table_schema` first.** The
   ids of columns, the types and the allowed values of `select`/`status`
   cannot be guessed reliably from the name of a column or from earlier
   experience with a "similar" table.
 - **A bulk update of a table by a filter requires `limit`** — it is a
-  deliberate safeguard against an unlimited group edit; `folio_table_update`
+  deliberate safeguard against an unlimited group edit; `orbia_table_update`
   without `rowId` and without `limit` with a filter returns an error.
 - The title of a page is the first H1 of the body, not a separate field: to
   rename a page, change the H1 through `update_page`, do not look for a

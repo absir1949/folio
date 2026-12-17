@@ -6,13 +6,14 @@
  */
 import type { ChatPlatform } from '../../../shared/contracts.js';
 import { hasSecretConfigured } from '../../secretCrypto.js';
-import { loadEnv } from '../../env.js';
+import { loadEnv, orbiaEnv } from '../../env.js';
 
 export type { ChatPlatform };
 
 function env(name: string): string {
   loadEnv();
-  return (process.env[name] ?? '').trim();
+  const prefixed = /^(?:ORBIA_|FOLIO_)(.*)$/.exec(name);
+  return ((prefixed ? orbiaEnv(prefixed[1]) : process.env[name]) ?? '').trim();
 }
 
 export interface SlackConfig {
@@ -65,20 +66,20 @@ export function chatEnvPresence(): Record<ChatPlatform, Record<string, boolean>>
   const has = (name: string) => env(name) !== '';
   return {
     slack: {
-      FOLIO_SLACK_SIGNING_SECRET: has('FOLIO_SLACK_SIGNING_SECRET'),
-      FOLIO_SLACK_BOT_TOKEN: has('FOLIO_SLACK_BOT_TOKEN'),
-      FOLIO_SLACK_CLIENT_ID: has('FOLIO_SLACK_CLIENT_ID'),
-      FOLIO_SLACK_CLIENT_SECRET: has('FOLIO_SLACK_CLIENT_SECRET'),
-      FOLIO_SLACK_TEAM_ID: has('FOLIO_SLACK_TEAM_ID'),
-      FOLIO_SECRET: hasSecretConfigured(),
+      ORBIA_SLACK_SIGNING_SECRET: has('ORBIA_SLACK_SIGNING_SECRET'),
+      ORBIA_SLACK_BOT_TOKEN: has('ORBIA_SLACK_BOT_TOKEN'),
+      ORBIA_SLACK_CLIENT_ID: has('ORBIA_SLACK_CLIENT_ID'),
+      ORBIA_SLACK_CLIENT_SECRET: has('ORBIA_SLACK_CLIENT_SECRET'),
+      ORBIA_SLACK_TEAM_ID: has('ORBIA_SLACK_TEAM_ID'),
+      ORBIA_SECRET: hasSecretConfigured(),
     },
     teams: {
-      FOLIO_TEAMS_APP_ID: has('FOLIO_TEAMS_APP_ID'),
-      FOLIO_TEAMS_TENANT_ID: has('FOLIO_TEAMS_TENANT_ID'),
-      FOLIO_TEAMS_SSO_APP_ID: has('FOLIO_TEAMS_SSO_APP_ID'),
-      FOLIO_TEAMS_CATALOG_APP_ID: has('FOLIO_TEAMS_CATALOG_APP_ID'),
-      FOLIO_TEAMS_APP_PASSWORD: has('FOLIO_TEAMS_APP_PASSWORD'),
-      FOLIO_SECRET: hasSecretConfigured(),
+      ORBIA_TEAMS_APP_ID: has('ORBIA_TEAMS_APP_ID'),
+      ORBIA_TEAMS_TENANT_ID: has('ORBIA_TEAMS_TENANT_ID'),
+      ORBIA_TEAMS_SSO_APP_ID: has('ORBIA_TEAMS_SSO_APP_ID'),
+      ORBIA_TEAMS_CATALOG_APP_ID: has('ORBIA_TEAMS_CATALOG_APP_ID'),
+      ORBIA_TEAMS_APP_PASSWORD: has('ORBIA_TEAMS_APP_PASSWORD'),
+      ORBIA_SECRET: hasSecretConfigured(),
     },
   };
 }

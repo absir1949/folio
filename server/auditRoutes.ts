@@ -35,7 +35,7 @@ export function registerAuditRoutes(app: FastifyInstance): void {
     const stamp = new Date().toISOString().slice(0, 10);
     return reply
       .header('Content-Type', 'text/csv; charset=utf-8')
-      .header('Content-Disposition', `attachment; filename="folio-audit-${stamp}.csv"`)
+      .header('Content-Disposition', `attachment; filename="orbia-audit-${stamp}.csv"`)
       .header('Cache-Control', 'no-store')
       .send(stream);
   });

@@ -63,7 +63,7 @@ Tell the user about the warnings. End the answer with the link
 
 ## Order of work
 
-1. Read what the page shows (`read_page`, `folio_table_query`, `search_pages`)
+1. Read what the page shows (`read_page`, `orbia_table_query`, `search_pages`)
    before writing it, so the data in the page is real.
 2. Create it with `publish_artifact` (`space`, `parentPath` from the current
    context unless the user said otherwise).

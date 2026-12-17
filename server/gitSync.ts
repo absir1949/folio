@@ -34,7 +34,7 @@ import type { GitConflictChoice, PageAtShaResponse, PageHistoryEntry, SpaceGitCo
 // loading — never at this module's own top level.
 import * as collab from './collab.js';
 
-const FOLIO_IDENTITY: GitIdentity = { name: 'Folio', email: 'folio@instance' };
+const ORBIA_IDENTITY: GitIdentity = { name: 'Orbia', email: 'orbia@instance' };
 const QUIET_PERIOD_MS = 90_000;
 const FETCH_INTERVAL_MS = 3 * 60_000;
 
@@ -47,7 +47,7 @@ export function recordEditor(space: string, identity: GitIdentity): void {
 }
 /** Best-effort commit author for a space: the last known editor, else the instance identity. */
 export function authorFor(space: string): GitIdentity {
-  return lastEditor.get(space) ?? FOLIO_IDENTITY;
+  return lastEditor.get(space) ?? ORBIA_IDENTITY;
 }
 
 // --- quiet-period auto-commit --------------------------------------------

@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv } from '../env.js';
 /**
  * SCIM 2.0 provisioning end to end over HTTP (Fastify inject, real per-run PG schema): the request sequences Okta
  * and Entra ID send, token authentication and scoping, malformed payloads, the last-admin guards, JIT vs SCIM,
@@ -610,7 +611,7 @@ describe('SCIM 2.0 provisioning (real PG, HTTP)', () => {
 
   it('rate-limits a token (429 with Retry-After)', async () => {
     __resetRateLimitsForTests();
-    process.env.FOLIO_SCIM_RATE_PER_MINUTE = '3';
+    setOrbiaEnv('SCIM_RATE_PER_MINUTE', '3');
     try {
       for (let i = 0; i < 3; i++) expect((await scim('GET', '/Users?count=0', oktaToken)).status).toBe(200);
       const limited = await scim('GET', '/Users?count=0', oktaToken);
@@ -618,7 +619,7 @@ describe('SCIM 2.0 provisioning (real PG, HTTP)', () => {
       expect(limited.headers['retry-after']).toBeDefined();
       expect(limited.body).toMatchObject({ schemas: [ERROR], status: '429' });
     } finally {
-      delete process.env.FOLIO_SCIM_RATE_PER_MINUTE;
+      deleteOrbiaEnv('SCIM_RATE_PER_MINUTE');
       __resetRateLimitsForTests();
     }
   });

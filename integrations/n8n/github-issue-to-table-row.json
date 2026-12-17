@@ -99,7 +99,7 @@
       ],
       "id": "9ab9715b-0516-46a5-81e0-4455e6888cb7",
       "name": "Map issue to a row",
-      "notes": "tablePageId is the id of your Folio table page (find it with folio_table_list). The other names are column ids of that table; see README.md in this folder for the table to create.",
+      "notes": "tablePageId is the id of your Folio table page (find it with orbia_table_list). The other names are column ids of that table; see README.md in this folder for the table to create.",
       "notesInFlow": false
     },
     {
@@ -109,7 +109,7 @@
         "authentication": "bearerAuth",
         "tool": {
           "__rl": true,
-          "value": "folio_table_insert",
+          "value": "orbia_table_insert",
           "mode": "id"
         },
         "inputMode": "json",

@@ -36,3 +36,40 @@ export function loadEnv(): void {
     if (key && process.env[key] === undefined) process.env[key] = value;
   }
 }
+
+/**
+ * Read `ORBIA_<name>`. When that variable is absent, read `FOLIO_<name>`.
+ * An empty string is a real value and blocks the legacy variable.
+ */
+export function orbiaEnv(name: string): string | undefined {
+  const modern = `ORBIA_${name}`;
+  if (process.env[modern] !== undefined) return process.env[modern];
+  return process.env[`FOLIO_${name}`];
+}
+
+/** Set the current name and drop the legacy one so a later read cannot see a stale FOLIO_* value. */
+export function setOrbiaEnv(name: string, value: string): void {
+  process.env[`ORBIA_${name}`] = value;
+  delete process.env[`FOLIO_${name}`];
+}
+
+export function deleteOrbiaEnv(name: string): void {
+  delete process.env[`ORBIA_${name}`];
+  delete process.env[`FOLIO_${name}`];
+}
+
+/** Put back a value read from orbiaEnv. An absent value clears both spellings. */
+export function restoreOrbiaEnv(name: string, value: string | undefined): void {
+  if (value === undefined) deleteOrbiaEnv(name);
+  else setOrbiaEnv(name, value);
+}
+
+/**
+ * Read `name`. A name that starts with `ORBIA_` or `FOLIO_` goes through
+ * orbiaEnv, so either spelling works and `ORBIA_` wins, including when it is empty.
+ */
+export function readEnv(name: string): string | undefined {
+  const prefixed = /^(?:ORBIA_|FOLIO_)(.*)$/.exec(name);
+  if (prefixed) return orbiaEnv(prefixed[1]);
+  return process.env[name];
+}

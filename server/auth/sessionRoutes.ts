@@ -32,7 +32,7 @@ export function registerSessionRoutes(app: FastifyInstance): void {
 
   app.get('/api/me/sessions', async (request): Promise<{ sessions: SessionInfo[] }> => {
     session.requireCookieAuth(request);
-    return { sessions: await store.listActiveSessions(request.authUser!.id, request.cookies?.[session.SESSION_COOKIE_NAME]) };
+    return { sessions: await store.listActiveSessions(request.authUser!.id, session.sessionCookieToken(request.cookies)) };
   });
 
   app.delete('/api/me/sessions/:id', async (request, reply) => {
@@ -40,7 +40,7 @@ export function registerSessionRoutes(app: FastifyInstance): void {
     assertNotDemo('Signing out a device');
     const { id } = request.params as { id: string };
     const user = request.authUser!;
-    const sessions = await store.listActiveSessions(user.id, request.cookies?.[session.SESSION_COOKIE_NAME]);
+    const sessions = await store.listActiveSessions(user.id, session.sessionCookieToken(request.cookies));
     const target = sessions.find((s) => s.id === id);
     if (!target || !(await store.revokeSessionById(user.id, id))) throw new HttpError(404, 'session not found');
     recordAudit(user.id, 'session.revoke', user.id, { sessionId: id, self: true, current: target.current });
@@ -53,7 +53,7 @@ export function registerSessionRoutes(app: FastifyInstance): void {
     session.requireCookieAuth(request);
     assertNotDemo('Signing out other devices');
     const user = request.authUser!;
-    const revoked = await store.revokeSessionsForUser(user.id, request.cookies?.[session.SESSION_COOKIE_NAME]);
+    const revoked = await store.revokeSessionsForUser(user.id, session.sessionCookieToken(request.cookies));
     if (revoked > 0) recordAudit(user.id, 'session.revoke_all', user.id, { count: revoked, scope: 'others', self: true });
     return { revoked };
   });
@@ -66,7 +66,7 @@ export function registerSessionRoutes(app: FastifyInstance): void {
     const { id } = request.params as { id: string };
     await requireTargetPerson(id);
     // `current` is meaningless for someone else's list (it would mark the admin's own row only when looking at themselves).
-    return { sessions: await store.listActiveSessions(id, id === request.authUser!.id ? request.cookies?.[session.SESSION_COOKIE_NAME] : undefined) };
+    return { sessions: await store.listActiveSessions(id, id === request.authUser!.id ? session.sessionCookieToken(request.cookies) : undefined) };
   });
 
   app.delete('/api/users/:id/sessions/:sessionId', async (request) => {

@@ -69,7 +69,7 @@
         "authentication": "bearerAuth",
         "tool": {
           "__rl": true,
-          "value": "folio_table_query",
+          "value": "orbia_table_query",
           "mode": "id"
         },
         "inputMode": "json",

@@ -1,6 +1,7 @@
+import { loadEnv, orbiaEnv } from './env.js';
 /**
  * Round 11: app-level encryption for git_credentials.token_enc (a saved
- * GitLab/GitHub PAT), keyed by the FOLIO_SECRET env var. AES-256-GCM: a
+ * GitLab/GitHub PAT), keyed by ORBIA_SECRET (FOLIO_SECRET still works). AES-256-GCM: a
  * random 12-byte IV per encryption (GCM's own recommendation — reusing an IV
  * with the same key breaks its authentication guarantee entirely), the
  * 16-byte auth tag, then the ciphertext, concatenated into one buffer for
@@ -11,17 +12,15 @@
  * pre-formatted 32-byte hex string.
  */
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
-import { loadEnv } from './env.js';
-
 const IV_LENGTH = 12;
 const AUTH_TAG_LENGTH = 16;
 
 /** Throws with a clear, actionable message if FOLIO_SECRET isn't set — callers (userGitCredentials.ts) turn this into a 500, per DEV-PLAN: "if absent, refuse to store". Never silently falls back to a fixed/derived key: that would make every uninitialized deployment share the same effective encryption key. */
 function secretKey(): Buffer {
   loadEnv();
-  const secret = process.env.FOLIO_SECRET;
+  const secret = orbiaEnv('SECRET');
   if (!secret) {
-    throw new Error('FOLIO_SECRET is not set — cannot encrypt/decrypt saved git credentials. Set FOLIO_SECRET in .env (see .env.example).');
+    throw new Error('ORBIA_SECRET is not set — cannot encrypt/decrypt saved git credentials. Set ORBIA_SECRET in .env (see .env.example).');
   }
   return createHash('sha256').update(secret, 'utf8').digest();
 }
@@ -46,5 +45,5 @@ export function decryptSecret(stored: Buffer): string {
 /** True iff FOLIO_SECRET is actually set — routes check this to fail fast with a clear 500 instead of an opaque throw from deep inside encryptSecret. */
 export function hasSecretConfigured(): boolean {
   loadEnv();
-  return Boolean(process.env.FOLIO_SECRET);
+  return Boolean(orbiaEnv('SECRET'));
 }

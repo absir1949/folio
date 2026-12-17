@@ -48,7 +48,7 @@ Variables of the `folio` service:
 | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` | Reference variable |
 | `REDIS_URL` | `${{Redis.REDIS_URL}}?family=0` | Reference variable; `?family=0` lets the client reach Redis over Railway's private network, which uses IPv6 |
 | `PUBLIC_URL` | `https://${{RAILWAY_PUBLIC_DOMAIN}}` | Links in invitations and shares; HTTPS-only cookies |
-| `FOLIO_SECRET` | `${{secret(64, "abcdef0123456789")}}` | Generated at deploy time ([template functions](https://docs.railway.com/guides/create#dynamic-variables)); never change it afterwards |
+| `ORBIA_SECRET` | `${{secret(64, "abcdef0123456789")}}` | Generated at deploy time ([template functions](https://docs.railway.com/guides/create#dynamic-variables)); never change it afterwards |
 | `CURSOR_AGENT_WORKSPACE_ROOT` | `/app/data/assistant/workspaces` | Assistant workspaces live on the volume |
 | `CURSOR_AGENT_STATE_DIR` | `/app/data/assistant/state` | Assistant state lives on the volume |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_ALLOWED_DOMAINS` | empty, optional | "Sign in with Google" |
@@ -78,7 +78,7 @@ Railway has [volume backups](https://docs.railway.com/volumes/reference)
 service's backups, or from your machine with the Railway CLI:
 
 ```bash
-railway run --service Postgres sh -c 'pg_dump "$DATABASE_PUBLIC_URL"' > folio-db.sql
+railway run --service Postgres sh -c 'pg_dump "$DATABASE_PUBLIC_URL"' > orbia-db.sql
 ```
 
 (`DATABASE_PUBLIC_URL` exists when the Postgres TCP proxy is enabled.)

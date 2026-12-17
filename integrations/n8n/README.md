@@ -10,8 +10,8 @@ Auth: personal access token (an n8n Bearer Auth credential).
 
 | File | What it does |
 |---|---|
-| `github-issue-to-table-row.json` | A GitHub `issues` webhook arrives, a new issue becomes a row in a Folio table (`folio_table_insert`) |
-| `weekly-summary-page.json` | Every Monday at 9:00 it reads the rows opened in the last 7 days (`folio_table_query`) and creates a "Weekly summary" page (`create_page`) |
+| `github-issue-to-table-row.json` | A GitHub `issues` webhook arrives, a new issue becomes a row in a Folio table (`orbia_table_insert`) |
+| `weekly-summary-page.json` | Every Monday at 9:00 it reads the rows opened in the last 7 days (`orbia_table_query`) and creates a "Weekly summary" page (`create_page`) |
 
 Both use the **MCP Client** node (Streamable HTTP, Bearer authentication). The direction is n8n to Folio. Folio has no webhooks or outgoing events yet, so an edit in Folio cannot start a workflow. To react to changes, poll on a schedule, as the second workflow does.
 
@@ -28,22 +28,22 @@ Both workflows use one table. Create it in Folio (a data table named, for exampl
 | Author | text | `author` |
 | Opened | date | `opened` |
 
-Find the table's page id with the `folio_table_list` tool (or from the page's address) and paste it into the first workflow's "Map issue to a row" node and the second one's "Settings" node. If your table has other columns, call `folio_table_schema` first: column ids and the options of `select` and `status` columns cannot be guessed from names.
+Find the table's page id with the `orbia_table_list` tool (or from the page's address) and paste it into the first workflow's "Map issue to a row" node and the second one's "Settings" node. If your table has other columns, call `orbia_table_schema` first: column ids and the options of `select` and `status` columns cannot be guessed from names.
 
 ## Install
 
 1. In Folio create a token (user menu, **API tokens**). For the weekly summary, `write` is needed to create the page. For a workflow that only reads, `read` is enough. Create the token under a separate Folio user with the editor role in one space, not an administrator's.
-2. In n8n create a credential of type **Bearer Auth** and paste the token. A Header Auth credential with the name `Authorization` and the value `Bearer folio_pat_...` works too.
+2. In n8n create a credential of type **Bearer Auth** and paste the token. A Header Auth credential with the name `Authorization` and the value `Bearer orbia_pat_...` works too.
 3. Import a workflow: **Workflows, Import from file**.
 4. In each **MCP Client** node set the endpoint to your Folio address (it ends in `/mcp`) and choose your credential.
-5. Fill in the placeholders: `PASTE_THE_FOLIO_TABLE_PAGE_ID`, and for the summary also `space` and `parentPath`.
+5. Fill in the placeholders: `PASTE_THE_ORBIA_TABLE_PAGE_ID`, and for the summary also `space` and `parentPath`.
 6. Run the workflow once by hand, then activate it.
 
 n8n must be able to reach Folio. n8n Cloud reaches only a public address. A self-hosted n8n can reach Folio on the same network.
 
 ## An AI agent that reads the wiki
 
-To let an n8n AI Agent answer from your wiki, add the **MCP Client Tool** node to the Tool input of an AI Agent node. Set the endpoint to your Folio address, the transport to HTTP Streamable and authentication to Bearer. Under **Tools to Include** choose **Selected** and pick only what the agent needs: `search_pages` and `read_page` for answers, plus `folio_table_insert` if it should log a row. With **All**, the agent sees every tool, including the ones that write.
+To let an n8n AI Agent answer from your wiki, add the **MCP Client Tool** node to the Tool input of an AI Agent node. Set the endpoint to your Folio address, the transport to HTTP Streamable and authentication to Bearer. Under **Tools to Include** choose **Selected** and pick only what the agent needs: `search_pages` and `read_page` for answers, plus `orbia_table_insert` if it should log a row. With **All**, the agent sees every tool, including the ones that write.
 
 ## Safety
 

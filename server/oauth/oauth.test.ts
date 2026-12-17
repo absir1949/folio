@@ -254,15 +254,15 @@ describe('full flow with the MCP SDK OAuth client', () => {
     const code = new URL(allowed.headers.get('location')!).searchParams.get('code')!;
 
     expect(await auth(provider, { serverUrl: `${base}/mcp`, authorizationCode: code })).toBe('AUTHORIZED');
-    expect(tokens!.access_token).toMatch(/^folio_oat_/);
-    expect(tokens!.refresh_token).toMatch(/^folio_ort_/);
+    expect(tokens!.access_token).toMatch(/^orbia_oat_/);
+    expect(tokens!.refresh_token).toMatch(/^orbia_ort_/);
     expect(tokens!.expires_in).toBe(3600);
 
     // The access token works on /mcp, through a real MCP client.
     const client = await mcpClient(tokens!.access_token);
     const { tools } = await client.listTools();
     expect(tools).toHaveLength(51);
-    expect(client.getInstructions()).toMatch(/Folio is a team wiki/);
+    expect(client.getInstructions()).toMatch(/Orbia is a team wiki/);
     await client.close();
 
     // Refresh through the SDK: new pair, old refresh dead (rotation).

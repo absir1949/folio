@@ -56,7 +56,7 @@ demand and adds a few hundred MB while it runs.
 ## What every kit sets up
 
 - **Secrets are generated**, never shipped as defaults: the database password
-  and `FOLIO_SECRET` (it encrypts saved Git tokens and personal AI keys;
+  and `ORBIA_SECRET` (it encrypts saved Git tokens and personal AI keys;
   never change it afterwards).
 - **`PUBLIC_URL`** is the address people open. Invitation and share links are
   built from it, and it decides whether cookies are HTTPS-only. It must match

@@ -6,84 +6,84 @@
 # file next to this one (see .env.example); docs/INSTALL.md explains each.
 #
 # HTTPS on a server with its own domain:
-#   FOLIO_DOMAIN=wiki.example.com in .env, then
+#   ORBIA_DOMAIN=wiki.example.com in .env, then
 #   docker compose --profile https up -d
 
 # A project name of its own, so this stack never shares containers or volumes
 # with another compose project that happens to live in a folder named "folio".
-name: folio-selfhost
+name: orbia-selfhost
 
 services:
   app:
     build: .
-    image: folio:local
+    image: orbia:local
     restart: unless-stopped
     ports:
-      # Bound to this machine only when FOLIO_BIND=127.0.0.1 (use that behind
+      # Bound to this machine only when ORBIA_BIND=127.0.0.1 (use that behind
       # the bundled HTTPS proxy or your own reverse proxy).
-      - '${FOLIO_BIND:-0.0.0.0}:${FOLIO_PORT:-4870}:4870'
+      - '${ORBIA_BIND:-${FOLIO_BIND:-0.0.0.0}}:${ORBIA_PORT:-${FOLIO_PORT:-4870}}:4870'
     environment:
       NODE_ENV: production
       PORT: '4870'
-      DATABASE_URL: postgresql://folio:${POSTGRES_PASSWORD:-folio}@postgres:5432/folio
+      DATABASE_URL: postgresql://orbia:${POSTGRES_PASSWORD:-folio}@postgres:5432/orbia
       REDIS_URL: redis://redis:6379
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:4870}
       ASSET_BACKEND: local
       # Left empty, a random secret is generated on first start and kept on
       # the data volume (see the command below).
-      FOLIO_SECRET: ${FOLIO_SECRET:-}
+      ORBIA_SECRET: ${ORBIA_SECRET:-${FOLIO_SECRET:-}}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_ALLOWED_DOMAINS: ${GOOGLE_ALLOWED_DOMAINS:-}
       GOOGLE_ENFORCE_SSO: ${GOOGLE_ENFORCE_SSO:-}
       # Single sign-on through an OpenID Connect provider (see docs/INSTALL.md);
-      # empty FOLIO_OIDC_SSO_ISSUER means off.
-      FOLIO_OIDC_SSO_ISSUER: ${FOLIO_OIDC_SSO_ISSUER:-}
-      FOLIO_OIDC_SSO_CLIENT_ID: ${FOLIO_OIDC_SSO_CLIENT_ID:-}
-      FOLIO_OIDC_SSO_CLIENT_SECRET: ${FOLIO_OIDC_SSO_CLIENT_SECRET:-}
-      FOLIO_OIDC_SSO_NAME: ${FOLIO_OIDC_SSO_NAME:-}
-      FOLIO_OIDC_SSO_DOMAINS: ${FOLIO_OIDC_SSO_DOMAINS:-}
-      FOLIO_OIDC_SSO_JIT: ${FOLIO_OIDC_SSO_JIT:-}
-      FOLIO_OIDC_SSO_JIT_SPACES: ${FOLIO_OIDC_SSO_JIT_SPACES:-}
-      FOLIO_OIDC_SSO_ENFORCE: ${FOLIO_OIDC_SSO_ENFORCE:-}
-      FOLIO_OIDC_SSO_SCOPES: ${FOLIO_OIDC_SSO_SCOPES:-}
-      FOLIO_OIDC_SSO_EMAIL_CLAIM: ${FOLIO_OIDC_SSO_EMAIL_CLAIM:-}
-      FOLIO_OIDC_SSO_NAME_CLAIM: ${FOLIO_OIDC_SSO_NAME_CLAIM:-}
-      FOLIO_OIDC_SSO_GROUPS_CLAIM: ${FOLIO_OIDC_SSO_GROUPS_CLAIM:-}
-      FOLIO_OIDC_ALLOW_HTTP: ${FOLIO_OIDC_ALLOW_HTTP:-}
+      # empty ORBIA_OIDC_SSO_ISSUER means off.
+      ORBIA_OIDC_SSO_ISSUER: ${ORBIA_OIDC_SSO_ISSUER:-${FOLIO_OIDC_SSO_ISSUER:-}}
+      ORBIA_OIDC_SSO_CLIENT_ID: ${ORBIA_OIDC_SSO_CLIENT_ID:-${FOLIO_OIDC_SSO_CLIENT_ID:-}}
+      ORBIA_OIDC_SSO_CLIENT_SECRET: ${ORBIA_OIDC_SSO_CLIENT_SECRET:-${FOLIO_OIDC_SSO_CLIENT_SECRET:-}}
+      ORBIA_OIDC_SSO_NAME: ${ORBIA_OIDC_SSO_NAME:-${FOLIO_OIDC_SSO_NAME:-}}
+      ORBIA_OIDC_SSO_DOMAINS: ${ORBIA_OIDC_SSO_DOMAINS:-${FOLIO_OIDC_SSO_DOMAINS:-}}
+      ORBIA_OIDC_SSO_JIT: ${ORBIA_OIDC_SSO_JIT:-${FOLIO_OIDC_SSO_JIT:-}}
+      ORBIA_OIDC_SSO_JIT_SPACES: ${ORBIA_OIDC_SSO_JIT_SPACES:-${FOLIO_OIDC_SSO_JIT_SPACES:-}}
+      ORBIA_OIDC_SSO_ENFORCE: ${ORBIA_OIDC_SSO_ENFORCE:-${FOLIO_OIDC_SSO_ENFORCE:-}}
+      ORBIA_OIDC_SSO_SCOPES: ${ORBIA_OIDC_SSO_SCOPES:-${FOLIO_OIDC_SSO_SCOPES:-}}
+      ORBIA_OIDC_SSO_EMAIL_CLAIM: ${ORBIA_OIDC_SSO_EMAIL_CLAIM:-${FOLIO_OIDC_SSO_EMAIL_CLAIM:-}}
+      ORBIA_OIDC_SSO_NAME_CLAIM: ${ORBIA_OIDC_SSO_NAME_CLAIM:-${FOLIO_OIDC_SSO_NAME_CLAIM:-}}
+      ORBIA_OIDC_SSO_GROUPS_CLAIM: ${ORBIA_OIDC_SSO_GROUPS_CLAIM:-${FOLIO_OIDC_SSO_GROUPS_CLAIM:-}}
+      ORBIA_OIDC_ALLOW_HTTP: ${ORBIA_OIDC_ALLOW_HTTP:-${FOLIO_OIDC_ALLOW_HTTP:-}}
       # Or through a SAML 2.0 IdP with the same slug `sso` (see docs/INSTALL.md); empty
-      # FOLIO_SAML_SSO_METADATA_URL / _METADATA / _SSO_URL means off. Set OIDC or SAML, not both.
-      FOLIO_SAML_SSO_METADATA_URL: ${FOLIO_SAML_SSO_METADATA_URL:-}
-      FOLIO_SAML_SSO_METADATA: ${FOLIO_SAML_SSO_METADATA:-}
-      FOLIO_SAML_SSO_SSO_URL: ${FOLIO_SAML_SSO_SSO_URL:-}
-      FOLIO_SAML_SSO_ENTITY_ID: ${FOLIO_SAML_SSO_ENTITY_ID:-}
-      FOLIO_SAML_SSO_CERT: ${FOLIO_SAML_SSO_CERT:-}
-      FOLIO_SAML_SSO_SP_ENTITY_ID: ${FOLIO_SAML_SSO_SP_ENTITY_ID:-}
-      FOLIO_SAML_SSO_NAMEID_FORMAT: ${FOLIO_SAML_SSO_NAMEID_FORMAT:-}
-      FOLIO_SAML_SSO_EMAIL_AUTHORITATIVE: ${FOLIO_SAML_SSO_EMAIL_AUTHORITATIVE:-}
-      FOLIO_SAML_SSO_ALLOW_IDP_INITIATED: ${FOLIO_SAML_SSO_ALLOW_IDP_INITIATED:-}
-      FOLIO_SAML_SSO_NAME: ${FOLIO_SAML_SSO_NAME:-}
-      FOLIO_SAML_SSO_DOMAINS: ${FOLIO_SAML_SSO_DOMAINS:-}
-      FOLIO_SAML_SSO_JIT: ${FOLIO_SAML_SSO_JIT:-}
-      FOLIO_SAML_SSO_JIT_SPACES: ${FOLIO_SAML_SSO_JIT_SPACES:-}
-      FOLIO_SAML_SSO_ENFORCE: ${FOLIO_SAML_SSO_ENFORCE:-}
-      FOLIO_SAML_SSO_EMAIL_ATTR: ${FOLIO_SAML_SSO_EMAIL_ATTR:-}
-      FOLIO_SAML_SSO_NAME_ATTR: ${FOLIO_SAML_SSO_NAME_ATTR:-}
-      FOLIO_SAML_SSO_GROUPS_ATTR: ${FOLIO_SAML_SSO_GROUPS_ATTR:-}
+      # ORBIA_SAML_SSO_METADATA_URL / _METADATA / _SSO_URL means off. Set OIDC or SAML, not both.
+      ORBIA_SAML_SSO_METADATA_URL: ${ORBIA_SAML_SSO_METADATA_URL:-${FOLIO_SAML_SSO_METADATA_URL:-}}
+      ORBIA_SAML_SSO_METADATA: ${ORBIA_SAML_SSO_METADATA:-${FOLIO_SAML_SSO_METADATA:-}}
+      ORBIA_SAML_SSO_SSO_URL: ${ORBIA_SAML_SSO_SSO_URL:-${FOLIO_SAML_SSO_SSO_URL:-}}
+      ORBIA_SAML_SSO_ENTITY_ID: ${ORBIA_SAML_SSO_ENTITY_ID:-${FOLIO_SAML_SSO_ENTITY_ID:-}}
+      ORBIA_SAML_SSO_CERT: ${ORBIA_SAML_SSO_CERT:-${FOLIO_SAML_SSO_CERT:-}}
+      ORBIA_SAML_SSO_SP_ENTITY_ID: ${ORBIA_SAML_SSO_SP_ENTITY_ID:-${FOLIO_SAML_SSO_SP_ENTITY_ID:-}}
+      ORBIA_SAML_SSO_NAMEID_FORMAT: ${ORBIA_SAML_SSO_NAMEID_FORMAT:-${FOLIO_SAML_SSO_NAMEID_FORMAT:-}}
+      ORBIA_SAML_SSO_EMAIL_AUTHORITATIVE: ${ORBIA_SAML_SSO_EMAIL_AUTHORITATIVE:-${FOLIO_SAML_SSO_EMAIL_AUTHORITATIVE:-}}
+      ORBIA_SAML_SSO_ALLOW_IDP_INITIATED: ${ORBIA_SAML_SSO_ALLOW_IDP_INITIATED:-${FOLIO_SAML_SSO_ALLOW_IDP_INITIATED:-}}
+      ORBIA_SAML_SSO_NAME: ${ORBIA_SAML_SSO_NAME:-${FOLIO_SAML_SSO_NAME:-}}
+      ORBIA_SAML_SSO_DOMAINS: ${ORBIA_SAML_SSO_DOMAINS:-${FOLIO_SAML_SSO_DOMAINS:-}}
+      ORBIA_SAML_SSO_JIT: ${ORBIA_SAML_SSO_JIT:-${FOLIO_SAML_SSO_JIT:-}}
+      ORBIA_SAML_SSO_JIT_SPACES: ${ORBIA_SAML_SSO_JIT_SPACES:-${FOLIO_SAML_SSO_JIT_SPACES:-}}
+      ORBIA_SAML_SSO_ENFORCE: ${ORBIA_SAML_SSO_ENFORCE:-${FOLIO_SAML_SSO_ENFORCE:-}}
+      ORBIA_SAML_SSO_EMAIL_ATTR: ${ORBIA_SAML_SSO_EMAIL_ATTR:-${FOLIO_SAML_SSO_EMAIL_ATTR:-}}
+      ORBIA_SAML_SSO_NAME_ATTR: ${ORBIA_SAML_SSO_NAME_ATTR:-${FOLIO_SAML_SSO_NAME_ATTR:-}}
+      ORBIA_SAML_SSO_GROUPS_ATTR: ${ORBIA_SAML_SSO_GROUPS_ATTR:-${FOLIO_SAML_SSO_GROUPS_ATTR:-}}
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
       # Link previews in Slack and Microsoft Teams (see docs/CHAT-PREVIEWS.md);
       # empty means off.
-      FOLIO_SLACK_SIGNING_SECRET: ${FOLIO_SLACK_SIGNING_SECRET:-}
-      FOLIO_SLACK_BOT_TOKEN: ${FOLIO_SLACK_BOT_TOKEN:-}
-      FOLIO_SLACK_CLIENT_ID: ${FOLIO_SLACK_CLIENT_ID:-}
-      FOLIO_SLACK_CLIENT_SECRET: ${FOLIO_SLACK_CLIENT_SECRET:-}
-      FOLIO_SLACK_TEAM_ID: ${FOLIO_SLACK_TEAM_ID:-}
-      FOLIO_TEAMS_APP_ID: ${FOLIO_TEAMS_APP_ID:-}
-      FOLIO_TEAMS_TENANT_ID: ${FOLIO_TEAMS_TENANT_ID:-}
-      FOLIO_TEAMS_SSO_APP_ID: ${FOLIO_TEAMS_SSO_APP_ID:-}
-      FOLIO_TEAMS_CATALOG_APP_ID: ${FOLIO_TEAMS_CATALOG_APP_ID:-}
-      FOLIO_TEAMS_APP_PASSWORD: ${FOLIO_TEAMS_APP_PASSWORD:-}
+      ORBIA_SLACK_SIGNING_SECRET: ${ORBIA_SLACK_SIGNING_SECRET:-${FOLIO_SLACK_SIGNING_SECRET:-}}
+      ORBIA_SLACK_BOT_TOKEN: ${ORBIA_SLACK_BOT_TOKEN:-${FOLIO_SLACK_BOT_TOKEN:-}}
+      ORBIA_SLACK_CLIENT_ID: ${ORBIA_SLACK_CLIENT_ID:-${FOLIO_SLACK_CLIENT_ID:-}}
+      ORBIA_SLACK_CLIENT_SECRET: ${ORBIA_SLACK_CLIENT_SECRET:-${FOLIO_SLACK_CLIENT_SECRET:-}}
+      ORBIA_SLACK_TEAM_ID: ${ORBIA_SLACK_TEAM_ID:-${FOLIO_SLACK_TEAM_ID:-}}
+      ORBIA_TEAMS_APP_ID: ${ORBIA_TEAMS_APP_ID:-${FOLIO_TEAMS_APP_ID:-}}
+      ORBIA_TEAMS_TENANT_ID: ${ORBIA_TEAMS_TENANT_ID:-${FOLIO_TEAMS_TENANT_ID:-}}
+      ORBIA_TEAMS_SSO_APP_ID: ${ORBIA_TEAMS_SSO_APP_ID:-${FOLIO_TEAMS_SSO_APP_ID:-}}
+      ORBIA_TEAMS_CATALOG_APP_ID: ${ORBIA_TEAMS_CATALOG_APP_ID:-${FOLIO_TEAMS_CATALOG_APP_ID:-}}
+      ORBIA_TEAMS_APP_PASSWORD: ${ORBIA_TEAMS_APP_PASSWORD:-${FOLIO_TEAMS_APP_PASSWORD:-}}
       # Public sites (see docs/INSTALL.md); all optional, empty means the
       # default or off.
       PUBLIC_SITES_DOMAIN: ${PUBLIC_SITES_DOMAIN:-}
@@ -95,11 +95,11 @@ services:
       CURSOR_AGENT_WORKSPACE_ROOT: /app/data/assistant/workspaces
       CURSOR_AGENT_STATE_DIR: /app/data/assistant/state
       # Optional; empty means the built-in defaults (see docs/INSTALL.md).
-      FOLIO_OG_TITLE: ${FOLIO_OG_TITLE:-}
-      FOLIO_OG_DESCRIPTION: ${FOLIO_OG_DESCRIPTION:-}
-      FOLIO_OG_IMAGE: ${FOLIO_OG_IMAGE:-}
-      FOLIO_POSTHOG_KEY: ${FOLIO_POSTHOG_KEY:-}
-      FOLIO_POSTHOG_HOST: ${FOLIO_POSTHOG_HOST:-}
+      ORBIA_OG_TITLE: ${ORBIA_OG_TITLE:-${FOLIO_OG_TITLE:-}}
+      ORBIA_OG_DESCRIPTION: ${ORBIA_OG_DESCRIPTION:-${FOLIO_OG_DESCRIPTION:-}}
+      ORBIA_OG_IMAGE: ${ORBIA_OG_IMAGE:-${FOLIO_OG_IMAGE:-}}
+      ORBIA_POSTHOG_KEY: ${ORBIA_POSTHOG_KEY:-${FOLIO_POSTHOG_KEY:-}}
+      ORBIA_POSTHOG_HOST: ${ORBIA_POSTHOG_HOST:-${FOLIO_POSTHOG_HOST:-}}
       # Optional error reporting (Sentry); empty SENTRY_DSN means off.
       SENTRY_DSN: ${SENTRY_DSN:-}
       SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
@@ -111,14 +111,14 @@ services:
       # Optional; empty or unset means off (the server reads an empty value as
       # "not set").
       TRUST_PROXY: ${TRUST_PROXY:-}
-      FOLIO_DEFAULT_REPO_URL: ${FOLIO_DEFAULT_REPO_URL:-}
+      ORBIA_DEFAULT_REPO_URL: ${ORBIA_DEFAULT_REPO_URL:-${FOLIO_DEFAULT_REPO_URL:-}}
       # Public-demo mode for running your own demo (see docs/INSTALL.md).
-      FOLIO_DEMO_MODE: ${FOLIO_DEMO_MODE:-}
-      FOLIO_DEMO_ACCOUNTS: ${FOLIO_DEMO_ACCOUNTS:-}
-      FOLIO_DEMO_RESET_HOURS: ${FOLIO_DEMO_RESET_HOURS:-}
-      FOLIO_DEMO_MAX_UPLOAD_MB: ${FOLIO_DEMO_MAX_UPLOAD_MB:-}
-      FOLIO_DEMO_MCP_RPM: ${FOLIO_DEMO_MCP_RPM:-}
-      FOLIO_DEMO_MCP_WRITES_PER_HOUR: ${FOLIO_DEMO_MCP_WRITES_PER_HOUR:-}
+      ORBIA_DEMO_MODE: ${ORBIA_DEMO_MODE:-${FOLIO_DEMO_MODE:-}}
+      ORBIA_DEMO_ACCOUNTS: ${ORBIA_DEMO_ACCOUNTS:-${FOLIO_DEMO_ACCOUNTS:-}}
+      ORBIA_DEMO_RESET_HOURS: ${ORBIA_DEMO_RESET_HOURS:-${FOLIO_DEMO_RESET_HOURS:-}}
+      ORBIA_DEMO_MAX_UPLOAD_MB: ${ORBIA_DEMO_MAX_UPLOAD_MB:-${FOLIO_DEMO_MAX_UPLOAD_MB:-}}
+      ORBIA_DEMO_MCP_RPM: ${ORBIA_DEMO_MCP_RPM:-${FOLIO_DEMO_MCP_RPM:-}}
+      ORBIA_DEMO_MCP_WRITES_PER_HOUR: ${ORBIA_DEMO_MCP_WRITES_PER_HOUR:-${FOLIO_DEMO_MCP_WRITES_PER_HOUR:-}}
       # Assistant run deadlines in milliseconds; empty keeps the built-in
       # defaults (5 min Ask, 30 min Agent, 10 min idle).
       CURSOR_AGENT_TIMEOUT_MS: ${CURSOR_AGENT_TIMEOUT_MS:-}
@@ -128,20 +128,28 @@ services:
     command:
       - |
         set -e
-        if [ -z "$$FOLIO_SECRET" ]; then
-          secret_file=/app/data/.folio-secret
+        if [ -z "$$ORBIA_SECRET" ] && [ -z "$$FOLIO_SECRET" ]; then
+          secret_file=/app/data/.orbia-secret
+          if [ ! -s "$$secret_file" ] && [ -s /app/data/.folio-secret ]; then
+            secret_file=/app/data/.folio-secret
+          fi
           if [ ! -s "$$secret_file" ]; then
+            secret_file=/app/data/.orbia-secret
             umask 077
             node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))" > "$$secret_file"
-            echo "folio: generated a new secret in $$secret_file"
+            echo "orbia: generated a new secret in $$secret_file"
           fi
-          FOLIO_SECRET="$$(cat "$$secret_file")"
-          export FOLIO_SECRET
+          export ORBIA_SECRET="$$(cat "$$secret_file")"
+          export FOLIO_SECRET="$$ORBIA_SECRET"
+        else
+          secret="$${ORBIA_SECRET:-$$FOLIO_SECRET}"
+          export ORBIA_SECRET="$$secret"
+          export FOLIO_SECRET="$$secret"
         fi
         exec npx tsx server/index.ts
     volumes:
       # The content itself: git repositories of the spaces, uploaded files.
-      - folio-data:/app/data
+      - orbia-data:/app/data
     depends_on:
       postgres:
         condition: service_healthy
@@ -163,13 +171,13 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: folio
+      POSTGRES_USER: orbia
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-folio}
-      POSTGRES_DB: folio
+      POSTGRES_DB: orbia
     volumes:
-      - folio-pg:/var/lib/postgresql/data
+      - orbia-pg:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U folio -d folio']
+      test: ['CMD-SHELL', 'pg_isready -U orbia -d orbia']
       interval: 5s
       timeout: 5s
       retries: 20
@@ -182,7 +190,7 @@ services:
 
   # Optional: automatic HTTPS for a real domain. Started only with
   # `--profile https`; needs ports 80 and 443 and a DNS record for
-  # FOLIO_DOMAIN pointing at this server.
+  # ORBIA_DOMAIN pointing at this server.
   caddy:
     image: caddy:2-alpine
     profiles: ['https']
@@ -191,7 +199,7 @@ services:
       - '80:80'
       - '443:443'
     environment:
-      FOLIO_DOMAIN: ${FOLIO_DOMAIN:-localhost}
+      ORBIA_DOMAIN: ${ORBIA_DOMAIN:-${FOLIO_DOMAIN:-localhost}}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
@@ -200,7 +208,7 @@ services:
       - app
 
 volumes:
-  folio-data:
-  folio-pg:
+  orbia-data:
+  orbia-pg:
   caddy-data:
   caddy-config:

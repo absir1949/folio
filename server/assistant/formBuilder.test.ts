@@ -141,7 +141,7 @@ describe('the assistant builds a form through its tools (runCursorAssistant, scr
     // The run told the model about the skill and offered the builder tools.
     expect(script.prompt).toContain('folio-forms');
     expect(script.prompt).toContain('AGENT');
-    for (const name of ['create_form', 'update_form', 'save_base', 'folio_table_save_view', 'set_page_properties']) expect(script.offered).toContain(name);
+    for (const name of ['create_form', 'update_form', 'save_base', 'orbia_table_save_view', 'set_page_properties']) expect(script.offered).toContain(name);
     expect(script.calls.map((c) => [c.name, c.isError])).toEqual([
       ['read_skill', false],
       ['create_form', false],

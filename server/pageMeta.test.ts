@@ -7,6 +7,7 @@ import {
   DEMO_OG_TITLE,
   renderIndexHtml,
 } from './pageMeta.js';
+import { deleteOrbiaEnv, setOrbiaEnv } from './env.js';
 
 const BUILT_INDEX = `<!doctype html>
 <html lang="en">
@@ -24,7 +25,7 @@ const BUILT_INDEX = `<!doctype html>
 </html>
 `;
 
-const ENV_KEYS = ['FOLIO_DEMO_MODE', 'FOLIO_OG_TITLE', 'FOLIO_OG_DESCRIPTION', 'FOLIO_OG_IMAGE', 'PUBLIC_URL'] as const;
+const ENV_SUFFIXES = ['DEMO_MODE', 'OG_TITLE', 'OG_DESCRIPTION', 'OG_IMAGE'] as const;
 
 function count(html: string, needle: string): number {
   return html.split(needle).length - 1;
@@ -34,7 +35,8 @@ describe('pageMeta.ts — link-preview meta in index.html', () => {
   // Clear before as well as after: a variable already set in the caller's shell or loaded from .env
   // (FOLIO_DEMO_MODE, PUBLIC_URL, ...) must not change what the "plain instance" test sees.
   const clearEnv = () => {
-    for (const k of ENV_KEYS) delete process.env[k];
+    for (const k of ENV_SUFFIXES) deleteOrbiaEnv(k);
+    delete process.env.PUBLIC_URL;
   };
   beforeEach(clearEnv);
   afterEach(clearEnv);
@@ -59,7 +61,7 @@ describe('pageMeta.ts — link-preview meta in index.html', () => {
   });
 
   it('demo mode switches to the demo text and image; PUBLIC_URL wins over the request origin', () => {
-    process.env.FOLIO_DEMO_MODE = '1';
+    setOrbiaEnv('DEMO_MODE', '1');
     process.env.PUBLIC_URL = 'demo.foliowiki.online';
     const html = renderIndexHtml(BUILT_INDEX, 'http://internal:4870', '/');
     expect(html).toContain(`<meta property="og:title" content="${DEMO_OG_TITLE}" />`);
@@ -69,9 +71,9 @@ describe('pageMeta.ts — link-preview meta in index.html', () => {
   });
 
   it('FOLIO_OG_* override the text and image, and the values are HTML-escaped', () => {
-    process.env.FOLIO_OG_TITLE = 'Acme "Wiki" <b>';
-    process.env.FOLIO_OG_DESCRIPTION = "Tom & Jerry's <script>alert(1)</script>";
-    process.env.FOLIO_OG_IMAGE = 'https://cdn.example.com/card.png?a=1&b="2"';
+    setOrbiaEnv('OG_TITLE', 'Acme "Wiki" <b>');
+    setOrbiaEnv('OG_DESCRIPTION', "Tom & Jerry's <script>alert(1)</script>");
+    setOrbiaEnv('OG_IMAGE', 'https://cdn.example.com/card.png?a=1&b="2"');
     const html = renderIndexHtml(BUILT_INDEX, 'https://wiki.example.com', '/login');
     expect(html).toContain('<meta property="og:title" content="Acme &quot;Wiki&quot; &lt;b&gt;" />');
     expect(html).toContain('content="Tom &amp; Jerry&#39;s &lt;script&gt;alert(1)&lt;/script&gt;"');

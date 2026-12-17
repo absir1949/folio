@@ -50,8 +50,8 @@ Edit `.env`:
 
 ```bash
 PUBLIC_URL=https://wiki.example.com
-FOLIO_DOMAIN=wiki.example.com
-FOLIO_BIND=127.0.0.1
+ORBIA_DOMAIN=wiki.example.com
+ORBIA_BIND=127.0.0.1
 ```
 
 Then start Orbia together with the bundled HTTPS proxy:
@@ -64,7 +64,7 @@ The proxy ([Caddy](https://caddyserver.com/)) obtains the certificate and
 renews it by itself.
 
 **Your own reverse proxy** works too. Skip `--profile https`, keep
-`FOLIO_BIND=127.0.0.1`, and forward requests to `127.0.0.1:4870`. The proxy
+`ORBIA_BIND=127.0.0.1`, and forward requests to `127.0.0.1:4870`. The proxy
 must pass WebSocket connections through (`Upgrade` and `Connection` headers) —
 real-time editing uses them.
 
@@ -88,29 +88,29 @@ All settings live in the `.env` file next to `docker-compose.yml`. Copy
 | Setting | Default | What it does |
 |---|---|---|
 | `PUBLIC_URL` | `http://localhost:4870` | The address people use to open Orbia. Invitation and share links are built from it. From the release after 0.4.6 it may be empty: links then follow the address of each request. |
-| `FOLIO_PORT` | `4870` | Port on the host machine. |
-| `FOLIO_BIND` | `0.0.0.0` | `127.0.0.1` makes Orbia reachable from the same machine only. |
-| `FOLIO_DOMAIN` | — | Domain for the bundled HTTPS proxy. |
-| `FOLIO_SECRET` | generated | Encrypts saved git tokens and AI keys. See below. |
+| `ORBIA_PORT` | `4870` | Port on the host machine. |
+| `ORBIA_BIND` | `0.0.0.0` | `127.0.0.1` makes Orbia reachable from the same machine only. |
+| `ORBIA_DOMAIN` | — | Domain for the bundled HTTPS proxy. |
+| `ORBIA_SECRET` | generated | Encrypts saved git tokens and AI keys. See below. |
 | `POSTGRES_PASSWORD` | `folio` | Database password, applied when the database is first created. |
-| `FOLIO_OIDC_SSO_ISSUER`, `FOLIO_OIDC_SSO_CLIENT_ID`, `FOLIO_OIDC_SSO_CLIENT_SECRET` | — | Single sign-on through an OpenID Connect provider (Keycloak, Authentik, Entra ID, Okta…). More `FOLIO_OIDC_SSO_*` settings below; see [Single sign-on](#single-sign-on-openid-connect). |
+| `ORBIA_OIDC_SSO_ISSUER`, `ORBIA_OIDC_SSO_CLIENT_ID`, `ORBIA_OIDC_SSO_CLIENT_SECRET` | — | Single sign-on through an OpenID Connect provider (Keycloak, Authentik, Entra ID, Okta…). More `ORBIA_OIDC_SSO_*` settings below; see [Single sign-on](#single-sign-on-openid-connect). |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | — | Turn on "Sign in with Google". |
 | `GOOGLE_ALLOWED_DOMAINS` | empty | Email domains allowed to sign in with Google, comma-separated. Empty means nobody new gets in. |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | — | Turn on "Connect with GitHub" in "Git access" (a GitHub OAuth App). See below. |
-| `FOLIO_SLACK_*`, `FOLIO_TEAMS_*` | — | Link previews in Slack and Microsoft Teams. See [CHAT-PREVIEWS.md](CHAT-PREVIEWS.md). |
+| `ORBIA_SLACK_*`, `ORBIA_TEAMS_*` | — | Link previews in Slack and Microsoft Teams. See [CHAT-PREVIEWS.md](CHAT-PREVIEWS.md). |
 | `CURSOR_API_KEY` | — | Server-wide fallback key for the AI assistant, used when neither the person, the space nor the instance has a key of their own. Administrators can also set an instance key and per-space keys in the interface; those win over this variable. |
 | `ANTHROPIC_API_KEY` | — | Server-wide fallback key for Claude in the AI assistant, used after the person's, the space's and the instance's keys. Claude runs only on an API key billed by usage, never on a subscription. |
 | `OPENAI_COMPAT_BASE_URL`, `OPENAI_COMPAT_MODELS`, `OPENAI_COMPAT_API_KEY` | — | Server-wide fallback connection for an OpenAI-compatible provider (OpenRouter, Ollama, vLLM, LM Studio, the OpenAI API). The base URL (for example `http://localhost:11434/v1`) and a comma-separated list of model ids are required; the key is optional (Ollama needs none). The operator is trusted here, so a local or private address is allowed. Run content is sent to that address. |
-| `FOLIO_MINIMAX_ENABLED` | on | MiniMax is on by default (an API key; `MINIMAX_API_KEY` and `MINIMAX_BASE_URL` set a server-wide key and endpoint). Set `0` to switch it off and hide it. |
+| `ORBIA_MINIMAX_ENABLED` | on | MiniMax is on by default (an API key; `MINIMAX_API_KEY` and `MINIMAX_BASE_URL` set a server-wide key and endpoint). Set `0` to switch it off and hide it. |
 | `PUBLIC_SITES_DOMAIN` | — | Parent domain for the subdomains of public sites, for example `sites.example.com`. See [Public sites](#public-sites). |
 | `PUBLIC_EXPORT_PER_MINUTE` | `6` | PDF and DOCX downloads one address may start per minute on public sites. |
 | `PUBLIC_ASSISTANT_RUNS_PER_HOUR` | `20` | Questions one address may ask Orbia AI per hour across all public sites. |
 | `PUBLIC_ASSISTANT_SPACE_RUNS_PER_HOUR` | `200` | Questions all visitors of one public site together may ask Orbia AI per hour. |
 | `TRUST_PROXY` | off | Set `true` behind a reverse proxy on the same host or Docker network so the sign-in rate limit is per visitor instead of one shared bucket. Only a proxy on a loopback or private address is believed. |
-| `FOLIO_SESSION_TTL_DAYS` | `30` | How long a browser sign-in lasts, in days, counted from sign-in (not extended while the person works). A missing or invalid value keeps 30. |
-| `FOLIO_PWA` | on | `off` switches off the installable app and offline reader. The server then answers `/sw.js` with a replacement worker that removes the reader's caches and saved copies (not the queue of offline edits) and unregisters itself, and hides the manifest and "Save for offline reading". **Use it before rolling back** to a version without the offline reader: set `FOLIO_PWA=off`, wait a day for browsers to fetch it, then deploy the older version. Without it, browsers keep the old worker, because a version without `/sw.js` cannot replace it. |
-| `FOLIO_DEMO_MODE` | off | `1` turns on public-demo mode for running your own demo: one-click demo accounts and a banner, and tokens, the assistant, outbound git and import, new spaces, share links and invitations are disabled. The accounts it offers are listed in `FOLIO_DEMO_ACCOUNTS` (a JSON array, in single quotes in `.env`); `FOLIO_DEMO_RESET_HOURS`, `FOLIO_DEMO_MAX_UPLOAD_MB`, `FOLIO_DEMO_MCP_RPM` and `FOLIO_DEMO_MCP_WRITES_PER_HOUR` are optional. See `.env.example`. |
-| `FOLIO_DEFAULT_REPO_URL` | empty | Prefilled into the repository field of the "create space" dialog. |
+| `ORBIA_SESSION_TTL_DAYS` | `30` | How long a browser sign-in lasts, in days, counted from sign-in (not extended while the person works). A missing or invalid value keeps 30. |
+| `ORBIA_PWA` | on | `off` switches off the installable app and offline reader. The server then answers `/sw.js` with a replacement worker that removes the reader's caches and saved copies (not the queue of offline edits) and unregisters itself, and hides the manifest and "Save for offline reading". **Use it before rolling back** to a version without the offline reader: set `ORBIA_PWA=off`, wait a day for browsers to fetch it, then deploy the older version. Without it, browsers keep the old worker, because a version without `/sw.js` cannot replace it. |
+| `ORBIA_DEMO_MODE` | off | `1` turns on public-demo mode for running your own demo: one-click demo accounts and a banner, and tokens, the assistant, outbound git and import, new spaces, share links and invitations are disabled. The accounts it offers are listed in `ORBIA_DEMO_ACCOUNTS` (a JSON array, in single quotes in `.env`); `ORBIA_DEMO_RESET_HOURS`, `ORBIA_DEMO_MAX_UPLOAD_MB`, `ORBIA_DEMO_MCP_RPM` and `ORBIA_DEMO_MCP_WRITES_PER_HOUR` are optional. See `.env.example`. |
+| `ORBIA_DEFAULT_REPO_URL` | empty | Prefilled into the repository field of the "create space" dialog. |
 | `CURSOR_AGENT_TIMEOUT_MS`, `CURSOR_AGENT_TIMEOUT_MS_AGENT`, `CURSOR_AGENT_IDLE_TIMEOUT_MS` | `300000`, `1800000`, `600000` | Deadlines of one assistant run in milliseconds: Ask mode, Agent mode, and no activity at all. Empty keeps the default. |
 
 ### Link previews
@@ -119,18 +119,18 @@ When someone pastes a link to your Orbia into LinkedIn, Slack, Telegram or a
 similar app, the app reads the first page the server returns and shows a card.
 Orbia writes the card's tags (`og:*` and `twitter:*`) into that page: a neutral
 title and description and an Orbia picture by default, or the public-demo text
-and picture when `FOLIO_DEMO_MODE=1`. A share link shows the shared page's own
+and picture when `ORBIA_DEMO_MODE=1`. A share link shows the shared page's own
 title and excerpt instead.
 
 | Setting | What it does |
 |---|---|
-| `FOLIO_OG_TITLE` | Title of the card. |
-| `FOLIO_OG_DESCRIPTION` | Description under the title. |
-| `FOLIO_OG_IMAGE` | Picture, ideally 1200x630: a path under your site (for example `/og/og-folio.png`) or an absolute address. |
+| `ORBIA_OG_TITLE` | Title of the card. |
+| `ORBIA_OG_DESCRIPTION` | Description under the title. |
+| `ORBIA_OG_IMAGE` | Picture, ideally 1200x630: a path under your site (for example `/og/og-folio.png`) or an absolute address. |
 
 Any of them left empty keeps the default. The bundled pictures
 (`web/public/og/`) carry the project's own name and address; point
-`FOLIO_OG_IMAGE` at your own picture if the card should look like your
+`ORBIA_OG_IMAGE` at your own picture if the card should look like your
 installation. Set `PUBLIC_URL` to the public address: the card's links are
 built from it, and behind a proxy the address the server sees may be internal.
 
@@ -149,8 +149,8 @@ that you own. It stays off until you set a project key:
 
 | Setting | What it does |
 |---|---|
-| `FOLIO_POSTHOG_KEY` | Your PostHog project token (the public `phc_...` key). Empty means off: the browser never loads the analytics library and the server never opens a connection. |
-| `FOLIO_POSTHOG_HOST` | Ingestion host, for example `https://eu.i.posthog.com`. Default `https://us.i.posthog.com`. |
+| `ORBIA_POSTHOG_KEY` | Your PostHog project token (the public `phc_...` key). Empty means off: the browser never loads the analytics library and the server never opens a connection. |
+| `ORBIA_POSTHOG_HOST` | Ingestion host, for example `https://eu.i.posthog.com`. Default `https://us.i.posthog.com`. |
 
 When it is on, the web app sends anonymous events only: which kind of page was
 opened or edited (document, table, board, form, file), the space slug, whether
@@ -177,7 +177,7 @@ the Orbia authors. It stays off until you set a DSN:
 | `SENTRY_DSN` | The DSN of your Sentry project (a public key). Empty means off: the browser never loads the Sentry library, the server never opens a connection and the menu item is not shown. |
 | `SENTRY_ENVIRONMENT` | The environment tag. Default `production` when `NODE_ENV=production`, otherwise `development`. |
 | `SENTRY_TRACES_SAMPLE_RATE` | Share of requests traced for performance, 0 to 1. Default `0.1`; `0` turns tracing off. |
-| `SENTRY_RELEASE` | The release name shown in Sentry. Default: the build's `FOLIO_RELEASE` (the image tag or short git sha when you build it with `--build-arg FOLIO_RELEASE=...`), or none. |
+| `SENTRY_RELEASE` | The release name shown in Sentry. Default: the build's `ORBIA_RELEASE` (the image tag or short git sha when you build it with `--build-arg ORBIA_RELEASE=...`), or none. |
 | `SENTRY_REPLAY` | Session Replay in the browser, with all text hidden (see below). On when `SENTRY_DSN` is set; `0`, `false` or `off` turns it off. |
 | `SENTRY_REPLAY_ON_ERROR` | 0 to 1: the share of visits with an error whose last minute of actions is sent with the error. Default `1`. |
 | `SENTRY_REPLAY_SESSION_RATE` | 0 to 1: the share of whole visits recorded and sent from the start. Default `0`: nothing is sent unless there is an error or the person attaches it to a report. |
@@ -218,14 +218,14 @@ not want that.
 
 Readable stack traces for the web app need source maps. A build that is given
 `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_URL` (for a
-non-US region, for example `https://de.sentry.io`) and `FOLIO_RELEASE`
+non-US region, for example `https://de.sentry.io`) and `ORBIA_RELEASE`
 uploads them to Sentry and deletes the `.map` files from the output, so they
 are never served. Without the token the build makes no source maps at all. In a
 Docker build pass the token as a secret, not an argument:
 
 ```bash
 docker build \
-  --build-arg FOLIO_RELEASE=$(git rev-parse --short HEAD) \
+  --build-arg ORBIA_RELEASE=$(git rev-parse --short HEAD) \
   --build-arg SENTRY_ORG=my-org --build-arg SENTRY_PROJECT=my-project \
   --build-arg SENTRY_URL=https://de.sentry.io \
   --secret id=sentry_auth_token,src=./sentry-token.txt \
@@ -235,7 +235,7 @@ docker build \
 ### The secret
 
 Orbia encrypts saved git tokens and AI keys (personal, space and instance
-keys) with `FOLIO_SECRET`. If you leave it empty, a random one is generated on first start and stored on the
+keys) with `ORBIA_SECRET`. If you leave it empty, a random one is generated on first start and stored on the
 data volume as `/app/data/.folio-secret`. It is included in the data backup
 described below.
 
@@ -257,30 +257,30 @@ A provider is set up in one of two ways:
   **Single sign-on** (`/admin/auth`), adds the provider and presses **Test
   connection**. The test signs in once in a popup and shows the claims the
   provider sent, without creating or linking an account. The client secret is
-  stored encrypted with `FOLIO_SECRET` and is never shown again.
+  stored encrypted with `ORBIA_SECRET` and is never shown again.
 - **With environment variables** (read-only in the interface). Each provider
   has a short name, its *slug*; the bundled `docker-compose.yml` passes one
   provider with the slug `sso`:
 
 | Setting | What it does |
 |---|---|
-| `FOLIO_OIDC_SSO_ISSUER` | Issuer URL, for example `https://sso.example.com/realms/acme`. |
-| `FOLIO_OIDC_SSO_CLIENT_ID`, `FOLIO_OIDC_SSO_CLIENT_SECRET` | The client registered at the provider. Without a secret Orbia acts as a public client (PKCE only). |
-| `FOLIO_OIDC_SSO_NAME` | Button text: "Continue with <name>". |
-| `FOLIO_OIDC_SSO_DOMAINS` | Email domains of your organization, comma-separated. Only these may sign in through the provider; the login page sends these emails to it; existing accounts in these domains can be linked. Empty: anyone the provider signs in, no linking. |
-| `FOLIO_OIDC_SSO_JIT` | `true`: a person without an account gets one at first sign-in (no password, not an administrator). Otherwise only existing and invited people get in. |
-| `FOLIO_OIDC_SSO_JIT_SPACES` | Spaces a new account joins, for example `handbook:viewer,engineering:editor`. |
-| `FOLIO_OIDC_SSO_ENFORCE` | `true`: people in those domains cannot use a password at all. Instance administrators keep an emergency password sign-in at `<PUBLIC_URL>/login?local`; every such sign-in is written to the audit log. |
-| `FOLIO_OIDC_SSO_SCOPES` | Default `openid email profile`. |
-| `FOLIO_OIDC_SSO_GROUP_SYNC`, `_GROUP_SYNC_MODE`, `_GROUP_MAP`, `_GROUP_CREATE`, `_GROUP_ALLOW` | Group sync, see [Syncing groups](#syncing-groups-from-the-identity-provider). |
-| `FOLIO_OIDC_SSO_EMAIL_CLAIM`, `_NAME_CLAIM`, `_GROUPS_CLAIM` | Claim names, default `email`, `name`, `groups`. The groups claim feeds group sync, see [Syncing groups](#syncing-groups-from-the-identity-provider). |
+| `ORBIA_OIDC_SSO_ISSUER` | Issuer URL, for example `https://sso.example.com/realms/acme`. |
+| `ORBIA_OIDC_SSO_CLIENT_ID`, `ORBIA_OIDC_SSO_CLIENT_SECRET` | The client registered at the provider. Without a secret Orbia acts as a public client (PKCE only). |
+| `ORBIA_OIDC_SSO_NAME` | Button text: "Continue with <name>". |
+| `ORBIA_OIDC_SSO_DOMAINS` | Email domains of your organization, comma-separated. Only these may sign in through the provider; the login page sends these emails to it; existing accounts in these domains can be linked. Empty: anyone the provider signs in, no linking. |
+| `ORBIA_OIDC_SSO_JIT` | `true`: a person without an account gets one at first sign-in (no password, not an administrator). Otherwise only existing and invited people get in. |
+| `ORBIA_OIDC_SSO_JIT_SPACES` | Spaces a new account joins, for example `handbook:viewer,engineering:editor`. |
+| `ORBIA_OIDC_SSO_ENFORCE` | `true`: people in those domains cannot use a password at all. Instance administrators keep an emergency password sign-in at `<PUBLIC_URL>/login?local`; every such sign-in is written to the audit log. |
+| `ORBIA_OIDC_SSO_SCOPES` | Default `openid email profile`. |
+| `ORBIA_OIDC_SSO_GROUP_SYNC`, `_GROUP_SYNC_MODE`, `_GROUP_MAP`, `_GROUP_CREATE`, `_GROUP_ALLOW` | Group sync, see [Syncing groups](#syncing-groups-from-the-identity-provider). |
+| `ORBIA_OIDC_SSO_EMAIL_CLAIM`, `_NAME_CLAIM`, `_GROUPS_CLAIM` | Claim names, default `email`, `name`, `groups`. The groups claim feeds group sync, see [Syncing groups](#syncing-groups-from-the-identity-provider). |
 
 Outside the bundled compose file (or to add a second provider) use any slug:
-`FOLIO_OIDC_<SLUG>_ISSUER` and so on, for example `FOLIO_OIDC_KEYCLOAK_ISSUER`
+`ORBIA_OIDC_<SLUG>_ISSUER` and so on, for example `ORBIA_OIDC_KEYCLOAK_ISSUER`
 (slug `keycloak`). Register this redirect URL at the provider:
 `<PUBLIC_URL>/api/auth/oidc/<slug>/callback` (the admin screen shows it with a
 copy button). An `http://` issuer is accepted for `localhost` only, or with
-`FOLIO_OIDC_ALLOW_HTTP=1`.
+`ORBIA_OIDC_ALLOW_HTTP=1`.
 
 How accounts are matched: the provider's account id (`sub`) is linked to one
 Orbia account. At the first sign-in, an existing Orbia account with the same email
@@ -334,7 +334,7 @@ sign-in); a skipped sync is `auth.group_sync_skipped` with the reason.
 
 | Setting (provider dialog / environment) | What it does |
 |---|---|
-| **Sync groups at sign-in** / `FOLIO_OIDC_<SLUG>_GROUP_SYNC`, `FOLIO_SAML_<SLUG>_GROUP_SYNC` | `true` turns it on. |
+| **Sync groups at sign-in** / `ORBIA_OIDC_<SLUG>_GROUP_SYNC`, `ORBIA_SAML_<SLUG>_GROUP_SYNC` | `true` turns it on. |
 | **Groups claim / attribute** / `_GROUPS_CLAIM`, `_GROUPS_ATTR` | Where the groups are, default `groups`. A dotted path such as `realm_access.roles` works for OpenID Connect. |
 | **Match** / `_GROUP_SYNC_MODE` | `name` (default): an IdP group matches the Orbia group with the same slug or name (case does not matter). `mapping`: only the table below is used. |
 | **Table** / `_GROUP_MAP` | `IdP value=folio-group-slug`, comma-separated: `Engineering=eng,3f2a9c1e-…=admins`. Use it when the provider sends ids (Entra ID sends object ids) or names that differ from yours. Setting a map without a mode means `mapping`. |
@@ -427,21 +427,21 @@ default: such a response is not tied to anything the browser started. Turn on
 **Accept IdP-initiated sign-in** only if you need it.
 
 **With environment variables** (read-only in the interface), with any slug, for
-example `ENTRA`. The bundled `docker-compose.yml` passes the `FOLIO_SAML_SSO_*`
-ones (slug `sso`; set either these or `FOLIO_OIDC_SSO_*`):
+example `ENTRA`. The bundled `docker-compose.yml` passes the `ORBIA_SAML_SSO_*`
+ones (slug `sso`; set either these or `ORBIA_OIDC_SSO_*`):
 
 | Setting | What it does |
 |---|---|
-| `FOLIO_SAML_<SLUG>_METADATA_URL` | The IdP's metadata URL (`https`; `http` only for `localhost` or with `FOLIO_OIDC_ALLOW_HTTP=1`). |
-| `FOLIO_SAML_<SLUG>_METADATA` | The metadata XML itself, instead of the URL. |
-| `FOLIO_SAML_<SLUG>_SSO_URL`, `_ENTITY_ID`, `_CERT` | Without metadata: the IdP's SSO URL, entity ID and signing certificate (PEM or base64; `\n` for newlines is fine). They also override the metadata. |
-| `FOLIO_SAML_<SLUG>_SP_ENTITY_ID` | Orbia's entity ID, if the IdP needs a specific one. |
-| `FOLIO_SAML_<SLUG>_NAMEID_FORMAT` | `persistent` (default), `email` or `unspecified`. |
-| `FOLIO_SAML_<SLUG>_EMAIL_AUTHORITATIVE` | `true`: emails in the allowed domains count as verified (linking, see above). |
-| `FOLIO_SAML_<SLUG>_ALLOW_IDP_INITIATED` | `true`: accept IdP-initiated sign-in. |
-| `FOLIO_SAML_<SLUG>_EMAIL_ATTR`, `_NAME_ATTR`, `_GROUPS_ATTR` | Attribute names (defaults above). |
-| `FOLIO_SAML_<SLUG>_NAME`, `_DOMAINS`, `_JIT`, `_JIT_SPACES`, `_ENFORCE` | As for OpenID Connect. |
-| `FOLIO_SAML_<SLUG>_GROUP_SYNC`, `_GROUP_SYNC_MODE`, `_GROUP_MAP`, `_GROUP_CREATE`, `_GROUP_ALLOW` | Group sync, see [Syncing groups](#syncing-groups-from-the-identity-provider). |
+| `ORBIA_SAML_<SLUG>_METADATA_URL` | The IdP's metadata URL (`https`; `http` only for `localhost` or with `ORBIA_OIDC_ALLOW_HTTP=1`). |
+| `ORBIA_SAML_<SLUG>_METADATA` | The metadata XML itself, instead of the URL. |
+| `ORBIA_SAML_<SLUG>_SSO_URL`, `_ENTITY_ID`, `_CERT` | Without metadata: the IdP's SSO URL, entity ID and signing certificate (PEM or base64; `\n` for newlines is fine). They also override the metadata. |
+| `ORBIA_SAML_<SLUG>_SP_ENTITY_ID` | Orbia's entity ID, if the IdP needs a specific one. |
+| `ORBIA_SAML_<SLUG>_NAMEID_FORMAT` | `persistent` (default), `email` or `unspecified`. |
+| `ORBIA_SAML_<SLUG>_EMAIL_AUTHORITATIVE` | `true`: emails in the allowed domains count as verified (linking, see above). |
+| `ORBIA_SAML_<SLUG>_ALLOW_IDP_INITIATED` | `true`: accept IdP-initiated sign-in. |
+| `ORBIA_SAML_<SLUG>_EMAIL_ATTR`, `_NAME_ATTR`, `_GROUPS_ATTR` | Attribute names (defaults above). |
+| `ORBIA_SAML_<SLUG>_NAME`, `_DOMAINS`, `_JIT`, `_JIT_SPACES`, `_ENFORCE` | As for OpenID Connect. |
+| `ORBIA_SAML_<SLUG>_GROUP_SYNC`, `_GROUP_SYNC_MODE`, `_GROUP_MAP`, `_GROUP_CREATE`, `_GROUP_ALLOW` | Group sync, see [Syncing groups](#syncing-groups-from-the-identity-provider). |
 
 The cookie that ties the IdP's answer to the browser is `SameSite=None; Secure`
 when Orbia runs on HTTPS, because the IdP posts the answer from its own site. On
@@ -546,7 +546,7 @@ Supported: `/Users` and `/Groups` (GET with `filter` on `userName`,
 paging with `startIndex` / `count` up to 200; POST, PUT, PATCH, DELETE),
 `/ServiceProviderConfig`, `/ResourceTypes`, `/Schemas`. Not supported: bulk
 operations, sorting, ETags, passwords (ignored), `or` filters. Requests are
-limited per token (`FOLIO_SCIM_RATE_PER_MINUTE`, default 1200 a minute).
+limited per token (`ORBIA_SCIM_RATE_PER_MINUTE`, default 1200 a minute).
 
 IdP notes:
 
@@ -594,7 +594,7 @@ Orbia: the person must already be signed in.
    `<PUBLIC_URL>/api/auth/github-connect/callback`. Leave "Enable Device Flow"
    off.
 3. Generate a client secret and set `GITHUB_CLIENT_ID` and
-   `GITHUB_CLIENT_SECRET`. `FOLIO_SECRET` must be set too (it always is with
+   `GITHUB_CLIENT_SECRET`. `ORBIA_SECRET` must be set too (it always is with
    the bundled compose file).
 4. If an organization restricts third-party application access, an owner of
    that organization approves the app once (GitHub shows a "Request" button
@@ -715,7 +715,7 @@ Orbia keeps data in two places, and a backup needs both:
 Back up:
 
 ```bash
-docker compose exec -T postgres pg_dump -U folio folio > orbia-db.sql
+docker compose exec -T postgres pg_dump -U orbia orbia > orbia-db.sql
 docker compose exec -T app tar czf - -C /app/data . > orbia-data.tgz
 ```
 
@@ -723,7 +723,7 @@ Restore onto a fresh installation (no accounts created yet):
 
 ```bash
 docker compose up -d --wait postgres
-docker compose exec -T postgres psql -U folio -d folio -q < orbia-db.sql
+docker compose exec -T postgres psql -U orbia -d orbia -q < orbia-db.sql
 docker compose run --rm -T --no-deps --entrypoint sh app -c 'tar xzf - -C /app/data' < orbia-data.tgz
 docker compose up -d
 ```
@@ -772,7 +772,7 @@ provides all of the following:
 - **a persistent disk** mounted at `/app/data`;
 - **PostgreSQL** (`DATABASE_URL`) and **Redis** (`REDIS_URL`);
 - **WebSocket** connections to the application;
-- environment variables `PUBLIC_URL`, `FOLIO_SECRET`, `NODE_ENV=production`,
+- environment variables `PUBLIC_URL`, `ORBIA_SECRET`, `NODE_ENV=production`,
   `PORT=4870`.
 
 Serverless hosting — Vercel, Netlify, Cloudflare Pages and similar — cannot
@@ -790,7 +790,7 @@ docker compose ps
 docker compose logs app --tail 100
 ```
 
-**Port 4870 is already in use.** Put `FOLIO_PORT=4880` into `.env`, set
+**Port 4870 is already in use.** Put `ORBIA_PORT=4880` into `.env`, set
 `PUBLIC_URL` to match, and run `docker compose up -d`.
 
 **Signing in does nothing on a server.** The address in the browser and

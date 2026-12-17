@@ -6,17 +6,18 @@
  * for Codex, no child process. Read at call time, so a test can flip it.
  */
 import type { AssistantCredentialProviderId } from '../../shared/contracts.js';
+import { orbiaEnv } from '../env.js';
 
 const FLAG_VARIABLES: Partial<Record<AssistantCredentialProviderId, string>> = {
-  codex: 'FOLIO_CODEX_ENABLED',
-  minimax: 'FOLIO_MINIMAX_ENABLED',
+  codex: 'CODEX_ENABLED',
+  minimax: 'MINIMAX_ENABLED',
 };
 
 /** Providers without a flag (Anthropic) are always on. */
 export function providerEnabled(provider: AssistantCredentialProviderId): boolean {
   const name = FLAG_VARIABLES[provider];
   if (!name) return true;
-  const raw = process.env[name]?.trim().toLowerCase();
+  const raw = orbiaEnv(name)?.trim().toLowerCase();
   if (provider === 'minimax') return raw !== '0' && raw !== 'false';
   return raw === '1' || raw === 'true';
 }

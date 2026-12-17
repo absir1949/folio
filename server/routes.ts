@@ -124,6 +124,7 @@ import { recordPageChange, snapshotPageChange } from './pageChanges.js';
 import * as bootScan from './bootScan.js';
 import { isGitHubConnectEnabled } from './auth/githubConnect.js';
 import { parseBaseConfig } from '../shared/bases/parse.js';
+import { orbiaEnv } from './env.js';
 
 /**
  * Round 29: the shape every board write on this file funnels through — the
@@ -249,7 +250,7 @@ export function registerRoutes(app: FastifyInstance): void {
 
   /** Instance-wide config the client needs before it knows which space it's in. Any authenticated user (no space role check — this is instance-level, not space-scoped). */
   app.get('/api/config', async (): Promise<FolioConfig> => {
-    return { defaultRepoUrl: process.env.FOLIO_DEFAULT_REPO_URL || null, githubOAuth: isGitHubConnectEnabled() };
+    return { defaultRepoUrl: orbiaEnv('DEFAULT_REPO_URL') || null, githubOAuth: isGitHubConnectEnabled() };
   });
 
   /**
@@ -1631,7 +1632,7 @@ export function registerRoutes(app: FastifyInstance): void {
     // Restoring replaces the page text: for an agent in a review space that is a write the queue does not cover.
     if (request.tokenScopes !== undefined) await proposals.assertTokenMayWriteDirect(entry.space, 'restoring an old version of a page');
     // A canvas is never written by Folio — not even to restore it (git or Obsidian can).
-    if (entry.kind === 'canvas') throw badRequest('a canvas is read-only in Folio: restore it in Git or Obsidian');
+    if (entry.kind === 'canvas') throw badRequest('a canvas is read-only in Orbia: restore it in Git or Obsidian');
     // An artifact is a folder: its versions are re-published (PUT /api/pages/:id/artifact), not restored file by file.
     if (entry.kind === 'artifact') throw badRequest('an artifact is restored by publishing that version again (PUT /api/pages/:id/artifact)');
     if (entry.kind === 'pdf' || entry.kind === 'office') {
@@ -1999,7 +2000,7 @@ export function registerPublicShareRoutes(app: FastifyInstance): void {
     // (the client replaces the location). Only such a visitor sees the field, so it reveals nothing new; the
     // answer depends on the cookie, so it must never be shared between visitors by a cache.
     reply.header('Cache-Control', 'private, no-store');
-    const viewer = await session.userForToken(request.cookies?.[session.SESSION_COOKIE_NAME]);
+    const viewer = await session.userForToken(session.sessionCookieToken(request.cookies));
     if (viewer) {
       const role = await session.effectivePageRole(viewer, entry).catch(() => undefined);
       if (session.roleAtLeast(role, 'viewer')) payload.ownAccess = { space: entry.space, pageId: entry.id };

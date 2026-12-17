@@ -1,3 +1,4 @@
+import { orbiaEnv } from '../../env.js';
 /**
  * HTTP surface of the chat link previews (Slack, Microsoft Teams). Two registrations:
  *
@@ -158,7 +159,7 @@ export function registerChatIntegrationProtectedRoutes(scope: FastifyInstance): 
   });
   scope.get('/api/admin/integrations/chat/teams-package.zip', async (request, reply) => {
     requireAdmin(request);
-    const appId = (process.env.FOLIO_TEAMS_APP_ID ?? '').trim();
+    const appId = (orbiaEnv('TEAMS_APP_ID') ?? '').trim();
     if (!appId) throw badRequest('set FOLIO_TEAMS_APP_ID first: the package names the bot by its app id');
     const base = issuerFor(request);
     const version = (request.query as { version?: string }).version;
@@ -166,7 +167,7 @@ export function registerChatIntegrationProtectedRoutes(scope: FastifyInstance): 
     const zip = await teamsPackageZip(base, appId, await previewDomains(base), teamsConfig()?.ssoAppId, version);
     return reply
       .type('application/zip')
-      .header('content-disposition', 'attachment; filename="folio-teams-app.zip"')
+      .header('content-disposition', 'attachment; filename="orbia-teams-app.zip"')
       .header('cache-control', 'no-store')
       .send(zip);
   });

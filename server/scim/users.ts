@@ -296,7 +296,7 @@ async function setActive(ctx: ScimContext, userId: string, active: boolean, wasA
   if (active === wasActive && !extra.deleted) return;
   if (!active) {
     if (await store.wouldRemoveLastActiveAdmin(userId, { disabled: true })) {
-      throw scimConflict('this is the last active instance administrator of Folio: it cannot be deactivated over SCIM', 'mutability');
+      throw scimConflict('this is the last active instance administrator of Orbia: it cannot be deactivated over SCIM', 'mutability');
     }
     await store.updateUser(userId, { disabled: true }, { actorId: null });
     if (wasActive || extra.deleted) recordAudit(null, 'scim.user_disable', userId, auditMeta(ctx, extra));
@@ -340,12 +340,12 @@ export async function createScimUser(ctx: ScimContext, body: unknown): Promise<R
       // Owner decision 22.10.2026/23.10.2026: take over an existing account only if its domain is allowed, it is not an
       // instance admin and not linked to another provider; otherwise 409. Taking over creates a placeholder that the
       // matching sign-in email completes (identities.ts 2b), so this gate is what keeps a stranger's account safe.
-      if (identities.length > 0) throw scimConflict(`a Folio account with the email ${email} exists and belongs to another sign-in provider`);
+      if (identities.length > 0) throw scimConflict(`an Orbia account with the email ${email} exists and belongs to another sign-in provider`);
       if (existing.isAdmin) {
-        throw scimConflict(`a Folio account with the email ${email} exists and is an instance administrator: it is not taken over by SCIM. The person can link it by signing in through the provider once.`);
+        throw scimConflict(`an Orbia account with the email ${email} exists and is an instance administrator: it is not taken over by SCIM. The person can link it by signing in through the provider once.`);
       }
       if (ctx.provider.allowedDomains.length === 0) {
-        throw scimConflict(`a Folio account with the email ${email} already exists; list its domain in the provider's allowed domains to let SCIM take it over`);
+        throw scimConflict(`an Orbia account with the email ${email} already exists; list its domain in the provider's allowed domains to let SCIM take it over`);
       }
       await insertPlaceholder(ctx, existing.id, email, doc);
       how = 'adopted';
@@ -381,7 +381,7 @@ async function applyDoc(ctx: ScimContext, row: UserRow, next: UserDoc): Promise<
   if (email !== row.email.toLowerCase()) {
     assertDomainAllowed(ctx.provider, email);
     const other = await store.findStoredUserByEmail(email);
-    if (other && other.id !== row.id) throw scimConflict(`another Folio account already uses the email ${email}`);
+    if (other && other.id !== row.id) throw scimConflict(`another Orbia account already uses the email ${email}`);
     await query('UPDATE users SET email = $2 WHERE id = $1', [row.id, email]);
     await query('UPDATE user_identities SET email = $2 WHERE id = $1', [row.identity_id, email]);
     changed.push('email');

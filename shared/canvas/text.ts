@@ -86,7 +86,7 @@ export function canvasOutline(title: string, doc: CanvasDocument, files: Record<
   lines.push(`# ${title}`);
   lines.push('');
   lines.push(
-    `JSON Canvas (read-only in Folio): ${doc.nodes.filter((n) => n.type !== 'group').length} card(s), ${doc.nodes.filter((n) => n.type === 'group').length} group(s), ${doc.edges.length} connection(s). Coordinates in canvas pixels, top-left corner.`,
+    `JSON Canvas (read-only in Orbia): ${doc.nodes.filter((n) => n.type !== 'group').length} card(s), ${doc.nodes.filter((n) => n.type === 'group').length} group(s), ${doc.edges.length} connection(s). Coordinates in canvas pixels, top-left corner.`,
   );
   const parentOf = groupMembership(doc);
   const children = new Map<string, CanvasNode[]>();

@@ -1,3 +1,4 @@
+import { orbiaEnv } from './env.js';
 /**
  * Per-space git tokens (round 3): stored ONLY in data/system/git-credentials.json
  * (chmod 600), never in PG, never in the clone's own .git/config, never logged.
@@ -92,8 +93,8 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const prompt = process.argv[2] ?? '';
-const space = process.env.FOLIO_GIT_SPACE ?? '';
-const oneoffToken = process.env.FOLIO_ONEOFF_TOKEN ?? '';
+const space = orbiaEnv('GIT_SPACE') ?? '';
+const oneoffToken = orbiaEnv('ONEOFF_TOKEN') ?? '';
 
 if (oneoffToken) {
   process.stdout.write(/username/i.test(prompt) ? 'x-access-token' : oneoffToken);

@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv, restoreOrbiaEnv } from '../../env.js';
 /**
  * Teams tab single sign-on: Entra tokens signed with a locally generated key whose JWKS a stub
  * serves in place of login.microsoftonline.com; the endpoint, the link-required fallback played
@@ -239,14 +240,14 @@ describe('linking is bound to the person in the browser (Microsoft sign-in)', ()
 
   it('fails closed without FOLIO_TEAMS_APP_PASSWORD', async () => {
     const url = await connectUrl('oid-hank');
-    const prior = process.env.FOLIO_TEAMS_APP_PASSWORD;
-    delete process.env.FOLIO_TEAMS_APP_PASSWORD;
+    const prior = orbiaEnv('TEAMS_APP_PASSWORD');
+    deleteOrbiaEnv('TEAMS_APP_PASSWORD');
     try {
       const res = await app.inject({ method: 'GET', url });
       expect(res.statusCode).toBe(503);
-      expect(res.body).toContain('FOLIO_TEAMS_APP_PASSWORD');
+      expect(res.body).toContain('ORBIA_TEAMS_APP_PASSWORD');
     } finally {
-      process.env.FOLIO_TEAMS_APP_PASSWORD = prior;
+      restoreOrbiaEnv('TEAMS_APP_PASSWORD', prior);
     }
   });
 });

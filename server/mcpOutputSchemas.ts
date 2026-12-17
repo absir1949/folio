@@ -77,7 +77,7 @@ const linkRefOutput = z.looseObject({
 });
 
 const columnOutput = z.looseObject({
-  id: z.string().describe('Column id — what the folio_table_* tools take as a key'),
+  id: z.string().describe('Column id — what the orbia_table_* tools take as a key'),
   name: z.string().describe('Column title'),
   type: z.string().describe('Column type (text, number, select, status, date, checkbox, ...)'),
   description: z.string().optional().describe('Hint shown in the column header'),
@@ -136,7 +136,7 @@ const tagNodeOutput: z.ZodType<TagNodeOutput> = z.lazy(() =>
 const propertiesStateOutput = {
   properties: z.record(z.string(), z.unknown()).describe('The page\'s properties after the call, as the API returns them (dates as text)'),
   types: z.record(z.string(), z.string()).describe('Effective type of each key: text, number, checkbox, date, datetime, list, tags, aliases'),
-  foreign: z.array(z.string()).describe('Folio-owned keys (order, status, icon, cover, id) holding a value Folio would not write itself; they are kept as they are'),
+  foreign: z.array(z.string()).describe('Orbia-owned keys (order, status, icon, cover, id) holding a value Orbia would not write itself; they are kept as they are'),
   readOnly: z.array(z.string()).describe('Keys that cannot be edited (id of a document)'),
 };
 
@@ -178,7 +178,7 @@ export const outputSchemas = {
   },
   page: {
     ...pageMetaOutput.shape,
-    url: z.string().optional().describe('Link to the page in Folio; returned by the template tools'),
+    url: z.string().optional().describe('Link to the page in Orbia; returned by the template tools'),
   },
   /** update_page / create_page: the page, or in a review space (status 'proposed') the proposal that waits for an editor. */
   page_or_proposal: {
@@ -210,17 +210,17 @@ export const outputSchemas = {
   },
   search: {
     results: z
-      .array(z.looseObject({ id: z.string().describe('Page id — pass it to fetch'), title: z.string().describe('Page title'), url: z.string().describe('Link to the page in Folio') }))
+      .array(z.looseObject({ id: z.string().describe('Page id — pass it to fetch'), title: z.string().describe('Page title'), url: z.string().describe('Link to the page in Orbia') }))
       .describe('Matching pages'),
   },
   fetch: {
     id: z.string().describe('Page id'),
     title: z.string().describe('Page title'),
     text: z.string().describe('Page content as Markdown'),
-    url: z.string().describe('Link to the page in Folio'),
+    url: z.string().describe('Link to the page in Orbia'),
     metadata: z.looseObject({ space: z.string(), path: z.string(), kind: z.string(), updatedAt: z.string() }).describe('Space, path, kind and last change of the page'),
   },
-  resolve_folio_url: {
+  resolve_orbia_url: {
     ...pageMetaOutput.shape,
     parentPathForChildren: z.string().describe('Pass as parentPath to create_page to add a child under this page'),
     note: z.string().describe('Reminder to work within this page'),
@@ -409,42 +409,42 @@ export const outputSchemas = {
     svg: z.string().optional().describe('Raw SVG at that revision (board pages)'),
     file: z.looseObject({ path: z.string(), ext: z.string(), size: z.number() }).optional().describe('Path, extension and size of a PDF/Office file at that revision'),
   },
-  folio_table_list: pageList('tables', 'Data table pages'),
-  folio_table_schema: {
+  orbia_table_list: pageList('tables', 'Data table pages'),
+  orbia_table_schema: {
     meta: z.looseObject({}).describe('Table metadata, including whether rows carry ids (rowIds mode)'),
     columns: z.array(columnOutput).describe('Columns in display order'),
     views: z.array(z.looseObject({})).describe('Saved views with their filter and sort'),
     rowCount: z.number().describe('Number of rows in the table'),
   },
-  folio_table_query: {
+  orbia_table_query: {
     rows: z.array(rowOutput).optional().describe('Matching rows (format "json")'),
     columns: z.array(columnOutput).optional().describe('Columns of the table (format "json")'),
     markdown: z.string().optional().describe('Matching rows as a GFM table (format "markdown")'),
     total: z.number().describe('Rows matching the query before limit/offset'),
   },
-  folio_table_insert: {
+  orbia_table_insert: {
     rows: z.array(rowOutput).describe('The rows that were added, with their new ids'),
     rowCountWarning: z.string().optional().describe('Set when the table is getting large'),
   },
-  folio_table_update: {
+  orbia_table_update: {
     id: z.string().optional().describe('Id of the updated row (update by rowId)'),
     values: z.record(z.string(), cellValueOutput).optional().describe('The row after the update (update by rowId)'),
     affected: z.number().optional().describe('Rows changed (update by filter)'),
   },
-  folio_table_delete: { affected: z.number().describe('Rows deleted') },
-  folio_table_add_column: columnOutput.shape,
-  folio_table_create: pageMetaOutput.shape,
-  folio_table_update_column: {
+  orbia_table_delete: { affected: z.number().describe('Rows deleted') },
+  orbia_table_add_column: columnOutput.shape,
+  orbia_table_create: pageMetaOutput.shape,
+  orbia_table_update_column: {
     column: columnOutput.describe('The column after the change'),
     converted: z.number().describe('Values converted to the new type'),
     cleared: z.number().describe('Values that could not be converted and were cleared'),
   },
-  folio_table_delete_column: { deleted: z.string().describe('Id of the deleted column') },
-  folio_table_save_view: {
+  orbia_table_delete_column: { deleted: z.string().describe('Id of the deleted column') },
+  orbia_table_save_view: {
     created: z.boolean().describe('True when a new view was added'),
     view: z.looseObject({ id: z.string().describe('View id'), name: z.string() }).describe('The view after the call: filter, sort, columns (hidden, order), frozen, rowHeight'),
   },
-  folio_table_delete_view: { deleted: z.string().describe('Id of the deleted view') },
+  orbia_table_delete_view: { deleted: z.string().describe('Id of the deleted view') },
   form_write: {
     ...pageMetaOutput.shape,
     form: formOutput,
@@ -462,8 +462,8 @@ export const outputSchemas = {
     path: z.string().describe('Path of the artifact folder (<slug>.artifact) relative to the space root'),
     title: z.string().describe('Page title'),
     created: z.boolean().describe('True when a new artifact was created, false when an existing one was replaced'),
-    url: z.string().describe('Link to the page in Folio'),
-    warnings: z.array(z.string()).describe('Non-fatal notes (e.g. a capability Folio does not provide)'),
+    url: z.string().describe('Link to the page in Orbia'),
+    warnings: z.array(z.string()).describe('Non-fatal notes (e.g. a capability Orbia does not provide)'),
   },
   read_journals: {
     entries: z
@@ -474,7 +474,7 @@ export const outputSchemas = {
           path: z.string().describe('Path relative to the space root (journals/YYYY-MM-DD.md)'),
           title: z.string().describe('Page title'),
           updatedAt: z.string().describe('ISO timestamp of last modification'),
-          url: z.string().describe('Link to the page in Folio'),
+          url: z.string().describe('Link to the page in Orbia'),
           markdown: z.string().describe('Markdown content of the journal entry'),
         }),
       )
@@ -484,13 +484,13 @@ export const outputSchemas = {
     date: z.string().describe('Journal date (YYYY-MM-DD)'),
     created: z.boolean().describe('True when a new journal page was created for that date'),
     page: pageMetaOutput.describe('The journal page metadata'),
-    url: z.string().describe('Link to the journal page in Folio'),
+    url: z.string().describe('Link to the journal page in Orbia'),
   },
   create_space: {
     slug: z.string().describe('Slug of the newly created space'),
     name: z.string().describe('Display name of the space'),
     pageCount: z.number().describe('Number of pages indexed in the space'),
-    url: z.string().describe('Link to the space in Folio'),
+    url: z.string().describe('Link to the space in Orbia'),
   },
   promote_page_to_space: {
     slug: z.string().describe('Slug of the newly created space'),
@@ -498,6 +498,6 @@ export const outputSchemas = {
     promotedPages: z.number().describe('Total pages indexed in the new space'),
     skippedRestricted: z.number().describe('Restricted descendant pages skipped because the caller had no access'),
     sourceRemoved: z.boolean().describe('True when the original page subtree was moved to Trash'),
-    url: z.string().describe('Link to the new space in Folio'),
+    url: z.string().describe('Link to the new space in Orbia'),
   },
 } as const;

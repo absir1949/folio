@@ -18,7 +18,7 @@ afterEach(() => {
 
 const PENDING: RunApproval = {
   approvalId: 'ap1',
-  tool: 'folio_table_delete',
+  tool: 'orbia_table_delete',
   argsPreview: '{"table":"tasks"}',
   argsTruncated: false,
   expiresAt: new Date(Date.now() + 9 * 60_000).toISOString(),
@@ -31,7 +31,7 @@ describe('ApprovalCard', () => {
     vi.stubGlobal('fetch', fetchMock);
     render(<ApprovalCard runId="run1" approval={PENDING} />);
     expect(screen.getByText('Allow the assistant to delete?')).toBeTruthy();
-    expect(screen.getByText(/folio_table_delete/)).toBeTruthy();
+    expect(screen.getByText(/orbia_table_delete/)).toBeTruthy();
     expect(screen.queryByText(/"table"/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Details/ }));
     expect(screen.getByText('{"table":"tasks"}')).toBeTruthy();
@@ -44,7 +44,7 @@ describe('ApprovalCard', () => {
   });
 
   it('shows the outcome instead of buttons once resolved, also from a replayed list', () => {
-    const replayed = applyApprovalEvent(applyApprovalEvent([], { type: 'approval_requested', approvalId: 'ap1', tool: 'folio_table_delete', argsPreview: '{}', expiresAt: PENDING.expiresAt }), {
+    const replayed = applyApprovalEvent(applyApprovalEvent([], { type: 'approval_requested', approvalId: 'ap1', tool: 'orbia_table_delete', argsPreview: '{}', expiresAt: PENDING.expiresAt }), {
       type: 'approval_resolved',
       approvalId: 'ap1',
       decision: 'deny',
@@ -87,8 +87,8 @@ describe('ApprovalCard', () => {
         <ApprovalOutcomeLine approval={unanswered} />
       </>,
     );
-    expect(screen.getByText('Deletion allowed: folio_table_delete (rows: 2)')).toBeTruthy();
-    expect(screen.getByText('Deletion denied: folio_table_delete')).toBeTruthy();
-    expect(screen.getByText('Request expired: folio_table_delete')).toBeTruthy();
+    expect(screen.getByText('Deletion allowed: orbia_table_delete (rows: 2)')).toBeTruthy();
+    expect(screen.getByText('Deletion denied: orbia_table_delete')).toBeTruthy();
+    expect(screen.getByText('Request expired: orbia_table_delete')).toBeTruthy();
   });
 });

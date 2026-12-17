@@ -1,5 +1,6 @@
+import { orbiaEnv, setOrbiaEnv } from '../../env.js';
 // Codex is off by default (providerFlags.ts); these tests are about it switched on. Read at call time.
-process.env.FOLIO_CODEX_ENABLED = '1';
+setOrbiaEnv('CODEX_ENABLED', '1');
 /** The Codex runtime against a fake SDK thread: no CLI, no network, no database. */
 import type { ThreadEvent } from '@openai/codex-sdk';
 import { describe, expect, it, vi } from 'vitest';

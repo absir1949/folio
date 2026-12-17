@@ -1,3 +1,4 @@
+import { orbiaEnv } from './env.js';
 /**
  * Folio MCP over stdio: a small bridge for clients that only speak stdio, and
  * for directories (Glama and similar) that start an MCP server from a Docker
@@ -72,9 +73,10 @@ export interface Bridge {
 }
 
 const CONFIG_HINT =
-  'This Folio MCP bridge is running without a connected Folio instance, so it can only list tools. ' +
-  'Set FOLIO_URL (the base URL of your Folio instance) and FOLIO_TOKEN (a personal access token created in Folio: user menu, API tokens) ' +
-  'in the environment of this MCP server, make sure the instance is reachable, and restart it.';
+  'This Orbia MCP bridge is running without a connected Orbia instance, so it can only list tools. ' +
+  'Set ORBIA_URL (the base URL of your Orbia instance) and ORBIA_TOKEN (a personal access token created in Orbia: user menu, API tokens) ' +
+  'in the environment of this MCP server. FOLIO_URL and FOLIO_TOKEN are still accepted. ' +
+  'Make sure the instance is reachable, and restart it.';
 
 /** `${FOLIO_URL}/mcp`, tolerating a trailing slash or a URL that already ends in /mcp. */
 export function mcpEndpoint(base: string): URL {
@@ -145,7 +147,7 @@ export async function startBridge(options: BridgeOptions = {}): Promise<Bridge> 
       log(`cannot use the Folio instance (${safeMessage(err, token)}); falling back to catalog mode`);
     }
   } else {
-    log('FOLIO_URL and FOLIO_TOKEN are not both set; starting in catalog mode');
+    log('ORBIA_URL and ORBIA_TOKEN are not both set (FOLIO_URL and FOLIO_TOKEN still work); starting in catalog mode');
   }
 
   let capabilities: ServerCapabilities;
@@ -165,7 +167,7 @@ export async function startBridge(options: BridgeOptions = {}): Promise<Bridge> 
   }
   const remote = upstream;
 
-  const server = new Server({ name: 'folio', version: remote.getServerVersion()?.version ?? '0.0.0' }, { capabilities, instructions });
+  const server = new Server({ name: 'orbia', version: remote.getServerVersion()?.version ?? '0.0.0' }, { capabilities, instructions });
 
   server.setRequestHandler(ListToolsRequestSchema, (request) => remote.request({ method: 'tools/list', params: request.params }, ListToolsResultSchema));
 
@@ -202,7 +204,7 @@ export async function startBridge(options: BridgeOptions = {}): Promise<Bridge> 
 }
 
 async function main(): Promise<void> {
-  const bridge = await startBridge({ url: process.env.FOLIO_URL, token: process.env.FOLIO_TOKEN });
+  const bridge = await startBridge({ url: orbiaEnv('URL'), token: orbiaEnv('TOKEN') });
   const shutdown = (): void => {
     void bridge.close().finally(() => process.exit(0));
   };

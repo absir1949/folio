@@ -69,7 +69,7 @@ export function registerPublicAuthRoutes(app: FastifyInstance): void {
       // Optional error reporting (server/sentry.ts); undefined — and so absent from the JSON — unless the operator set SENTRY_DSN.
       sentry: sentryWebConfig(),
     };
-    if (user) rememberVisitor(request.cookies?.[session.SESSION_COOKIE_NAME], request.headers[VISITOR_HEADER]);
+    if (user) rememberVisitor(session.sessionCookieToken(request.cookies), request.headers[VISITOR_HEADER]);
     return state;
   });
 
@@ -122,7 +122,7 @@ export function registerPublicAuthRoutes(app: FastifyInstance): void {
 export function registerProtectedAuthRoutes(app: FastifyInstance): void {
   app.post('/api/auth/logout', async (request, reply) => {
     session.requireCookieAuth(request);
-    const token = request.cookies?.[session.SESSION_COOKIE_NAME];
+    const token = session.sessionCookieToken(request.cookies);
     if (token) await store.destroySession(token);
     session.clearSessionCookie(reply);
     reply.status(204).send();

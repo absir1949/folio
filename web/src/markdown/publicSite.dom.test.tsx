@@ -119,7 +119,7 @@ describe('<Markdown publicSite>', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     const { container } = renderMarkdown('::form{id=f1}', makeSite());
-    expect(container.querySelector('.folio-form-embed-segment')!.textContent).toBe('A form can be filled in inside Folio only');
+    expect(container.querySelector('.folio-form-embed-segment')!.textContent).toBe('A form can be filled in inside Orbia only');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

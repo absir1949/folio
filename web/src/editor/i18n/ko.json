@@ -277,7 +277,7 @@
     "gantt": "gantt\n  title 작업 계획\n  dateFormat YYYY-MM-DD\n  section 1단계\n  분석 :a1, 2026-01-05, 7d\n  개발 :after a1, 14d",
     "timeline": "timeline\n  title 프로젝트 이력\n  2024 : 아이디어\n  2025 : 프로토타입 : 첫 사용자\n  2026 : 출시",
     "pie": "pie showData\n  title 시간 배분\n  \"개발\" : 45\n  \"검토\" : 25\n  \"회의\" : 30",
-    "mindmap": "mindmap\n  root((Folio))\n    페이지\n      Markdown\n      다이어그램\n    공동 작업\n      CRDT\n      커서"
+    "mindmap": "mindmap\n  root((Orbia))\n    페이지\n      Markdown\n      다이어그램\n    공동 작업\n      CRDT\n      커서"
   },
   "slash": {
     "heading1": {

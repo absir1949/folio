@@ -16,7 +16,7 @@ import { COLUMN_ID_TRANSLIT } from './translit';
  * by design). TABLES-CORE has since landed, so the engine is gone: the
  * filter/sort/search/inference/codec implementations now come from
  * `shared/tables`, which is the SAME code the server runs for `GET /rows`,
- * MCP's `folio_table_query` and every export — one engine, no drift.
+ * MCP's `orbia_table_query` and every export — one engine, no drift.
  *
  * What is still written out below is only what `shared/tables` does not
  * export, and each one is a UI concern rather than a second engine:

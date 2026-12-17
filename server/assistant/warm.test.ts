@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv } from '../env.js';
 /**
  * Warm-up on panel open (warm.ts, warmSlots.ts, cursorRuntime.ts). Real PostgreSQL (per-file schema), real routes
  * through Fastify inject; only the Cursor SDK is mocked. Every agent the mock hands out is recorded, so "a warm run
@@ -83,9 +84,9 @@ process.env.CURSOR_AGENT_STATE_DIR = stateDir;
 // Keys are encrypted for real; no operator key until a test sets one. Load .env first so it cannot add either back later.
 const { loadEnv } = await import('../env.js');
 loadEnv();
-const realFolioSecret = process.env.FOLIO_SECRET;
+const realFolioSecret = orbiaEnv('SECRET');
 const realCursorKey = process.env.CURSOR_API_KEY;
-process.env.FOLIO_SECRET = 'warm-test-secret';
+setOrbiaEnv('SECRET', 'warm-test-secret');
 delete process.env.CURSOR_API_KEY;
 
 const { setUpTestSchema, deleteTestSpace } = await import('../db/testSchema.js');

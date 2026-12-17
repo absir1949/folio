@@ -60,7 +60,7 @@ const HOUR_MS = 3_600_000;
 const IP_BUCKET = 'public-assistant-ip';
 const SPACE_BUCKET = 'public-assistant-space';
 
-export const PUBLIC_ASSISTANT_NO_KEY_MESSAGE = 'Folio AI is not configured for this site';
+export const PUBLIC_ASSISTANT_NO_KEY_MESSAGE = 'Orbia AI is not configured for this site';
 
 function positiveIntEnv(name: string, fallback: number): number {
   const n = Math.floor(Number((process.env[name] ?? '').trim()));

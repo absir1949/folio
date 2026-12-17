@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv } from '../env.js';
 /**
  * OpenAI-compatible provider credentials on real PostgreSQL (per-file schema) and the real routes through
  * Fastify inject: URL policy per level, config storage, the model list, the check. The remote server is a
@@ -13,8 +14,8 @@ vi.mock('./guardedFetch.js', () => ({ createGuardedFetch: () => (...args: Parame
 
 const { loadEnv } = await import('../env.js');
 loadEnv();
-const realFolioSecret = process.env.FOLIO_SECRET;
-process.env.FOLIO_SECRET = 'openai-routes-test-secret';
+const realFolioSecret = orbiaEnv('SECRET');
+setOrbiaEnv('SECRET', 'openai-routes-test-secret');
 
 const { setUpTestSchema } = await import('../db/testSchema.js');
 const { query } = await import('../db/pool.js');
@@ -68,8 +69,8 @@ describe('openai provider routes (real PG, fastify inject, stubbed server)', () 
   afterAll(async () => {
     await app?.close();
     await teardownSchema();
-    if (realFolioSecret === undefined) delete process.env.FOLIO_SECRET;
-    else process.env.FOLIO_SECRET = realFolioSecret;
+    if (realFolioSecret === undefined) deleteOrbiaEnv('SECRET');
+    else setOrbiaEnv('SECRET', realFolioSecret);
   });
 
   it('a member cannot point it at a private, local or metadata address, and nothing is stored', async () => {

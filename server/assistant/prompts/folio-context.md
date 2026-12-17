@@ -31,7 +31,7 @@ Every page has:
     elements of the scene, instead of an SVG string; see the `folio-boards`
     skill);
   - `table` — a data table (a separate format, its own set of
-    `folio_table_*` tools; see the `folio-tables` skill);
+    `orbia_table_*` tools; see the `folio-tables` skill);
   - `form` — a form: questions whose answers become rows of a paired data
     table (`create_form`/`update_form`; see the `folio-forms` skill);
   - `base` — an Obsidian base (`.base`): a saved query over the pages of a
@@ -69,7 +69,7 @@ Every page has:
 
 ## Git and the delayed commit
 
-- An ordinary write (through `update_page`, `folio_table_*`) changes the
+- An ordinary write (through `update_page`, `orbia_table_*`) changes the
   file at once, but the git commit is published about **90 seconds of
   silence later** in the space. So `page_history` right after an edit can
   look as if nothing changed — that is expected, not an error.

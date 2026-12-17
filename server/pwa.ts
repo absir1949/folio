@@ -1,3 +1,4 @@
+import { orbiaEnv } from './env.js';
 /**
  * Switch for the installable app / offline reader (FOLIO_PWA, on by default).
  *
@@ -11,7 +12,7 @@
 import type { FastifyInstance } from 'fastify';
 
 export function pwaEnabled(): boolean {
-  return !['off', '0', 'false'].includes((process.env.FOLIO_PWA ?? '').trim().toLowerCase());
+  return !['off', '0', 'false'].includes((orbiaEnv('PWA') ?? '').trim().toLowerCase());
 }
 
 // Keep the names in step with web/src/app/offline/savedDocuments.ts (DATABASE) and web/pwa/worker.js (cachePrefix).

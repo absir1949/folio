@@ -42,7 +42,7 @@
   "chat.denied": "The connection was cancelled.",
   "chat.failed": "Something went wrong while connecting. Start again from the chat app.",
   "chat.teamsPasteAgain": "To connect Orbia to Teams, paste an Orbia link into a Teams message and choose Connect Orbia on the preview.",
-  "chat.teamsNoSecret": "Linking Teams is not finished on this Orbia instance: the administrator must set FOLIO_TEAMS_APP_PASSWORD (a client secret of the Teams app registration in Microsoft Entra).",
+  "chat.teamsNoSecret": "Linking Teams is not finished on this Orbia instance: the administrator must set ORBIA_TEAMS_APP_PASSWORD (a client secret of the Teams app registration in Microsoft Entra).",
   "chat.teamsLinking": "Linking Teams user {name} to your Orbia account. If that is not you, close this tab.",
   "chat.teamsContinue": "Continue to Orbia",
   "chat.teamsWrongUser": "You are signed in to Microsoft as a different person than the Teams user this link was made for. Open the link from your own Teams.",

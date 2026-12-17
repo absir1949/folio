@@ -12,7 +12,7 @@ Auth: personal access token or OAuth.
 2. Put it in the environment:
 
    ```bash
-   export FOLIO_TOKEN=folio_pat_...
+   export ORBIA_TOKEN=orbia_pat_...
    ```
 
 3. Add the entry from `config.toml` in this folder to `~/.codex/config.toml`. For one project only, use `.codex/config.toml` in a trusted project. Codex sends the variable's value as a Bearer header.
@@ -20,7 +20,7 @@ Auth: personal access token or OAuth.
    ```toml
    [mcp_servers.folio]
    url = "https://your-folio.example.com/mcp"
-   bearer_token_env_var = "FOLIO_TOKEN"
+   bearer_token_env_var = "ORBIA_TOKEN"
    ```
 
 4. Start Codex from the same shell, so it sees the variable, and ask: *Read the Release process page in Folio, then create a page called Release notes under Engineering with the items that are done.*

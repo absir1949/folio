@@ -1,6 +1,7 @@
 /**
  * The /mcp mount: stateless Streamable HTTP, authenticated with EITHER a personal access token
- * (`folio_pat_…`, unchanged) OR an OAuth 2.1 access token (`folio_oat_…`, issued by server/oauth).
+ * (`orbia_pat_…`, or a token issued earlier as `folio_pat_…`) OR an OAuth 2.1 access token
+ * (`orbia_oat_…`, or `folio_oat_…` issued before the rename; server/oauth).
  * Cookie sessions are never accepted here. OAuth access tokens are audience-bound to this very
  * URL (RFC 8707) and exist only for this endpoint: the REST API's own auth does not know them.
  *
@@ -39,7 +40,7 @@ export async function resolveMcpAuth(request: FastifyRequest): Promise<McpAuth |
   if (!header?.startsWith('Bearer ')) return null;
   const token = header.slice('Bearer '.length).trim();
 
-  if (token.startsWith(oauthStore.ACCESS_TOKEN_PREFIX)) {
+  if (oauthStore.isOAuthAccessToken(token)) {
     const access = await oauthStore.resolveAccessToken(token);
     // Audience binding: a token minted for another resource (or another host of this server) is not valid here.
     if (!access || access.resource !== mcpResourceFor(issuerFor(request))) return null;
@@ -92,7 +93,7 @@ export function registerMcpRoutes(app: FastifyInstance): void {
     if (!auth) {
       const anon = checkDemoMcpAnonymousRate(request.ip);
       if (anon.limited) return sendLimited(reply, 429, rateMessage('too many requests', anon), null, anon.retryAfterSeconds);
-      sendUnauthorized(request, reply, 'authentication required: Authorization: Bearer <folio_pat_… or OAuth access token>');
+      sendUnauthorized(request, reply, 'authentication required: Authorization: Bearer <orbia_pat_… or OAuth access token>');
       return;
     }
     if (isDemoMode()) {

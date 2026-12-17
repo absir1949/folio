@@ -52,7 +52,7 @@ describe('ArtifactView', () => {
 
   it('warns when the artifact expects more than storage, and offers only the actions it was given', () => {
     render(<ArtifactView payload={payload({ capabilities: ['storage', 'claude', 'network'] })} pageId="p1" title="Dash" />);
-    expect(screen.getByRole('status').textContent).toBe('Works partially: calls to Claude, network requests are not available in Folio.');
+    expect(screen.getByRole('status').textContent).toBe('Works partially: calls to Claude, network requests are not available in Orbia.');
     expect(screen.queryByText('Replace…')).toBeNull();
     expect(screen.queryByText('Download .zip')).toBeNull();
   });

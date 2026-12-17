@@ -277,7 +277,7 @@
     "gantt": "gantt\n  title Plan de travail\n  dateFormat YYYY-MM-DD\n  section Étape 1\n  Analyse :a1, 2026-01-05, 7d\n  Développement :after a1, 14d",
     "timeline": "timeline\n  title Historique du projet\n  2024 : Idée\n  2025 : Prototype : Premiers utilisateurs\n  2026 : Lancement",
     "pie": "pie showData\n  title Répartition du temps\n  \"Développement\" : 45\n  \"Relecture\" : 25\n  \"Réunions\" : 30",
-    "mindmap": "mindmap\n  root((Folio))\n    Pages\n      Markdown\n      Diagrammes\n    Collaboration\n      CRDT\n      Curseurs"
+    "mindmap": "mindmap\n  root((Orbia))\n    Pages\n      Markdown\n      Diagrammes\n    Collaboration\n      CRDT\n      Curseurs"
   },
   "slash": {
     "heading1": {

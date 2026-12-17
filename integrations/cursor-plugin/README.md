@@ -7,7 +7,7 @@ A Cursor plugin that connects the agent to your Folio wiki over MCP and teaches 
 - the `folio-wiki` skill: find, read, change as little as possible, re-read, link the result;
 - the `release-notes` skill: compare `git log` since the last tag with the wiki and write release notes.
 
-What the plugin sends and where: Cursor calls the Folio address you set in `FOLIO_URL`, with your token in an `Authorization: Bearer` header. Nothing else leaves your machine because of this plugin.
+What the plugin sends and where: Cursor calls the Folio address you set in `ORBIA_URL`, with your token in an `Authorization: Bearer` header. Nothing else leaves your machine because of this plugin.
 
 Folio is a self-hosted team wiki, so the plugin cannot ship a fixed server address. You point it at your own Folio with two environment variables.
 
@@ -19,8 +19,8 @@ You need a Folio account and your Folio address. Cursor runs on your machine, so
 2. Put the address and the token in environment variables **before** you start Cursor, and start Cursor from that shell, for example `cursor .` in the project folder. A Cursor launched from the dock or the Start menu may not see variables from your shell.
 
    ```bash
-   export FOLIO_URL=https://your-folio.example.com
-   export FOLIO_TOKEN=folio_pat_...
+   export ORBIA_URL=https://your-folio.example.com
+   export ORBIA_TOKEN=orbia_pat_...
    ```
 
 3. Install the plugin from the Cursor Marketplace (Cursor Settings, Plugins, search for Folio), or test it from this repository by copying the `integrations/cursor-plugin` folder to `~/.cursor/plugins/local/folio` and running **Developer: Reload Window**.

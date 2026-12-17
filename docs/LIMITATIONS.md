@@ -222,7 +222,7 @@ A space set to public is readable by anyone, without an account
 18. **Subdomains and custom domains are set up by the operator.** DNS records,
     certificates (a wildcard certificate for subdomains) and the reverse proxy
     rules are outside Folio, and the bundled HTTPS proxy serves only
-    `FOLIO_DOMAIN` until you add blocks to its `Caddyfile`.
+    `ORBIA_DOMAIN` until you add blocks to its `Caddyfile`.
 19. **A public site is read-only and anonymous.** No comments, page history,
     backlinks or notifications; a form can be viewed but not submitted; a
     whiteboard is a picture. A reader on a subdomain or a custom domain stays
@@ -355,7 +355,7 @@ Side by side view of pages and versions ([how it works](FEATURES.md)).
 ## Sessions and audit log
 
 33. **Sessions have a fixed lifetime and the log has limits.** A session ends
-    `FOLIO_SESSION_TTL_DAYS` after sign-in (it is not extended while you work),
+    `ORBIA_SESSION_TTL_DAYS` after sign-in (it is not extended while you work),
     and "last active" is updated at most every 5 minutes. The address shown for a
     session is the client's real one only with `TRUST_PROXY` set; otherwise it is
     the proxy's. Audit entries are written fire-and-forget (a database failure

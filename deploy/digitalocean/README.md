@@ -39,7 +39,7 @@ team on the open internet.
 ```bash
 ssh root@<droplet-ip>
 curl -fsSL https://get.docker.com | sh
-FOLIO_DOMAIN=wiki.example.com bash -c "$(curl -fsSL https://raw.githubusercontent.com/evergreen-it-dev/folio/main/deploy/vps/install.sh)"
+ORBIA_DOMAIN=wiki.example.com bash -c "$(curl -fsSL https://raw.githubusercontent.com/evergreen-it-dev/folio/main/deploy/vps/install.sh)"
 ```
 
 Everything else (settings, update, backup) is in [`../vps/`](../vps/README.md).

@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv } from './env.js';
 /**
  * Stable page ids (the public demo, 03.11.2026): a link to a page must survive a rebuilt index, a re-seeded demo and
  * a page that had no id in its file. Real PG, real files; the public side through fastify inject.
@@ -42,14 +43,14 @@ async function rebuildIndex(space: string): Promise<void> {
 
 describe('stable page ids (real PG)', () => {
   const savedUrl = process.env.PUBLIC_URL;
-  const savedStable = process.env.FOLIO_STABLE_IDS;
+  const savedStable = orbiaEnv('STABLE_IDS');
   let teardownSchema: () => Promise<void>;
   let admin: User;
   const spaces: string[] = [];
 
   beforeAll(async () => {
     process.env.PUBLIC_URL = ORIGIN;
-    delete process.env.FOLIO_STABLE_IDS;
+    deleteOrbiaEnv('STABLE_IDS');
     teardownSchema = await setUpTestSchema();
     admin = await authStore.createUser({ email: `${RUN}@example.com`, name: 'Stable Ids', passwordHash: 'x', isAdmin: true });
   });
@@ -58,8 +59,8 @@ describe('stable page ids (real PG)', () => {
     await teardownSchema();
     if (savedUrl === undefined) delete process.env.PUBLIC_URL;
     else process.env.PUBLIC_URL = savedUrl;
-    if (savedStable === undefined) delete process.env.FOLIO_STABLE_IDS;
-    else process.env.FOLIO_STABLE_IDS = savedStable;
+    if (savedStable === undefined) deleteOrbiaEnv('STABLE_IDS');
+    else setOrbiaEnv('STABLE_IDS', savedStable);
   });
 
   async function newSpace(name: string): Promise<string> {
@@ -114,7 +115,7 @@ describe('stable page ids (real PG)', () => {
   });
 
   it('FOLIO_STABLE_IDS: a space rebuilt by the same script gets the same ids, kind by kind', async () => {
-    process.env.FOLIO_STABLE_IDS = '1';
+    setOrbiaEnv('STABLE_IDS', '1');
     try {
       const name = `${RUN} Demo`;
       const build = async () => {
@@ -141,7 +142,7 @@ describe('stable page ids (real PG)', () => {
       expect(new Set(first.all.values()).size).toBe(first.all.size); // distinct pages, distinct ids
       for (const id of first.all.values()) expect(id).toMatch(ULID_RE);
     } finally {
-      delete process.env.FOLIO_STABLE_IDS;
+      deleteOrbiaEnv('STABLE_IDS');
     }
   });
 

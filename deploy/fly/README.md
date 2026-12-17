@@ -38,7 +38,7 @@ fly mpg create
 fly mpg attach <cluster> --app <your-app>
 
 # 4. Secrets: the address people open, and the encryption key.
-fly secrets set PUBLIC_URL=https://<your-app>.fly.dev FOLIO_SECRET=$(openssl rand -hex 32)
+fly secrets set PUBLIC_URL=https://<your-app>.fly.dev ORBIA_SECRET=$(openssl rand -hex 32)
 
 # 5. Deploy and check.
 fly deploy

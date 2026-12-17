@@ -370,10 +370,10 @@ the same files.
   of pasting a token. It is not a sign-in method: `GET
   /api/auth/github-connect/start|callback` need the cookie session. State,
   PKCE (S256), the user id and the return path travel in a cookie sealed with
-  `FOLIO_SECRET` (AES-GCM); the scope is `repo`; the token is saved as the
+  `ORBIA_SECRET` (AES-GCM); the scope is `repo`; the token is saved as the
   person's git credential for github.com (migration 036 adds `source`, `pat` or
   `oauth`, and `account_login`), replacing a token saved earlier. `GET
-  /api/config` reports `githubOAuth` only when both keys and `FOLIO_SECRET`
+  /api/config` reports `githubOAuth` only when both keys and `ORBIA_SECRET`
   are set and demo mode is off. GitHub Enterprise still uses tokens.
 - **Repository lists** in the "create space" dialog follow the provider's
   pagination (never leaving the original host), failures come back typed
@@ -414,7 +414,7 @@ Every path that returns content filters by these rules: the tree, search,
 quick switcher, subtree, backlinks, collaboration, MCP, export. The public
 site applies its own, narrower policy (see below).
 
-**Public-demo mode** (`server/demo.ts`, `FOLIO_DEMO_MODE=1`) is inert unless
+**Public-demo mode** (`server/demo.ts`, `ORBIA_DEMO_MODE=1`) is inert unless
 switched on (the project's own demo runs it at <https://demo.foliowiki.online>,
 shared login, data reset every 24 hours): `GET /api/auth/state` then carries the demo accounts (to
 signed-out visitors only) and the reset interval, the sign-in screen shows
@@ -422,7 +422,7 @@ account cards and the app a banner. For everyone in that mode, tokens, the
 assistant and AI keys, endpoints that reach a host the caller picks (git,
 Confluence import), space creation, share links, invitations, name changes,
 changing a space's visibility or publishing settings and setting shared AI keys
-answer 403, and uploads are capped. Demo accounts may be space administrators for editing `.agent`, but delete/rename space, members and roles, git sync, page permissions, trash purge and removing `.agent` itself answer 403 (`server/demo.ts`); `/mcp` and the OAuth credential endpoints are rate and size limited (`server/demoLimits.ts`, `FOLIO_DEMO_MCP_RPM`, `FOLIO_DEMO_MCP_WRITES_PER_HOUR`). **`TRUST_PROXY`** (`server/trustProxy.ts`,
+answer 403, and uploads are capped. Demo accounts may be space administrators for editing `.agent`, but delete/rename space, members and roles, git sync, page permissions, trash purge and removing `.agent` itself answer 403 (`server/demo.ts`); `/mcp` and the OAuth credential endpoints are rate and size limited (`server/demoLimits.ts`, `ORBIA_DEMO_MCP_RPM`, `ORBIA_DEMO_MCP_WRITES_PER_HOUR`). **`TRUST_PROXY`** (`server/trustProxy.ts`,
 off by default) lets `request.ip` come from `X-Forwarded-For`, but only from a
 proxy on a loopback or private address; without it the sign-in rate limit is
 one bucket for all visitors behind a proxy.
@@ -503,13 +503,13 @@ and never run the app's JavaScript, so `index.html` is rewritten per request
 (`/`, `/index.html` and the SPA fallback) with `description`, `og:*`,
 `twitter:*` and the page title. A plain instance gets neutral defaults and
 `/og/og-folio.png`; demo mode gets its own text and `/og/og-demo.png`;
-`FOLIO_OG_TITLE`, `FOLIO_OG_DESCRIPTION` and `FOLIO_OG_IMAGE` override each.
+`ORBIA_OG_TITLE`, `ORBIA_OG_DESCRIPTION` and `ORBIA_OG_IMAGE` override each.
 Every value reaches an HTML attribute and is escaped. Share links
 (`server/shareMeta.ts`) run on top and replace title, description and URL with
 the shared page's own.
 
 **Optional analytics** (`server/analytics.ts`, `web/src/analytics/`) is off
-unless `FOLIO_POSTHOG_KEY` is set, and then it is the operator's own PostHog
+unless `ORBIA_POSTHOG_KEY` is set, and then it is the operator's own PostHog
 project. Without a key `GET /api/auth/state` carries no analytics block, the
 browser never loads the library, and the server never opens a connection.
 Only event names, page kinds and space slugs are sent, never page content,
@@ -550,8 +550,8 @@ added to this list and to `docs/INSTALL.md`.
   modules only verify the provider's answer and reduce it to the same claims;
   the decision to sign in, link, create or refuse, the audit and the session
   are shared (`sso.ts`). Providers come from environment variables
-  (`FOLIO_OIDC_<SLUG>_*`, `FOLIO_SAML_<SLUG>_*`, read-only in the interface) or
-  from `/admin/auth` (client secrets encrypted with `FOLIO_SECRET`, never
+  (`ORBIA_OIDC_<SLUG>_*`, `ORBIA_SAML_<SLUG>_*`, read-only in the interface) or
+  from `/admin/auth` (client secrets encrypted with `ORBIA_SECRET`, never
   returned). "Sign in with Google" is one OIDC provider (`google`) and keeps its
   old callback address. An existing account is linked only when the provider
   vouches for the email (OIDC `email_verified`; SAML: the IdP is marked
@@ -641,8 +641,8 @@ PostgreSQL, not in Git.
 - **MCP** at `/mcp`, 52 tools, each with explicit `title` and
   `readOnlyHint` / `destructiveHint` / `idempotentHint` / `openWorldHint`
   annotations, plus a short `instructions` text on `initialize`. `search` and `fetch` are read-only twins of `search_pages` and `read_page` with the same access rules; they exist because ChatGPT deep research and company knowledge only accept tools with exactly those names. Ready-made client setups live in `integrations/` (placeholders only), and `.claude-plugin/marketplace.json` makes the Claude Code plugin installable from this repository. It accepts a
-  personal access token (`folio_pat_…`) or an OAuth access token
-  (`folio_oat_…`); the code is `server/mcpRoutes.ts`. Folio is its own OAuth
+  personal access token (`orbia_pat_…`) or an OAuth access token
+  (`orbia_oat_…`); the code is `server/mcpRoutes.ts`. Folio is its own OAuth
   2.1 authorization server (`server/oauth/`, migration 034): discovery
   documents, dynamic client registration and Client ID Metadata Documents,
   authorization code with PKCE S256 only, consent on top of the cookie
@@ -654,8 +654,8 @@ PostgreSQL, not in Git.
   reverse proxy must pass `/.well-known/*` and `/oauth/*` to the app.
 - **stdio bridge** (`server/mcpStdio.ts`, `npm run mcp:stdio`): for clients
   that only speak stdio and for directories that start a server from a Docker
-  image to inspect it. With `FOLIO_URL` and `FOLIO_TOKEN` it forwards tools,
-  prompts and instructions to `<FOLIO_URL>/mcp` unchanged. Without a reachable
+  image to inspect it. With `ORBIA_URL` and `ORBIA_TOKEN` it forwards tools,
+  prompts and instructions to `<ORBIA_URL>/mcp` unchanged. Without a reachable
   instance (or with a rejected token, checked within 5 s at startup) it starts
   in catalog mode: `tools/list` comes from `buildFolioMcpServer` with a
   placeholder actor, so the definitions never drift, and every tool call is an
@@ -734,7 +734,7 @@ PostgreSQL, not in Git.
   /api/admin/assistant/key-policy`); space administrators set the key of their
   space (`GET|PUT|DELETE /api/spaces/:space/assistant-key`). All of these need
   the cookie session and are refused in demo mode. Shared keys are encrypted
-  with `FOLIO_SECRET`, the API never returns one (only the key's name, the
+  with `ORBIA_SECRET`, the API never returns one (only the key's name, the
   Cursor account, who set it and when), and every change is audited
   (`assistant.instance_key_set|removed`, `assistant.space_key_set|removed`,
   `assistant.key_policy`). When personal keys are off, a stored personal key is
@@ -745,7 +745,7 @@ PostgreSQL, not in Git.
   in, hidden from lists of people, a viewer of public spaces only. The run
   carries `publicSpace` in the MCP actor (`server/mcp.ts`), so `list_spaces`,
   `list_tree`, `search_pages`/`search`, `read_page`/`fetch`,
-  `folio_table_list` and `get_backlinks` answer only about that one space and
+  `orbia_table_list` and `get_backlinks` answer only about that one space and
   only about its public pages; `page_history` and `page_at_sha` are refused,
   there are no write tools, and any mode other than Ask is rejected
   (`server/assistant/tools.ts`). Routes: `POST
@@ -1059,7 +1059,7 @@ Each of these was a real defect. They are here so that nobody pays twice.
 - `docker-compose.yml` lists the app's environment variables one by one, so a
   setting that is read in `server/` and documented but not listed there never
   reaches the container: it works from source and silently does nothing under
-  Compose (`TRUST_PROXY` and `FOLIO_DEMO_*` were like that). A new setting goes
+  Compose (`TRUST_PROXY` and `ORBIA_DEMO_*` were like that). A new setting goes
   into the compose `environment:` block as `${NAME:-}`, into `.env.example` and
   into the table in `docs/INSTALL.md`. Compose then passes an empty string, so
   the server must read an empty value as unset (`||`, or `?? ''` plus a check

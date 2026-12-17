@@ -22,7 +22,7 @@ supports amd64 and arm64.
 3. **Install**, wait a minute, open the app. The first account you create is
    the administrator.
 
-`FOLIO_SECRET` (it encrypts saved Git tokens and AI keys) is not in the file.
+`ORBIA_SECRET` (it encrypts saved Git tokens and AI keys) is not in the file.
 The container generates it on the first start and keeps it in
 `/app/data/.folio-secret`, inside the data folder. Never delete that file; it
 is part of the backup.
@@ -50,7 +50,7 @@ Everything is under `/DATA/AppData/<app id>/`: `data` (spaces, files, the
 secret) and `pgdata` (the database). Stop the app and copy the folder, or:
 
 ```bash
-docker exec foliowiki-db pg_dump -U folio folio > folio-db.sql
+docker exec foliowiki-db pg_dump -U orbia orbia > orbia-db.sql
 tar czf folio-data.tgz -C /DATA/AppData/<app id> data
 ```
 

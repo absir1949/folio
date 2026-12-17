@@ -33,19 +33,19 @@ already listed there.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `FOLIO_TAG` | `latest` | Image tag. Pin a release such as `v0.1.0` to update only when you choose. |
+| `ORBIA_TAG` | `latest` | Image tag. Pin a release such as `v0.1.0` to update only when you choose. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | empty | Turn on "Sign in with Google". Register `<your address>/api/auth/google/callback`. |
 | `GOOGLE_ALLOWED_DOMAINS` | empty | Email domains allowed to sign in with Google. Empty means nobody. |
 | `CURSOR_API_KEY` | empty | Shared key for the AI assistant. Without it each person adds their own. |
 | `CURSOR_AGENT_MODEL` | `auto` | Model the assistant uses. |
 
-`FOLIO_SECRET` (`SERVICE_PASSWORD_64_FOLIOSECRET`) encrypts saved Git tokens and
+`ORBIA_SECRET` (`SERVICE_PASSWORD_64_FOLIOSECRET`) encrypts saved Git tokens and
 AI keys. Do not change or delete it after people have saved credentials.
 
 ## Update
 
-With `FOLIO_TAG=latest`, press **Redeploy** (Coolify pulls the image again).
-With a pinned tag, change `FOLIO_TAG` first. Database changes are applied by
+With `ORBIA_TAG=latest`, press **Redeploy** (Coolify pulls the image again).
+With a pinned tag, change `ORBIA_TAG` first. Database changes are applied by
 the app on start. Back up before a big jump.
 
 ## Backup
@@ -54,7 +54,7 @@ Two things: the database and the `folio-data` volume. On the Coolify server,
 with the container names from `docker ps | grep folio`:
 
 ```bash
-docker exec <postgres-container> pg_dump -U folio folio > folio-db.sql
+docker exec <postgres-container> pg_dump -U orbia orbia > orbia-db.sql
 docker exec <folio-container> tar czf - -C /app/data . > folio-data.tgz
 ```
 

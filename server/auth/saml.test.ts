@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv } from '../env.js';
 /**
  * Single sign-on through SAML 2.0 end to end, without a real IdP: samlTestIdp.ts makes a key + self-signed
  * certificate and signs Responses the way Entra ID / Okta / Keycloak do. The Fastify app runs the real routes
@@ -48,7 +49,7 @@ describe('single sign-on through SAML 2.0 (test IdP, real PG)', () => {
 
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
-    process.env.FOLIO_SECRET = 'saml-test-secret';
+    setOrbiaEnv('SECRET', 'saml-test-secret');
     key = makeTestKey();
     foreignKey = makeTestKey('Someone Else');
     __setSamlFetchForTests(async (url) => {
@@ -81,7 +82,7 @@ describe('single sign-on through SAML 2.0 (test IdP, real PG)', () => {
     await app?.close();
     await deleteTestSpace(space).catch(() => {});
     await teardownSchema();
-    delete process.env.FOLIO_SECRET;
+    deleteOrbiaEnv('SECRET');
   });
 
   beforeEach(() => {

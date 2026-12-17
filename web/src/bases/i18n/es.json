@@ -37,7 +37,7 @@
     "unresolved": "No hay ninguna página con este nombre (o no puedes abrirla)",
     "error": "error",
     "unsupported": "no compatible",
-    "unsupportedHint": "{{fn}} aún no es compatible en Folio",
+    "unsupportedHint": "{{fn}} aún no es compatible en Orbia",
     "formulaUnsupported": "fórmula no compatible"
   },
   "group": {
@@ -50,7 +50,7 @@
     "notEditable": "Esta columna no se puede editar",
     "noRights": "No puedes editar esta página",
     "readOnlyKey": "«{{key}}» es de solo lectura",
-    "foreign": "«{{key}}» contiene un valor que Folio no escribe (se conserva tal cual): edítalo en la página",
+    "foreign": "«{{key}}» contiene un valor que Orbia no escribe (se conserva tal cual): edítalo en la página",
     "changedMeanwhile": "Este valor cambió desde que se cargó la base: la base se ha actualizado, inténtalo de nuevo",
     "conflict": "La página cambió entretanto: la base se ha actualizado, inténtalo de nuevo"
   },
@@ -177,7 +177,7 @@
     "filtersViewHint": "Se aplica solo a esta vista, junto con los anteriores.",
     "displayNames": "Nombres para mostrar",
     "formulas": "Fórmulas",
-    "formulasHint": "Úsalas como formula.<nombre> en columnas, orden, grupos y filtros. Folio evalúa un subconjunto de las funciones de Obsidian; las demás muestran «fórmula no compatible».",
+    "formulasHint": "Úsalas como formula.<nombre> en columnas, orden, grupos y filtros. Orbia evalúa un subconjunto de las funciones de Obsidian; las demás muestran «fórmula no compatible».",
     "formulaName": "Nombre de la fórmula",
     "formulaExpression": "Fórmula",
     "addFormula": "Añadir fórmula",

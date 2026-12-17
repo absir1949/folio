@@ -17,7 +17,7 @@
  *    secret is NEVER written to the database — it is read from the
  *    environment at sign-in time;
  *  - the admin screen /admin/auth — the client secret is encrypted with
- *    FOLIO_SECRET (server/secretCrypto.ts, AES-256-GCM) and never returned by
+ *    ORBIA_SECRET (server/secretCrypto.ts, AES-256-GCM) and never returned by
  *    any API (AuthProviderInfo only says whether one is set).
  *
  * A provider row that came from the environment and whose variables are gone
@@ -146,7 +146,17 @@ export interface EnvProvider {
  * Every provider the environment defines, keyed by slug. FOLIO_OIDC_GOOGLE_* wins over the legacy GOOGLE_* pair;
  * an OIDC provider wins over a SAML one with the same slug.
  */
+/** Copy ORBIA_* over the FOLIO_* spelling so the scan below sees either name, with ORBIA_* winning. */
+function withCurrentNames(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const out: NodeJS.ProcessEnv = { ...env };
+  for (const key of Object.keys(env)) {
+    if (key.startsWith('ORBIA_')) out[`FOLIO_${key.slice('ORBIA_'.length)}`] = env[key];
+  }
+  return out;
+}
+
 export function readEnvProviders(env: NodeJS.ProcessEnv = process.env): Map<string, EnvProvider> {
+  env = withCurrentNames(env);
   const out = new Map<string, EnvProvider>();
   for (const key of Object.keys(env)) {
     const match = /^FOLIO_OIDC_([A-Z0-9_]+)_ISSUER$/.exec(key);
@@ -288,7 +298,7 @@ function rowToProvider(row: ProviderRow, env: Map<string, EnvProvider>): AuthPro
     try {
       clientSecret = decryptSecret(row.client_secret_enc);
     } catch {
-      // FOLIO_SECRET changed or missing: the provider shows as configured, sign-in fails with a logged error.
+      // ORBIA_SECRET changed or missing: the provider shows as configured, sign-in fails with a logged error.
       clientSecret = undefined;
     }
   }
@@ -455,7 +465,7 @@ async function samlColumns(current: SamlProviderConfig | null, patch: SamlConfig
 }
 
 function encryptOrRefuse(secret: string): Buffer {
-  if (!hasSecretConfigured()) throw badRequest('FOLIO_SECRET is not set: a client secret cannot be stored. Set FOLIO_SECRET, or define the provider in the environment.');
+  if (!hasSecretConfigured()) throw badRequest('ORBIA_SECRET is not set: a client secret cannot be stored. Set ORBIA_SECRET, or define the provider in the environment.');
   return encryptSecret(secret);
 }
 

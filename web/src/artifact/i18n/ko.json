@@ -19,7 +19,7 @@
     "showSource": "소스 보기",
     "replace": "교체…"
   },
-  "partial": "일부 기능만 동작합니다: Folio에서 {{what}} 기능을 사용할 수 없습니다.",
+  "partial": "일부 기능만 동작합니다: Orbia에서 {{what}} 기능을 사용할 수 없습니다.",
   "capability": {
     "claude": "Claude 호출",
     "network": "네트워크 요청",
@@ -61,7 +61,7 @@
       "label": "HTML",
       "placeholder": "<!doctype html>…"
     },
-    "mcpHint": "Folio MCP를 연결한 Claude나 Cursor에서 ‘이 아티팩트를 Folio에 게시해 주세요’라고 요청해 보세요.",
+    "mcpHint": "Orbia MCP를 연결한 Claude나 Cursor에서 ‘이 아티팩트를 Orbia에 게시해 주세요’라고 요청해 보세요.",
     "create": "가져오기",
     "creating": "가져오는 중…",
     "replace": "교체",
@@ -74,8 +74,8 @@
       "title": "claude.ai 또는 Cursor 페이지를 직접 다운로드할 수 없습니다",
       "body": "Anthropic 약관은 공유 아티팩트의 복사를 허용하지 않습니다. 다음 방법으로 가져올 수 있습니다.",
       "optionEmbed": "Claude에서 아티팩트를 열고 공유 → 임베드 코드 받기를 선택한 뒤 링크 탭에 붙여넣어 주세요.",
-      "optionMcp": "Folio MCP를 연결한 Claude나 Cursor에서 다음과 같이 요청해 주세요.",
-      "prompt": "이 아티팩트를 Folio에 게시해 주세요",
+      "optionMcp": "Orbia MCP를 연결한 Claude나 Cursor에서 다음과 같이 요청해 주세요.",
+      "prompt": "이 아티팩트를 Orbia에 게시해 주세요",
       "copy": "요청 복사",
       "copied": "복사했습니다"
     },

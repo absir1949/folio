@@ -85,10 +85,10 @@ describe('hardened agent loop', () => {
 
   describe('delete approval', () => {
     function setup(store: ReturnType<typeof createApprovalStore>, execute: SDKCustomTool['execute']) {
-      const { model, added } = scriptedModel([calls({ name: 'folio_table_delete', input: { id: 't1', rowIds: ['r1'] } }), text('Finished.')]);
+      const { model, added } = scriptedModel([calls({ name: 'orbia_table_delete', input: { id: 't1', rowIds: ['r1'] } }), text('Finished.')]);
       const run = runAgentLoop({
         model,
-        tools: { folio_table_delete: tool(execute) },
+        tools: { orbia_table_delete: tool(execute) },
         runMode: 'agent',
         tier: 'hardened',
         requestApproval: (request) => store.request(request),
@@ -103,7 +103,7 @@ describe('hardened agent loop', () => {
       const { run, added } = setup(store, execute);
       await vi.waitFor(() => expect(requests).toHaveLength(1));
       expect(execute).not.toHaveBeenCalled();
-      expect(requests[0]).toMatchObject({ tool: 'folio_table_delete', argsPreview: 'rowIds: 1 items\n{"id":"t1","rowIds":["r1"]}', argsTruncated: false });
+      expect(requests[0]).toMatchObject({ tool: 'orbia_table_delete', argsPreview: 'rowIds: 1 items\n{"id":"t1","rowIds":["r1"]}', argsTruncated: false });
       store.decide(requests[0]!.approvalId, 'allow');
       await run;
       expect(execute).toHaveBeenCalledTimes(1);
@@ -128,10 +128,10 @@ describe('hardened agent loop', () => {
       vi.useFakeTimers();
       const store = createApprovalStore({ ttlMs: 600_000 });
       const execute = vi.fn(async () => 'deleted');
-      const { model, added } = scriptedModel([calls({ name: 'folio_table_delete', input: { id: 't1' } }), text('Finished.')]);
+      const { model, added } = scriptedModel([calls({ name: 'orbia_table_delete', input: { id: 't1' } }), text('Finished.')]);
       const run = runAgentLoop({
         model,
-        tools: { folio_table_delete: tool(execute) },
+        tools: { orbia_table_delete: tool(execute) },
         runMode: 'agent',
         tier: 'hardened',
         idleTimeoutMs: 1_000,
@@ -147,10 +147,10 @@ describe('hardened agent loop', () => {
       const requests: ApprovalRequested[] = [];
       const store = createApprovalStore({ onRequested: (request) => requests.push(request) });
       const execute = vi.fn(async () => 'deleted');
-      const { model } = scriptedModel([calls({ name: 'folio_table_delete', input: { id: 't1' } }), text('Finished.')]);
+      const { model } = scriptedModel([calls({ name: 'orbia_table_delete', input: { id: 't1' } }), text('Finished.')]);
       const run = runAgentLoop({
         model,
-        tools: { folio_table_delete: tool(execute) },
+        tools: { orbia_table_delete: tool(execute) },
         runMode: 'agent',
         tier: 'hardened',
         totalTimeoutMs: 80,
@@ -166,8 +166,8 @@ describe('hardened agent loop', () => {
 
     it('declines a delete when no approval channel is available', async () => {
       const execute = vi.fn(async () => 'deleted');
-      const { model, added } = scriptedModel([calls({ name: 'folio_table_delete', input: { id: 't1' } }), text('Finished.')]);
-      await runAgentLoop({ model, tools: { folio_table_delete: tool(execute) }, runMode: 'agent', tier: 'hardened' });
+      const { model, added } = scriptedModel([calls({ name: 'orbia_table_delete', input: { id: 't1' } }), text('Finished.')]);
+      await runAgentLoop({ model, tools: { orbia_table_delete: tool(execute) }, runMode: 'agent', tier: 'hardened' });
       expect(execute).not.toHaveBeenCalled();
       expect(added[0]!.results[0]!.content).toContain('declined');
     });
@@ -176,8 +176,8 @@ describe('hardened agent loop', () => {
       const requests: ApprovalRequested[] = [];
       const store = createApprovalStore({ onRequested: (request) => requests.push(request) });
       const execute = vi.fn(async () => 'deleted');
-      const { model } = scriptedModel([calls({ name: 'folio_table_delete', input: { n: 1 } }, { name: 'folio_table_delete', input: { n: 2 } }), text('Finished.')]);
-      const run = runAgentLoop({ model, tools: { folio_table_delete: tool(execute) }, runMode: 'agent', tier: 'hardened', requestApproval: (request) => store.request(request) });
+      const { model } = scriptedModel([calls({ name: 'orbia_table_delete', input: { n: 1 } }, { name: 'orbia_table_delete', input: { n: 2 } }), text('Finished.')]);
+      const run = runAgentLoop({ model, tools: { orbia_table_delete: tool(execute) }, runMode: 'agent', tier: 'hardened', requestApproval: (request) => store.request(request) });
       await vi.waitFor(() => expect(requests).toHaveLength(1));
       await new Promise((resolve) => setTimeout(resolve, 20));
       expect(requests).toHaveLength(1);
@@ -190,8 +190,8 @@ describe('hardened agent loop', () => {
 
     it('does not ask in Ask mode or for the native tier', async () => {
       const execute = vi.fn(async () => 'deleted');
-      const { model } = scriptedModel([calls({ name: 'folio_table_delete' }), text('Finished.')]);
-      await runAgentLoop({ model, tools: { folio_table_delete: tool(execute) }, runMode: 'agent' });
+      const { model } = scriptedModel([calls({ name: 'orbia_table_delete' }), text('Finished.')]);
+      await runAgentLoop({ model, tools: { orbia_table_delete: tool(execute) }, runMode: 'agent' });
       expect(execute).toHaveBeenCalledTimes(1);
     });
   });

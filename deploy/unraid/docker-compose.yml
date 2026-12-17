@@ -3,25 +3,25 @@
 # .env file (or replace the ${...} placeholders). See README.md.
 #
 #   UNRAID_IP=192.168.1.10          # the address you open in the browser
-#   FOLIO_PORT=4870                 # host port for the web interface
+#   ORBIA_PORT=4870                 # host port for the web interface
 #   POSTGRES_PASSWORD=<openssl rand -hex 24>
-#   FOLIO_SECRET=<openssl rand -hex 32>
+#   ORBIA_SECRET=<openssl rand -hex 32>
 services:
   foliowiki:
     image: ghcr.io/evergreen-it-dev/folio:latest
     container_name: foliowiki
     restart: unless-stopped
     ports:
-      - '${FOLIO_PORT:-4870}:4870'
+      - '${ORBIA_PORT:-${FOLIO_PORT:-4870}}:4870'
     environment:
       NODE_ENV: production
       PORT: '4870'
-      DATABASE_URL: postgresql://folio:${POSTGRES_PASSWORD}@postgres:5432/folio
+      DATABASE_URL: postgresql://orbia:${POSTGRES_PASSWORD}@postgres:5432/orbia
       REDIS_URL: redis://redis:6379
       # The exact address you open in the browser. Plain http is intended on a LAN.
-      PUBLIC_URL: http://${UNRAID_IP}:${FOLIO_PORT:-4870}
+      PUBLIC_URL: http://${UNRAID_IP}:${ORBIA_PORT:-${FOLIO_PORT:-4870}}
       ASSET_BACKEND: local
-      FOLIO_SECRET: ${FOLIO_SECRET}
+      ORBIA_SECRET: ${ORBIA_SECRET:-${FOLIO_SECRET}}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_ALLOWED_DOMAINS: ${GOOGLE_ALLOWED_DOMAINS:-}
@@ -51,13 +51,13 @@ services:
     container_name: foliowiki-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: folio
+      POSTGRES_USER: orbia
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: folio
+      POSTGRES_DB: orbia
     volumes:
       - /mnt/user/appdata/foliowiki/postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U folio -d folio']
+      test: ['CMD-SHELL', 'pg_isready -U orbia -d orbia']
       interval: 5s
       timeout: 5s
       retries: 20

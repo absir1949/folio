@@ -32,7 +32,7 @@ settings.
 | Variable | What it does |
 |---|---|
 | `PUBLIC_URL` | The address people open, exactly as in the browser, including `https`. |
-| `FOLIO_SECRET` | Encrypts saved Git tokens and AI keys. Never change it. |
+| `ORBIA_SECRET` | Encrypts saved Git tokens and AI keys. Never change it. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_ALLOWED_DOMAINS` | "Sign in with Google" (optional). |
 | `CURSOR_API_KEY` | Shared AI assistant key (optional). |
 
@@ -51,7 +51,7 @@ installs, or a newer release). The database migrates itself on start. Back up be
 CapRover backs up its own configuration, not your volumes. On the server:
 
 ```bash
-docker exec $(docker ps -qf name=srv-captain--folio-db.1) pg_dump -U folio folio > folio-db.sql
+docker exec $(docker ps -qf name=srv-captain--folio-db.1) pg_dump -U orbia orbia > orbia-db.sql
 docker exec $(docker ps -qf name=srv-captain--folio.1) tar czf - -C /app/data . > folio-data.tgz
 ```
 

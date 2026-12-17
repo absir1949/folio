@@ -334,9 +334,9 @@ describe('RunManager (server/assistant/runs.ts)', () => {
     });
     const events: AssistantRunEvent[] = [];
     runs.subscribe(runId, 0, (event) => events.push(event));
-    const asked = cursorMock.opts().requestApproval!({ tool: 'folio_table_delete', argsPreview: '{"rowIds":["r1"]}' });
+    const asked = cursorMock.opts().requestApproval!({ tool: 'orbia_table_delete', argsPreview: '{"rowIds":["r1"]}' });
     const requested = events.find((e) => e.type === 'approval_requested');
-    expect(requested).toMatchObject({ type: 'approval_requested', tool: 'folio_table_delete', argsPreview: '{"rowIds":["r1"]}' });
+    expect(requested).toMatchObject({ type: 'approval_requested', tool: 'orbia_table_delete', argsPreview: '{"rowIds":["r1"]}' });
     const approvalId = (requested as { approvalId: string }).approvalId;
 
     // A reconnecting client replays the pending request.
@@ -370,7 +370,7 @@ describe('RunManager (server/assistant/runs.ts)', () => {
     });
     const events: AssistantRunEvent[] = [];
     runs.subscribe(runId, 0, (event) => events.push(event));
-    const asked = cursorMock.opts().requestApproval!({ tool: 'folio_table_delete', argsPreview: '{}' });
+    const asked = cursorMock.opts().requestApproval!({ tool: 'orbia_table_delete', argsPreview: '{}' });
     const approvalId = (events.find((e) => e.type === 'approval_requested') as { approvalId: string }).approvalId;
 
     cursorMock.reject(new Error('Assistant run timed out after 1 ms'));
@@ -379,6 +379,6 @@ describe('RunManager (server/assistant/runs.ts)', () => {
     expect(events.find((e) => e.type === 'approval_resolved')).toMatchObject({ approvalId, decision: 'deny' });
     expect(runs.decideApproval(runId, user.id, approvalId, 'allow')).toBe('conflict');
     // A request made after the run ended is denied at once.
-    await expect(cursorMock.opts().requestApproval!({ tool: 'folio_table_delete', argsPreview: '{}' })).resolves.toMatchObject({ decision: 'deny' });
+    await expect(cursorMock.opts().requestApproval!({ tool: 'orbia_table_delete', argsPreview: '{}' })).resolves.toMatchObject({ decision: 'deny' });
   });
 });

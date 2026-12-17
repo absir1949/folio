@@ -34,7 +34,7 @@ first (the template PR cannot merge before it), in `coollabsio/coolify-docs`:
    only `latest`, `edge` and `sha-*`; `v0.1.0` exists as a git tag but no image
    was built for it. Push a new tag (`vX.Y.Z`) so `publish-image.yml` runs.
 3. Coolify forbids floating tags in templates ("Do not use latest"). Replace
-   `${FOLIO_TAG:-latest}` in `folio.yaml` with that tag, for example
+   `${ORBIA_TAG:-${FOLIO_TAG:-latest}}` in `folio.yaml` with that tag, for example
    `ghcr.io/evergreen-it-dev/folio:v0.2.0`.
 4. Test the template the way Coolify asks: in a Coolify instance, **Docker
    Compose Empty**, paste `folio.yaml`, deploy, open the address. Take the

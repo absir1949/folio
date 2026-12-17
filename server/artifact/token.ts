@@ -1,9 +1,10 @@
+import { orbiaEnv, loadEnv } from '../env.js';
 /**
  * Artifacts: the capability token of `/art/<token>/…` (docs/spec-artifacts.md §3).
  *
- * The sandboxed iframe has an opaque origin and therefore no Folio cookies; the
+ * The sandboxed iframe has an opaque origin and therefore no Orbia cookies; the
  * token alone says "this reader may load the files of this page until `exp`".
- * HMAC-SHA256 with a key derived from FOLIO_SECRET (the same secret as the other
+ * HMAC-SHA256 with a key derived from ORBIA_SECRET (the same secret as the other
  * signed tickets, e.g. integrations/chat/ticket.ts), its own derivation label so
  * a token of one kind can never verify as another. The page is named by id and
  * resolved when the file is requested, so a token survives a rename or a move.
@@ -12,7 +13,7 @@
  */
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { ARTIFACT_LIMITS } from '../../shared/contracts.js';
-import { loadEnv } from '../env.js';
+
 
 export interface ArtifactTokenClaims {
   pageId: string;
@@ -26,8 +27,8 @@ let cachedKey: { secret: string; key: Buffer } | null = null;
 
 function key(): Buffer {
   loadEnv();
-  const secret = process.env.FOLIO_SECRET;
-  if (!secret) throw new Error('FOLIO_SECRET is not set');
+  const secret = orbiaEnv('SECRET');
+  if (!secret) throw new Error('ORBIA_SECRET is not set');
   if (cachedKey?.secret !== secret) cachedKey = { secret, key: createHash('sha256').update(`folio-artifact-token:${secret}`, 'utf8').digest() };
   return cachedKey.key;
 }

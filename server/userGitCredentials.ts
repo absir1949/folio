@@ -86,7 +86,7 @@ export async function saveCredential(
   options: SaveCredentialOptions = {},
 ): Promise<GitCredentialInfo> {
   if (!hasSecretConfigured()) {
-    throw new HttpError(500, 'FOLIO_SECRET is not configured on this server — git credentials cannot be stored securely. Contact an administrator.');
+    throw new HttpError(500, 'ORBIA_SECRET is not configured on this server — git credentials cannot be stored securely. Contact an administrator.');
   }
   const normalizedHost = normalizeHost(host);
   const tokenEnc = encryptSecret(token);

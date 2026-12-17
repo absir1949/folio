@@ -6,7 +6,8 @@
  * response. This module rewrites the head of web/dist/index.html per request:
  * a plain self-hosted instance gets neutral product defaults; the public demo
  * (FOLIO_DEMO_MODE) gets its own text and image. Any of the three can be
- * overridden with FOLIO_OG_TITLE / FOLIO_OG_DESCRIPTION / FOLIO_OG_IMAGE.
+ * overridden with ORBIA_OG_TITLE / ORBIA_OG_DESCRIPTION / ORBIA_OG_IMAGE
+ * (FOLIO_OG_* still works).
  *
  * Share links (shareMeta.ts) run on top of this: they replace title,
  * description and url with the shared page's own. Public-site pages
@@ -15,6 +16,7 @@
  *
  * Every env value reaches an HTML attribute, so every value is escaped.
  */
+import { orbiaEnv } from './env.js';
 import { isDemoMode } from './demo.js';
 import { publicUrlOrOrigin } from './publicUrl.js';
 import { escapeHtmlAttr } from './shareMeta.js';
@@ -38,25 +40,25 @@ export interface PageMeta {
   /** Absolute URL of the preview image. */
   image?: string;
   imageAlt?: string;
-  /** Only known for the bundled 1200x630 images, not for a custom FOLIO_OG_IMAGE. */
+  /** Only known for the bundled 1200x630 images, not for a custom ORBIA_OG_IMAGE. */
   imageSize?: { width: number; height: number };
-  /** og:site_name; "Folio" when absent. */
+  /** og:site_name; "Orbia" when absent. */
   siteName?: string;
 }
 
 function envText(name: string): string {
-  return (process.env[name] ?? '').trim();
+  return (orbiaEnv(name) ?? '').trim();
 }
 
 /** Resolves the preview text/image for this instance. `origin` is the public origin without a trailing slash. */
 export function resolvePageMeta(origin: string): PageMeta {
   const demo = isDemoMode();
-  const customImage = envText('FOLIO_OG_IMAGE');
+  const customImage = envText('OG_IMAGE');
   const imagePath = customImage || (demo ? DEMO_OG_IMAGE : DEFAULT_OG_IMAGE);
   const image = /^https?:\/\//i.test(imagePath) ? imagePath : `${origin}${imagePath.startsWith('/') ? '' : '/'}${imagePath}`;
   return {
-    title: envText('FOLIO_OG_TITLE') || (demo ? DEMO_OG_TITLE : DEFAULT_OG_TITLE),
-    description: envText('FOLIO_OG_DESCRIPTION') || (demo ? DEMO_OG_DESCRIPTION : DEFAULT_OG_DESCRIPTION),
+    title: envText('OG_TITLE') || (demo ? DEMO_OG_TITLE : DEFAULT_OG_TITLE),
+    description: envText('OG_DESCRIPTION') || (demo ? DEMO_OG_DESCRIPTION : DEFAULT_OG_DESCRIPTION),
     image,
     imageAlt: demo ? OG_IMAGE_ALT_DEMO : OG_IMAGE_ALT_DEFAULT,
     imageSize: customImage ? undefined : { width: 1200, height: 630 },
@@ -213,7 +215,7 @@ export function renderIndexHtml(html: string, requestOrigin: string, pathname: s
     }
   }
   if (rendered === undefined) {
-    const meta: PageMeta = { ...base, title: site.name, description: `${site.name} \u2014 published with Folio` };
+    const meta: PageMeta = { ...base, title: site.name, description: `${site.name} \u2014 published with Orbia` };
     rendered = applyPageMeta(html, meta, requestUrl);
   }
   if (!site.hostMode) return rendered;

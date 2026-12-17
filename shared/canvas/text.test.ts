@@ -39,7 +39,7 @@ describe('canvasOutline', () => {
       [
         '# Roadmap',
         '',
-        'JSON Canvas (read-only in Folio): 5 card(s), 1 group(s), 2 connection(s). Coordinates in canvas pixels, top-left corner.',
+        'JSON Canvas (read-only in Orbia): 5 card(s), 1 group(s), 2 connection(s). Coordinates in canvas pixels, top-left corner.',
         '',
         '## Cards',
         '',

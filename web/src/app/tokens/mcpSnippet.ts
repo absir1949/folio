@@ -22,7 +22,7 @@ export function formatScopes(scopes: readonly ApiTokenScope[]): string {
  * since we only ever hold the plaintext value for the one reveal.
  */
 export function buildMcpSnippet(origin: string, token: string | null): string {
-  return `claude mcp add folio --transport http ${origin}/mcp --header "Authorization: Bearer ${token ?? t('tokens.tokenPlaceholder')}"`;
+  return `claude mcp add orbia --transport http ${origin}/mcp --header "Authorization: Bearer ${token ?? t('tokens.tokenPlaceholder')}"`;
 }
 
 /**
@@ -32,7 +32,7 @@ export function buildMcpSnippet(origin: string, token: string | null): string {
  */
 export function buildMcpJson(origin: string, token: string | null): string {
   return JSON.stringify(
-    { mcpServers: { folio: { url: `${origin}/mcp`, headers: { Authorization: `Bearer ${token ?? t('tokens.tokenPlaceholder')}` } } } },
+    { mcpServers: { orbia: { url: `${origin}/mcp`, headers: { Authorization: `Bearer ${token ?? t('tokens.tokenPlaceholder')}` } } } },
     null,
     2,
   );

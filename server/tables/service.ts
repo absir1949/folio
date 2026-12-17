@@ -649,7 +649,7 @@ export function inferImportColumns(grid: string[][], opts: { hasHeader?: boolean
 }
 
 // ---------------------------------------------------------------------------
-// Table creation (used by the MCP folio_table_create tool; REST creation
+// Table creation (used by the MCP orbia_table_create tool; REST creation
 // reuses the generic POST /api/pages with kind:'table', per spec §8)
 // ---------------------------------------------------------------------------
 

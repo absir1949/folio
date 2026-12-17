@@ -787,7 +787,7 @@ describe('demo mode over HTTP', () => {
       for (let i = 0; i < 5; i++) expect((await call(pat, 'list_spaces', {})).statusCode).toBe(200);
       // Two writes (a failing one counts as an attempt: the cap is on calls, not successes).
       expect((await call(pat, 'update_page', { id: 'no-such-page', markdown: '# x' })).statusCode).toBe(200);
-      expect((await call(pat, 'folio_table_insert', { id: 'no-such-table', rows: [{ a: 1 }] })).statusCode).toBe(200);
+      expect((await call(pat, 'orbia_table_insert', { id: 'no-such-table', rows: [{ a: 1 }] })).statusCode).toBe(200);
       const third = await call(pat, 'create_page', { space: 'none', parentPath: '', title: 't' }, 'w3');
       expect(third.statusCode).toBe(429);
       expect(Number(third.headers['retry-after'])).toBeGreaterThan(60);

@@ -12,23 +12,23 @@
 #   install.sh backup     write the database and the data volume to ./backups
 #
 # Settings (environment variables, all optional):
-#   FOLIO_DOMAIN   wiki.example.com  -> automatic HTTPS with Caddy (needs DNS and ports 80/443)
-#   FOLIO_DIR      where to install (default: /opt/folio as root, ~/folio otherwise)
-#   FOLIO_IMAGE    image to run (default: ghcr.io/evergreen-it-dev/folio:latest)
+#   ORBIA_DOMAIN   wiki.example.com  -> automatic HTTPS with Caddy (needs DNS and ports 80/443)
+#   ORBIA_DIR      where to install (default: /opt/folio as root, ~/folio otherwise)
+#   ORBIA_IMAGE    image to run (default: ghcr.io/evergreen-it-dev/folio:latest)
 #                  That default is the upstream Folio image. This repository
 #                  does not publish a container image. To run Orbia, clone
 #                  https://github.com/absir1949/orbia and use docker compose
 #                  at the repository root (it builds locally).
-#   FOLIO_PORT     port without a domain (default: 4870)
-#   FOLIO_RAW_BASE where the compose file is downloaded from
-#   FOLIO_YES=1    never ask questions
+#   ORBIA_PORT     port without a domain (default: 4870)
+#   ORBIA_RAW_BASE where the compose file is downloaded from
+#   ORBIA_YES=1    never ask questions
 #
 # update and backup need the script on disk: after the first run it is saved as
-# $FOLIO_DIR/install.sh.
+# $ORBIA_DIR/install.sh.
 set -euo pipefail
 
-RAW_BASE="${FOLIO_RAW_BASE:-https://raw.githubusercontent.com/absir1949/orbia/main/deploy/vps}"
-if [ -n "${FOLIO_DIR:-}" ]; then DIR="$FOLIO_DIR"
+RAW_BASE="${ORBIA_RAW_BASE:-${FOLIO_RAW_BASE:-https://raw.githubusercontent.com/absir1949/orbia/main/deploy/vps}}"
+if [ -n "${ORBIA_DIR:-${FOLIO_DIR:-}}" ]; then DIR="$ORBIA_DIR"
 elif [ -f "$0" ] && [ -f "$(cd "$(dirname "$0")" && pwd)/.env" ]; then DIR="$(cd "$(dirname "$0")" && pwd)"
 elif [ "$(id -u)" -eq 0 ]; then DIR=/opt/folio
 else DIR="$HOME/folio"; fi
@@ -40,7 +40,7 @@ die()  { printf '\033[31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 # Questions go to the terminal even when the script itself is piped into bash.
 ask() { # ask "question" default -> answer
   local answer=''
-  if [ "${FOLIO_YES:-0}" != 1 ] && [ -r /dev/tty ] && [ -w /dev/tty ]; then
+  if [ "${ORBIA_YES:-${FOLIO_YES:-0}}" != 1 ] && [ -r /dev/tty ] && [ -w /dev/tty ]; then
     printf '%s [%s]: ' "$1" "$2" > /dev/tty
     read -r answer < /dev/tty || true
   fi
@@ -68,21 +68,21 @@ get_env() { sed -n "s/^$1=//p" "$DIR/.env" | tail -n 1; }
 backup() {
   umask 077
   stamp="$(date +%Y%m%d-%H%M%S)"; mkdir -p "$DIR/backups"
-  compose exec -T postgres pg_dump -U folio folio > "$DIR/backups/orbia-db-$stamp.sql"
+  compose exec -T postgres pg_dump -U orbia orbia > "$DIR/backups/orbia-db-$stamp.sql"
   compose exec -T app tar czf - -C /app/data . > "$DIR/backups/orbia-data-$stamp.tgz"
   say "Backup written to $DIR/backups ($stamp)"
 }
 
 case "${1:-install}" in
   update)
-    need_docker; [ -f "$DIR/.env" ] || die "no installation in $DIR (set FOLIO_DIR?)"
+    need_docker; [ -f "$DIR/.env" ] || die "no installation in $DIR (set ORBIA_DIR?)"
     say "Backing up first"; backup || warn "backup failed; continuing"
     say "Pulling the newest image"
     compose pull app
     compose up -d --wait --wait-timeout 300
     say "Updated."; exit 0 ;;
   backup)
-    need_docker; [ -f "$DIR/.env" ] || die "no installation in $DIR (set FOLIO_DIR?)"
+    need_docker; [ -f "$DIR/.env" ] || die "no installation in $DIR (set ORBIA_DIR?)"
     backup; exit 0 ;;
   install) ;;
   *) die "unknown command: $1 (use: install, update, backup)" ;;
@@ -104,28 +104,29 @@ curl -fsSL "$RAW_BASE/install.sh" -o "$DIR/install.sh" && chmod +x "$DIR/install
 if [ -f "$DIR/.env" ]; then
   say "Found an existing .env - keeping your settings and secrets."
 else
-  domain="${FOLIO_DOMAIN:-}"
+  domain="${ORBIA_DOMAIN:-${FOLIO_DOMAIN:-}}"
   if [ -z "$domain" ]; then
     domain="$(ask 'Domain for HTTPS (empty = no domain, plain http on this server)' '')"
   fi
-  port="${FOLIO_PORT:-4870}"
+  port="${ORBIA_PORT:-${FOLIO_PORT:-4870}}"
   (
     umask 077
     {
       echo "# Written by install.sh. Edit, then run: docker compose up -d"
       echo "POSTGRES_PASSWORD=$(random_hex 24)"
-      echo "FOLIO_SECRET=$(random_hex 32)"
-      [ -z "${FOLIO_IMAGE:-}" ] || echo "FOLIO_IMAGE=$FOLIO_IMAGE"
+      echo "ORBIA_SECRET=$(random_hex 32)"
+      image="${ORBIA_IMAGE:-${FOLIO_IMAGE:-}}"
+      [ -z "$image" ] || echo "ORBIA_IMAGE=$image"
       if [ -n "$domain" ]; then
         echo "PUBLIC_URL=https://$domain"
-        echo "FOLIO_DOMAIN=$domain"
-        echo "FOLIO_BIND=127.0.0.1"
+        echo "ORBIA_DOMAIN=$domain"
+        echo "ORBIA_BIND=127.0.0.1"
         echo "COMPOSE_PROFILES=https"
       else
         host="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
         echo "PUBLIC_URL=http://${host:-localhost}:$port"
-        echo "FOLIO_PORT=$port"
-        echo "FOLIO_BIND=0.0.0.0"
+        echo "ORBIA_PORT=$port"
+        echo "ORBIA_BIND=0.0.0.0"
       fi
     } > "$DIR/.env"
   )
@@ -149,10 +150,10 @@ The stack is running.
 
 Questions: https://github.com/absir1949/orbia/issues
 
-If FOLIO_IMAGE is unset, this is the upstream Folio image
+If ORBIA_IMAGE is unset, this is the upstream Folio image
 (ghcr.io/evergreen-it-dev/folio), not Orbia. To run Orbia, clone
 https://github.com/absir1949/orbia and start Compose from the repository root.
 See docs/INSTALL.md.
 
 DONE
-case "$url" in http://*) echo "This address is plain http. Do not expose it to the internet; re-run with FOLIO_DOMAIN=your.domain for HTTPS." ;; esac
+case "$url" in http://*) echo "This address is plain http. Do not expose it to the internet; re-run with ORBIA_DOMAIN=your.domain for HTTPS." ;; esac

@@ -5,11 +5,11 @@ services:
     environment:
       NODE_ENV: production
       PORT: '4870'
-      DATABASE_URL: postgresql://folio:${POSTGRES_PASSWORD}@postgres:5432/folio
+      DATABASE_URL: postgresql://orbia:${POSTGRES_PASSWORD}@postgres:5432/orbia
       REDIS_URL: redis://redis:6379
       PUBLIC_URL: ${PUBLIC_URL}
       ASSET_BACKEND: local
-      FOLIO_SECRET: ${FOLIO_SECRET}
+      ORBIA_SECRET: ${ORBIA_SECRET:-${FOLIO_SECRET}}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_ALLOWED_DOMAINS: ${GOOGLE_ALLOWED_DOMAINS:-}
@@ -17,7 +17,7 @@ services:
       CURSOR_AGENT_WORKSPACE_ROOT: /app/data/assistant/workspaces
       CURSOR_AGENT_STATE_DIR: /app/data/assistant/state
     volumes:
-      - folio-data:/app/data
+      - orbia-data:/app/data
     depends_on:
       postgres:
         condition: service_healthy
@@ -38,13 +38,13 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: folio
+      POSTGRES_USER: orbia
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: folio
+      POSTGRES_DB: orbia
     volumes:
-      - folio-pg:/var/lib/postgresql/data
+      - orbia-pg:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U folio -d folio']
+      test: ['CMD-SHELL', 'pg_isready -U orbia -d orbia']
       interval: 5s
       timeout: 5s
       retries: 20
@@ -61,5 +61,5 @@ services:
       retries: 20
 
 volumes:
-  folio-data: {}
-  folio-pg: {}
+  orbia-data: {}
+  orbia-pg: {}

@@ -1,3 +1,4 @@
+import { orbiaEnv } from '../env.js';
 /**
  * Single sign-on through SAML 2.0 (docs/AUTH.md): SP-initiated Web Browser SSO, the AuthnRequest over HTTP-Redirect
  * (or HTTP-POST when that is all the IdP offers), the Response over HTTP-POST, validated by @node-saml/node-saml.
@@ -88,7 +89,7 @@ export function __setSamlFetchForTests(fetchImpl: FetchLike | undefined): void {
 function insecureAllowed(url: URL): boolean {
   if (url.protocol !== 'http:') return false;
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(url.hostname) || url.hostname.endsWith('.localhost')) return true;
-  return /^(1|true|yes)$/i.test(process.env.FOLIO_OIDC_ALLOW_HTTP ?? '');
+  return /^(1|true|yes)$/i.test(orbiaEnv('OIDC_ALLOW_HTTP') ?? '');
 }
 
 async function fetchMetadata(provider: AuthProvider, metadataUrl: string): Promise<IdpMetadata> {
@@ -332,7 +333,7 @@ async function startHandler(request: FastifyRequest, reply: FastifyReply, slug: 
   const testMode = q.test === '1';
   let adminId: string | undefined;
   if (testMode) {
-    const user = await session.userForToken(request.cookies?.[session.SESSION_COOKIE_NAME]);
+    const user = await session.userForToken(session.sessionCookieToken(request.cookies));
     if (!user?.isAdmin) return reply.status(403).send({ error: 'requires instance admin' });
     adminId = user.id;
   }

@@ -13,7 +13,7 @@ The image runs on amd64 and arm64.
 |---|---|
 | `foliowiki/umbrel-app.yml` | The app manifest (name, port 4870, category `ai`) |
 | `foliowiki/docker-compose.yml` | Folio, PostgreSQL 17 and Redis 7, every image pinned by digest |
-| `foliowiki/exports.sh` | Derives the database password and `FOLIO_SECRET` from the Umbrel seed |
+| `foliowiki/exports.sh` | Derives the database password and `ORBIA_SECRET` from the Umbrel seed |
 | `foliowiki/data/*/.gitkeep` | Empty data folders Umbrel mounts on first start |
 | `gallery/` | Five screenshots (2160x1350) and the icon (SVG and 256x256 PNG) |
 
@@ -91,10 +91,10 @@ Everything Folio keeps is under the app's `data/` folder on the Umbrel
 database); Umbrel backups include it. To make a database dump by hand, over SSH:
 
 ```bash
-docker exec foliowiki_postgres_1 pg_dump -U folio folio > folio-db.sql
+docker exec foliowiki_postgres_1 pg_dump -U orbia orbia > orbia-db.sql
 ```
 
-`FOLIO_SECRET` is derived from your Umbrel seed, so it stays the same across
+`ORBIA_SECRET` is derived from your Umbrel seed, so it stays the same across
 restarts and updates, and a restore onto the same Umbrel keeps saved Git tokens
 and AI keys readable.
 
