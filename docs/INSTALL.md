@@ -1,6 +1,6 @@
-# Installing Folio
+# Installing Orbia
 
-Folio runs as three containers: the application, PostgreSQL and Redis. One
+Orbia runs as three containers: the application, PostgreSQL and Redis. One
 command starts all of them.
 
 - [On your computer](#on-your-computer)
@@ -19,8 +19,8 @@ command starts all of them.
 2. Open a terminal and run:
 
    ```bash
-   git clone https://github.com/evergreen-it-dev/folio.git
-   cd folio
+   git clone https://github.com/absir1949/orbia.git
+   cd orbia
    docker compose up -d
    ```
 
@@ -32,7 +32,7 @@ command starts all of them.
    space, or connect a Git repository you already have. "Skip" creates the
    space straight away.
 
-To stop Folio: `docker compose stop`. To start it again: `docker compose up -d`.
+To stop Orbia: `docker compose stop`. To start it again: `docker compose up -d`.
 Your pages stay where they are.
 
 ## On a server with HTTPS
@@ -41,8 +41,8 @@ You need a server with Docker, a domain name, and a DNS record for that domain
 pointing at the server. Ports 80 and 443 must be open.
 
 ```bash
-git clone https://github.com/evergreen-it-dev/folio.git
-cd folio
+git clone https://github.com/absir1949/orbia.git
+cd orbia
 cp .env.example .env
 ```
 
@@ -54,7 +54,7 @@ FOLIO_DOMAIN=wiki.example.com
 FOLIO_BIND=127.0.0.1
 ```
 
-Then start Folio together with the bundled HTTPS proxy:
+Then start Orbia together with the bundled HTTPS proxy:
 
 ```bash
 docker compose --profile https up -d
@@ -70,13 +70,13 @@ real-time editing uses them.
 
 **Without HTTPS** (a home or office network), set `PUBLIC_URL` to the exact
 address people type, for example `PUBLIC_URL=http://192.168.1.20:4870`. With
-an `http://` address Folio does not mark its cookies as HTTPS-only, so signing
+an `http://` address Orbia does not mark its cookies as HTTPS-only, so signing
 in works. Do not expose such an instance to the internet.
 
 From the release after 0.4.6 you can also leave `PUBLIC_URL` empty on such a
 network: cookies are then HTTPS-only only for requests that came over HTTPS,
-and links use the address each person opened Folio at. Set it anyway when
-Folio is reachable from the internet or uses single sign-on, so links and
+and links use the address each person opened Orbia at. Set it anyway when
+Orbia is reachable from the internet or uses single sign-on, so links and
 sign-in callbacks never depend on the `Host` header a client sends.
 
 ## Settings
@@ -87,9 +87,9 @@ All settings live in the `.env` file next to `docker-compose.yml`. Copy
 
 | Setting | Default | What it does |
 |---|---|---|
-| `PUBLIC_URL` | `http://localhost:4870` | The address people use to open Folio. Invitation and share links are built from it. From the release after 0.4.6 it may be empty: links then follow the address of each request. |
+| `PUBLIC_URL` | `http://localhost:4870` | The address people use to open Orbia. Invitation and share links are built from it. From the release after 0.4.6 it may be empty: links then follow the address of each request. |
 | `FOLIO_PORT` | `4870` | Port on the host machine. |
-| `FOLIO_BIND` | `0.0.0.0` | `127.0.0.1` makes Folio reachable from the same machine only. |
+| `FOLIO_BIND` | `0.0.0.0` | `127.0.0.1` makes Orbia reachable from the same machine only. |
 | `FOLIO_DOMAIN` | — | Domain for the bundled HTTPS proxy. |
 | `FOLIO_SECRET` | generated | Encrypts saved git tokens and AI keys. See below. |
 | `POSTGRES_PASSWORD` | `folio` | Database password, applied when the database is first created. |
@@ -104,8 +104,8 @@ All settings live in the `.env` file next to `docker-compose.yml`. Copy
 | `FOLIO_MINIMAX_ENABLED` | on | MiniMax is on by default (an API key; `MINIMAX_API_KEY` and `MINIMAX_BASE_URL` set a server-wide key and endpoint). Set `0` to switch it off and hide it. |
 | `PUBLIC_SITES_DOMAIN` | — | Parent domain for the subdomains of public sites, for example `sites.example.com`. See [Public sites](#public-sites). |
 | `PUBLIC_EXPORT_PER_MINUTE` | `6` | PDF and DOCX downloads one address may start per minute on public sites. |
-| `PUBLIC_ASSISTANT_RUNS_PER_HOUR` | `20` | Questions one address may ask Folio AI per hour across all public sites. |
-| `PUBLIC_ASSISTANT_SPACE_RUNS_PER_HOUR` | `200` | Questions all visitors of one public site together may ask Folio AI per hour. |
+| `PUBLIC_ASSISTANT_RUNS_PER_HOUR` | `20` | Questions one address may ask Orbia AI per hour across all public sites. |
+| `PUBLIC_ASSISTANT_SPACE_RUNS_PER_HOUR` | `200` | Questions all visitors of one public site together may ask Orbia AI per hour. |
 | `TRUST_PROXY` | off | Set `true` behind a reverse proxy on the same host or Docker network so the sign-in rate limit is per visitor instead of one shared bucket. Only a proxy on a loopback or private address is believed. |
 | `FOLIO_SESSION_TTL_DAYS` | `30` | How long a browser sign-in lasts, in days, counted from sign-in (not extended while the person works). A missing or invalid value keeps 30. |
 | `FOLIO_PWA` | on | `off` switches off the installable app and offline reader. The server then answers `/sw.js` with a replacement worker that removes the reader's caches and saved copies (not the queue of offline edits) and unregisters itself, and hides the manifest and "Save for offline reading". **Use it before rolling back** to a version without the offline reader: set `FOLIO_PWA=off`, wait a day for browsers to fetch it, then deploy the older version. Without it, browsers keep the old worker, because a version without `/sw.js` cannot replace it. |
@@ -115,10 +115,10 @@ All settings live in the `.env` file next to `docker-compose.yml`. Copy
 
 ### Link previews
 
-When someone pastes a link to your Folio into LinkedIn, Slack, Telegram or a
+When someone pastes a link to your Orbia into LinkedIn, Slack, Telegram or a
 similar app, the app reads the first page the server returns and shows a card.
-Folio writes the card's tags (`og:*` and `twitter:*`) into that page: a neutral
-title and description and a Folio picture by default, or the public-demo text
+Orbia writes the card's tags (`og:*` and `twitter:*`) into that page: a neutral
+title and description and an Orbia picture by default, or the public-demo text
 and picture when `FOLIO_DEMO_MODE=1`. A share link shows the shared page's own
 title and excerpt instead.
 
@@ -135,12 +135,12 @@ installation. Set `PUBLIC_URL` to the public address: the card's links are
 built from it, and behind a proxy the address the server sees may be internal.
 
 These cards are the same for everyone. For previews that show the page itself
-(title, text, headings) to the people who may read it, connect Folio to Slack or
+(title, text, headings) to the people who may read it, connect Orbia to Slack or
 Microsoft Teams: [CHAT-PREVIEWS.md](CHAT-PREVIEWS.md).
 
 ### Optional analytics hook (off by default)
 
-Folio sends no telemetry. Nothing in it contacts the Folio authors or anyone
+Orbia sends no telemetry. Nothing in it contacts the Orbia authors or anyone
 else about how you use it, and a default install never will.
 
 For people who run a public demo or a showcase instance and want to see how it
@@ -164,13 +164,13 @@ client IP data" for the project.
 
 ### Optional error reporting (off by default)
 
-Folio can report its own errors to a [Sentry](https://sentry.io) project that
+Orbia can report its own errors to a [Sentry](https://sentry.io) project that
 you own, and show a "Report a problem" item in the user menu that sends a
 message (an optional screenshot and, if the person leaves the box ticked, a
 masked recording of their recent actions) to the same project. The same dialog
 opens from the "Found an issue?" link in a board's help dialog and from a
 "Report a problem" button on the error screens, with the crash attached. Nothing is reported to
-the Folio authors. It stays off until you set a DSN:
+the Orbia authors. It stays off until you set a DSN:
 
 | Setting | What it does |
 |---|---|
@@ -229,12 +229,12 @@ docker build \
   --build-arg SENTRY_ORG=my-org --build-arg SENTRY_PROJECT=my-project \
   --build-arg SENTRY_URL=https://de.sentry.io \
   --secret id=sentry_auth_token,src=./sentry-token.txt \
-  -t folio .
+  -t orbia .
 ```
 
 ### The secret
 
-Folio encrypts saved git tokens and AI keys (personal, space and instance
+Orbia encrypts saved git tokens and AI keys (personal, space and instance
 keys) with `FOLIO_SECRET`. If you leave it empty, a random one is generated on first start and stored on the
 data volume as `/app/data/.folio-secret`. It is included in the data backup
 described below.
@@ -246,7 +246,7 @@ would stop decrypting and would have to be entered again.
 
 People can sign in through your identity provider with OpenID Connect: Keycloak,
 Authentik, Microsoft Entra ID, Okta, Google, or any other provider that publishes
-`/.well-known/openid-configuration`. Folio uses the authorization code flow with
+`/.well-known/openid-configuration`. Orbia uses the authorization code flow with
 PKCE and checks the ID token's signature, issuer, audience, expiry and nonce.
 For SAML 2.0 see the next section; for provisioning accounts and groups from
 the identity provider see [SCIM provisioning](#scim-provisioning).
@@ -265,7 +265,7 @@ A provider is set up in one of two ways:
 | Setting | What it does |
 |---|---|
 | `FOLIO_OIDC_SSO_ISSUER` | Issuer URL, for example `https://sso.example.com/realms/acme`. |
-| `FOLIO_OIDC_SSO_CLIENT_ID`, `FOLIO_OIDC_SSO_CLIENT_SECRET` | The client registered at the provider. Without a secret Folio acts as a public client (PKCE only). |
+| `FOLIO_OIDC_SSO_CLIENT_ID`, `FOLIO_OIDC_SSO_CLIENT_SECRET` | The client registered at the provider. Without a secret Orbia acts as a public client (PKCE only). |
 | `FOLIO_OIDC_SSO_NAME` | Button text: "Continue with <name>". |
 | `FOLIO_OIDC_SSO_DOMAINS` | Email domains of your organization, comma-separated. Only these may sign in through the provider; the login page sends these emails to it; existing accounts in these domains can be linked. Empty: anyone the provider signs in, no linking. |
 | `FOLIO_OIDC_SSO_JIT` | `true`: a person without an account gets one at first sign-in (no password, not an administrator). Otherwise only existing and invited people get in. |
@@ -283,7 +283,7 @@ copy button). An `http://` issuer is accepted for `localhost` only, or with
 `FOLIO_OIDC_ALLOW_HTTP=1`.
 
 How accounts are matched: the provider's account id (`sub`) is linked to one
-Folio account. At the first sign-in, an existing Folio account with the same email
+Orbia account. At the first sign-in, an existing Orbia account with the same email
 is linked only when the provider says the email is verified and its domain is in
 the list; otherwise the sign-in is refused with an explanation. An invitation
 pinned to an email of an enforced domain is accepted through the provider.
@@ -300,7 +300,7 @@ Provider notes:
   `https://login.microsoftonline.com/<tenant-id>/v2.0` (a tenant id, not
   `common`). Entra does not send `email_verified`, so existing accounts are not
   linked automatically: invite people, let them create accounts with JIT, or
-  provision them over [SCIM](#scim-provisioning), which Folio trusts by email
+  provision them over [SCIM](#scim-provisioning), which Orbia trusts by email
   (see there). Add
   the optional `email` claim, and `groups` if you want it.
 - **Okta**: an OIDC web application; issuer `https://<org>.okta.com` (or your
@@ -310,20 +310,20 @@ Provider notes:
 
 ### Syncing groups from the identity provider
 
-Folio can put people into its [groups](FEATURES.md) according to the groups the
+Orbia can put people into its [groups](FEATURES.md) according to the groups the
 identity provider says they belong to. It works the same for OpenID Connect and
 SAML and is off until you turn it on for a provider (provider dialog → **Group
 sync**, or the variables below).
 
 At **every** sign-in through the provider (a first sign-in that creates the
-account included) Folio reads the groups claim or attribute and:
+account included) Orbia reads the groups claim or attribute and:
 
-- adds the person to the matching Folio groups they are not in yet;
+- adds the person to the matching Orbia groups they are not in yet;
 - removes them from groups the provider put them in earlier and no longer
   reports.
 
 Only memberships that came from that provider are ever removed. A person added
-to a group by hand stays in it, and a manager flag set in Folio is never
+to a group by hand stays in it, and a manager flag set in Orbia is never
 changed. Archived groups are skipped. If removing someone would leave a space
 without an administrator (the group is the only source of the admin role), the
 membership is kept and a warning goes to the audit log; the sign-in is never
@@ -336,10 +336,10 @@ sign-in); a skipped sync is `auth.group_sync_skipped` with the reason.
 |---|---|
 | **Sync groups at sign-in** / `FOLIO_OIDC_<SLUG>_GROUP_SYNC`, `FOLIO_SAML_<SLUG>_GROUP_SYNC` | `true` turns it on. |
 | **Groups claim / attribute** / `_GROUPS_CLAIM`, `_GROUPS_ATTR` | Where the groups are, default `groups`. A dotted path such as `realm_access.roles` works for OpenID Connect. |
-| **Match** / `_GROUP_SYNC_MODE` | `name` (default): an IdP group matches the Folio group with the same slug or name (case does not matter). `mapping`: only the table below is used. |
+| **Match** / `_GROUP_SYNC_MODE` | `name` (default): an IdP group matches the Orbia group with the same slug or name (case does not matter). `mapping`: only the table below is used. |
 | **Table** / `_GROUP_MAP` | `IdP value=folio-group-slug`, comma-separated: `Engineering=eng,3f2a9c1e-…=admins`. Use it when the provider sends ids (Entra ID sends object ids) or names that differ from yours. Setting a map without a mode means `mapping`. |
-| **Create missing groups** / `_GROUP_CREATE` | `true`: an IdP group with no match becomes a new Folio group (marked as coming from OIDC or SAML; its slug is made from the name). |
-| **Only these IdP groups** / `_GROUP_ALLOW` | Optional filter applied first: prefixes (`folio-,team-`) or a regular expression between slashes (`/^folio-/`). Use it so that unrelated directory groups do not become Folio groups. |
+| **Create missing groups** / `_GROUP_CREATE` | `true`: an IdP group with no match becomes a new Orbia group (marked as coming from OIDC or SAML; its slug is made from the name). |
+| **Only these IdP groups** / `_GROUP_ALLOW` | Optional filter applied first: prefixes (`folio-,team-`) or a regular expression between slashes (`/^folio-/`). Use it so that unrelated directory groups do not become Orbia groups. |
 
 Groups that came from a provider show a badge on the Groups tab of the Access
 page; their provider-sourced members cannot be removed by hand (a person added
@@ -355,7 +355,7 @@ Per provider:
   prefer *Group ID*: it sends object ids, so use a table
   (`<object id>=folio-group`). With *All groups* or with sAMAccountName names
   the list can grow too long: past 200 groups in a JWT (150 in SAML) Entra sends a
-  pointer to Microsoft Graph instead of the list ("overage"). Folio does not
+  pointer to Microsoft Graph instead of the list ("overage"). Orbia does not
   call Graph: in that case **nothing is added or removed** and
   `auth.group_sync_skipped` with reason `overage` is audited. Restrict the claim
   to the groups assigned to the application to avoid it.
@@ -366,22 +366,22 @@ Per provider:
 
 ### Single sign-on (SAML 2.0)
 
-Folio also signs people in through a SAML 2.0 identity provider (IdP): Microsoft
+Orbia also signs people in through a SAML 2.0 identity provider (IdP): Microsoft
 Entra ID, Okta, Keycloak, Google Workspace, ADFS and others. The sign-in starts
-at Folio (SP-initiated); the account rules are the same as for OpenID Connect:
+at Orbia (SP-initiated); the account rules are the same as for OpenID Connect:
 allowed domains, JIT, invitations, enforced sign-in with the administrators'
 emergency login.
 
-What Folio checks in every response: the assertion is signed with the IdP's
+What Orbia checks in every response: the assertion is signed with the IdP's
 certificate (a signed response around an unsigned assertion is refused), its
-issuer is the IdP's entity ID, its audience is Folio's entity ID, it is inside
+issuer is the IdP's entity ID, its audience is Orbia's entity ID, it is inside
 its validity window (at most 120 seconds of clock difference are tolerated), it
 answers the sign-in request this browser started, and it has not been used
 before. Documents with a `DOCTYPE` are refused. Encrypted assertions, signed
 sign-in requests and single logout are not supported.
 
 **Set up in the interface**: account menu → **Single sign-on** → **Add
-provider** → protocol **SAML 2.0**. Give the IdP's metadata URL (Folio re-reads
+provider** → protocol **SAML 2.0**. Give the IdP's metadata URL (Orbia re-reads
 it every hour, so certificate rollovers are picked up) or paste the metadata XML;
 without metadata, fill in the IdP entity ID, SSO URL and signing certificate.
 The provider card then shows what to register at the IdP, each with a copy
@@ -389,29 +389,29 @@ button:
 
 | At the IdP | Value |
 |---|---|
-| Entity ID / Identifier / Audience URI | `<PUBLIC_URL>/api/auth/saml/<slug>/metadata` (or your own value in **Folio entity ID**) |
+| Entity ID / Identifier / Audience URI | `<PUBLIC_URL>/api/auth/saml/<slug>/metadata` (or your own value in **Orbia entity ID**) |
 | ACS / Reply / Single sign-on URL | `<PUBLIC_URL>/api/auth/saml/<slug>/acs` (HTTP-POST) |
 | SP metadata, if the IdP can import it | `<PUBLIC_URL>/api/auth/saml/<slug>/metadata` |
 
 Then press **Test connection**: it signs in once in a popup and shows the
 attributes the IdP sent, without creating or linking an account.
 
-**NameID and email.** Folio identifies a person by the IdP's entity ID plus the
+**NameID and email.** Orbia identifies a person by the IdP's entity ID plus the
 NameID, so ask the IdP for a *persistent* NameID (an email NameID works too, but
 the link breaks when the email changes; a transient one is refused). The email
 comes from the email attribute or, without one, from an email-format NameID.
 Left at their defaults (`email`, `name`, `groups`), the attribute settings also
 recognize the usual Entra ID, Okta, Keycloak and Google names, such as
-`http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress`. Folio
+`http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress`. Orbia
 reads the groups attribute for group sync, see
 [Syncing groups](#syncing-groups-from-the-identity-provider).
 
 **Linking existing accounts.** SAML has no "email verified" flag. An existing
-Folio account is linked at the first SAML sign-in only when **The IdP is
+Orbia account is linked at the first SAML sign-in only when **The IdP is
 authoritative for these domains' emails** is on and the email's domain is in
 the allowed domains. Turn it on only when the IdP owns those accounts (your
 company directory). Otherwise invite people or let JIT create their accounts.
-Without it, a person who already has a Folio account is told the provider
+Without it, a person who already has an Orbia account is told the provider
 "isn't trusted to confirm email addresses for linking".
 
 **OpenID Connect and SAML for the same domain.** A linked identity belongs to
@@ -435,7 +435,7 @@ ones (slug `sso`; set either these or `FOLIO_OIDC_SSO_*`):
 | `FOLIO_SAML_<SLUG>_METADATA_URL` | The IdP's metadata URL (`https`; `http` only for `localhost` or with `FOLIO_OIDC_ALLOW_HTTP=1`). |
 | `FOLIO_SAML_<SLUG>_METADATA` | The metadata XML itself, instead of the URL. |
 | `FOLIO_SAML_<SLUG>_SSO_URL`, `_ENTITY_ID`, `_CERT` | Without metadata: the IdP's SSO URL, entity ID and signing certificate (PEM or base64; `\n` for newlines is fine). They also override the metadata. |
-| `FOLIO_SAML_<SLUG>_SP_ENTITY_ID` | Folio's entity ID, if the IdP needs a specific one. |
+| `FOLIO_SAML_<SLUG>_SP_ENTITY_ID` | Orbia's entity ID, if the IdP needs a specific one. |
 | `FOLIO_SAML_<SLUG>_NAMEID_FORMAT` | `persistent` (default), `email` or `unspecified`. |
 | `FOLIO_SAML_<SLUG>_EMAIL_AUTHORITATIVE` | `true`: emails in the allowed domains count as verified (linking, see above). |
 | `FOLIO_SAML_<SLUG>_ALLOW_IDP_INITIATED` | `true`: accept IdP-initiated sign-in. |
@@ -444,7 +444,7 @@ ones (slug `sso`; set either these or `FOLIO_OIDC_SSO_*`):
 | `FOLIO_SAML_<SLUG>_GROUP_SYNC`, `_GROUP_SYNC_MODE`, `_GROUP_MAP`, `_GROUP_CREATE`, `_GROUP_ALLOW` | Group sync, see [Syncing groups](#syncing-groups-from-the-identity-provider). |
 
 The cookie that ties the IdP's answer to the browser is `SameSite=None; Secure`
-when Folio runs on HTTPS, because the IdP posts the answer from its own site. On
+when Orbia runs on HTTPS, because the IdP posts the answer from its own site. On
 plain `http` (local testing) the IdP must be on the same site, such as
 `localhost`.
 
@@ -452,7 +452,7 @@ IdP notes:
 
 - **Microsoft Entra ID**: Enterprise applications → New application → Create
   your own → *Integrate any other application* → Single sign-on → SAML. Basic
-  SAML configuration: Identifier = Folio's entity ID, Reply URL = the ACS URL.
+  SAML configuration: Identifier = Orbia's entity ID, Reply URL = the ACS URL.
   Copy the *App Federation Metadata Url* into the metadata URL. Keep *Unique
   User Identifier* as `user.objectid` with a persistent format (or
   `user.userprincipalname`). Entra sends the email as
@@ -462,29 +462,29 @@ IdP notes:
   recognized.
 - **Okta**: Applications → Create App Integration → SAML 2.0. Single sign-on
   URL = the ACS URL ("Use this for Recipient URL and Destination URL" on),
-  Audience URI = Folio's entity ID, Name ID format *Persistent* (or
+  Audience URI = Orbia's entity ID, Name ID format *Persistent* (or
   *EmailAddress*), Application username *Okta username* or *Email*. Add
   attribute statements `email` → `user.email`, `name` → `user.displayName`, and a
   group attribute statement `groups` if you want it. Use the metadata URL from
   the app's Sign On tab.
-- **Keycloak**: Clients → Create client → SAML, Client ID = Folio's entity ID,
+- **Keycloak**: Clients → Create client → SAML, Client ID = Orbia's entity ID,
   Valid redirect URIs = `<PUBLIC_URL>/*`. Keep "Sign assertions" on, turn
-  "Client signature required" off (Folio does not sign requests), Name ID format
+  "Client signature required" off (Orbia does not sign requests), Name ID format
   *persistent* with "Force name ID format". Add mappers: *User Property* `email`
   → `email`, `firstName` → `givenName`, `lastName` → `sn`, and *Group list* →
   `groups` ("Single group attribute" on, "Full group path" off). Metadata URL:
   `https://<host>/realms/<realm>/protocol/saml/descriptor`.
 - **Google Workspace**: Admin console → Apps → Web and mobile apps → Add app →
   Add custom SAML app. Download the IdP metadata and paste it (Google has no
-  metadata URL). ACS URL = the ACS URL, Entity ID = Folio's entity ID, Name ID
-  format *EMAIL* with *Basic Information > Primary email*, and set Folio's
+  metadata URL). ACS URL = the ACS URL, Entity ID = Orbia's entity ID, Name ID
+  format *EMAIL* with *Basic Information > Primary email*, and set Orbia's
   NameID format to `email`. Map *Primary email* to
   `email` and, for groups, *Group membership* to `groups`. Turn the app on for
   the right organizational units.
 
 ### SCIM provisioning
 
-An identity provider that already signs people in to Folio (an OpenID Connect or
+An identity provider that already signs people in to Orbia (an OpenID Connect or
 SAML provider above) can also create, update and deactivate their accounts and
 groups over SCIM 2.0: Okta, Microsoft Entra ID, Keycloak (with a SCIM plugin),
 OneLogin, JumpCloud and others.
@@ -513,15 +513,15 @@ What the identity provider can do:
   the person at once. DELETE never deletes the account: it is deactivated and
   hidden from SCIM; provisioning the same person again brings it back. The last
   active instance administrator cannot be deactivated.
-- **An existing Folio account** with the same email is taken over only when its
+- **An existing Orbia account** with the same email is taken over only when its
   domain is in the provider's allowed domains, it is not an instance
   administrator and it is not linked to another provider; otherwise SCIM gets a
   409 and you link it by hand (the person signs in through the provider once).
 - **Groups**: create, rename, set members, add and remove members, and DELETE,
   which archives the group (its space roles stop applying; provisioning a group
   with the same `externalId` again restores it). Groups made over SCIM are
-  ordinary Folio groups: give them roles in spaces as usual. A membership added
-  by hand in Folio is never removed by SCIM. A change that would leave a space
+  ordinary Orbia groups: give them roles in spaces as usual. A membership added
+  by hand in Orbia is never removed by SCIM. A change that would leave a space
   without an administrator is refused with a 409 that names the space.
 - **No JIT while SCIM is on**: accounts then come only from SCIM, so creating
   accounts at first sign-in is turned off for the provider (for a provider
@@ -584,7 +584,7 @@ makes it mandatory for those domains.
 
 Lets people link their github.com account in "Git access" with one click
 instead of pasting a personal access token. It is not a way to sign in to
-Folio: the person must already be signed in.
+Orbia: the person must already be signed in.
 
 1. On GitHub, open the settings of your organization (or your own account),
    **Developer settings → OAuth Apps → New OAuth App**. Use an OAuth App, not a
@@ -600,7 +600,7 @@ Folio: the person must already be signed in.
    that organization approves the app once (GitHub shows a "Request" button
    on the consent screen); until then its private repositories do not appear.
 
-Folio asks for the `repo` scope, which gives access to every repository the
+Orbia asks for the `repo` scope, which gives access to every repository the
 person can reach. For narrower access, people can still paste a fine-grained
 token (Contents: read and write, Metadata: read) instead. Connecting replaces
 a github.com token saved earlier. GitHub Enterprise Server keeps using tokens.
@@ -614,9 +614,9 @@ of the three addresses below needs nothing from the operator; the other two do.
 
 | Address | What the operator does |
 |---|---|
-| `https://wiki.example.com/public/<space>` | Nothing. It works as soon as the space is public. Set `PUBLIC_URL` to the public address of your Folio. |
+| `https://wiki.example.com/public/<space>` | Nothing. It works as soon as the space is public. Set `PUBLIC_URL` to the public address of your Orbia. |
 | `https://<label>.sites.example.com` | Set `PUBLIC_SITES_DOMAIN=sites.example.com`, then the steps below. A space administrator then picks the label. |
-| `https://docs.example.com` (a custom domain) | The domain's owner adds `CNAME docs.example.com` pointing to the host of `PUBLIC_URL`; the reverse proxy routes that host to Folio and holds a certificate for it. The space administrator types the domain into the publishing settings. |
+| `https://docs.example.com` (a custom domain) | The domain's owner adds `CNAME docs.example.com` pointing to the host of `PUBLIC_URL`; the reverse proxy routes that host to Orbia and holds a certificate for it. The space administrator types the domain into the publishing settings. |
 
 **Subdomains.** Use a domain of its own for sites, such as
 `sites.example.com`, not `*.example.com`: a wildcard would catch every other
@@ -627,12 +627,12 @@ service you run. A site's host is exactly one label under it.
 2. A wildcard certificate for `*.sites.example.com` on the reverse proxy. Wildcard
    certificates need a DNS challenge, so the proxy needs access to your DNS
    provider.
-3. The reverse proxy sends those hosts to Folio (port 4870 in the image),
+3. The reverse proxy sends those hosts to Orbia (port 4870 in the image),
    keeps the original `Host` header and passes WebSocket connections on
    `/collab` through, or data tables on the site will not update live.
 
 **Custom domains** need the same proxy settings for each domain, with an
-ordinary certificate. Folio recognizes a site by the `Host` header (behind a
+ordinary certificate. Orbia recognizes a site by the `Host` header (behind a
 trusted proxy, `X-Forwarded-Host`), so the proxy must not rewrite it. A domain
 is typed without a scheme or path, cannot be the host of `PUBLIC_URL` and
 cannot lie under `PUBLIC_SITES_DOMAIN` (use the subdomain field for that). A
@@ -656,7 +656,7 @@ own reverse proxy in front. With nginx, for example, `server_name
 `Upgrade` and `X-Forwarded-*` headers as on the main host.
 
 **Behind a proxy, set `TRUST_PROXY=true`.** The limits on downloads and on
-questions to Folio AI are counted per address; without it every visitor shares
+questions to Orbia AI are counted per address; without it every visitor shares
 the proxy's address and therefore one budget.
 
 **What to know before publishing.**
@@ -674,16 +674,13 @@ the proxy's address and therefore one budget.
 - The limits and the cache of site hosts live in the memory of the server
   process. After you change a site's address or turn publishing off, allow up
   to ten seconds.
-- **Ask Folio AI** on a public site is opt-in per space and runs on the key of
+- **Ask Orbia AI** on a public site is opt-in per space and runs on the key of
   the space, else of the instance, else the key from the server environment
   (`CURSOR_API_KEY`, `ANTHROPIC_API_KEY`, `MINIMAX_API_KEY` or `OPENAI_COMPAT_*`); the owner of that key
-  pays for visitors' questions. Without any of them the site says that Folio AI
+  pays for visitors' questions. Without any of them the site says that Orbia AI
   is not set up.
-- In the public demo the Folio Handbook is published at
-  <https://demo.foliowiki.online/public/folio-handbook>; you can try the dialog
-  there (no subdomain, custom domain or Ask), and everything resets daily.
 
-**Public sites: SEO files in the repository.** Folio answers `robots.txt` and
+**Public sites: SEO files in the repository.** Orbia answers `robots.txt` and
 `sitemap.xml` itself, per host, so there is nothing to place on disk and no new
 environment variable. The look of a site (title, description, language,
 favicon, logo, social image, stylesheet) and the PDF header and footer are
@@ -692,14 +689,14 @@ content (`docs/.folio/` for a space with a root path). Administrators edit
 them on the space's **Site & PDF settings** page; each save is a commit that
 the usual sync pushes like any page edit, so the files are ordinary repository
 content to back up and review. If your reverse proxy answers `/robots.txt` or
-`/sitemap.xml` itself, let the hosts of public sites reach Folio instead, and
+`/sitemap.xml` itself, let the hosts of public sites reach Orbia instead, and
 keep the original `Host` header: the canonical links and the sitemap are built
 from the primary address chosen in the publishing dialog.
 
 ## Updating
 
 ```bash
-cd folio
+cd orbia
 git pull
 docker compose up -d --build
 ```
@@ -709,7 +706,7 @@ a backup first.
 
 ## Backup and restore
 
-Folio keeps data in two places, and a backup needs both:
+Orbia keeps data in two places, and a backup needs both:
 
 - the **data volume** — the git repositories of the spaces and uploaded files;
 - the **database** — accounts, access rights, the search index and the state
@@ -718,16 +715,16 @@ Folio keeps data in two places, and a backup needs both:
 Back up:
 
 ```bash
-docker compose exec -T postgres pg_dump -U folio folio > folio-db.sql
-docker compose exec -T app tar czf - -C /app/data . > folio-data.tgz
+docker compose exec -T postgres pg_dump -U folio folio > orbia-db.sql
+docker compose exec -T app tar czf - -C /app/data . > orbia-data.tgz
 ```
 
 Restore onto a fresh installation (no accounts created yet):
 
 ```bash
 docker compose up -d --wait postgres
-docker compose exec -T postgres psql -U folio -d folio -q < folio-db.sql
-docker compose run --rm -T --no-deps --entrypoint sh app -c 'tar xzf - -C /app/data' < folio-data.tgz
+docker compose exec -T postgres psql -U folio -d folio -q < orbia-db.sql
+docker compose run --rm -T --no-deps --entrypoint sh app -c 'tar xzf - -C /app/data' < orbia-data.tgz
 docker compose up -d
 ```
 
@@ -736,19 +733,23 @@ repository after each synchronization.
 
 ## One-click and PaaS
 
-Ready-made kits install Folio from the published image
-(`ghcr.io/evergreen-it-dev/folio`, for amd64 and arm64) without building
-anything. Each kit has its own README with steps, settings, updating and backup.
-Prefer to look first? [Try the public demo](https://demo.foliowiki.online) — pick Sam on the sign-in screen. The login is shared and the data resets every 24 hours, so don't enter personal data or API keys.
+The kits under `deploy/` still pull the upstream Folio image
+(`ghcr.io/evergreen-it-dev/folio`, amd64 and arm64). This repository does not
+publish a container image, so those kits do not run Orbia. To run Orbia, clone
+this repository and start Compose from the repository root, as in
+[On your computer](#on-your-computer).
+
+Each kit's README still describes that upstream image: steps, settings,
+updating and backup.
 
 | Platform | How | Kit |
 |---|---|---|
-| Any Linux server | one command: `install.sh` | [deploy/vps](../deploy/vps/) |
-| Coolify | paste a Compose file (tested: Folio's own production runs on Coolify) | [deploy/coolify](../deploy/coolify/) |
-| Railway | [one-click template](https://railway.com/deploy/folio) | [deploy/railway](../deploy/railway/) |
+| Any Linux server | one command: `install.sh` (default image is still upstream Folio; see the kit README) | [deploy/vps](../deploy/vps/) |
+| Coolify | paste a Compose file (the upstream project runs its production on Coolify) | [deploy/coolify](../deploy/coolify/) |
+| Railway | [upstream template](https://railway.com/deploy/folio) | [deploy/railway](../deploy/railway/) |
 | Render | Blueprint, paid plan (disk) | [deploy/render](../deploy/render/) |
 | DigitalOcean | Droplet with cloud-init | [deploy/digitalocean](../deploy/digitalocean/) |
-| Dokploy | official catalog template (Create Service > Template > Folio), or compose + template files | [deploy/dokploy](../deploy/dokploy/) |
+| Dokploy | upstream catalog template (Create Service > Template > Folio), or compose + template files | [deploy/dokploy](../deploy/dokploy/) |
 | CapRover | One-Click App | [deploy/caprover](../deploy/caprover/) |
 | Easypanel | template files | [deploy/easypanel](../deploy/easypanel/) |
 | Portainer | stack | [deploy/portainer](../deploy/portainer/) |
@@ -764,7 +765,7 @@ a space, a page, real-time editing).
 
 ## Other platforms
 
-Folio can run anywhere that runs a container from the `Dockerfile` and
+Orbia can run anywhere that runs a container from the `Dockerfile` and
 provides all of the following:
 
 - **a long-running process** — not functions that start per request;
@@ -775,7 +776,7 @@ provides all of the following:
   `PORT=4870`.
 
 Serverless hosting — Vercel, Netlify, Cloudflare Pages and similar — cannot
-run Folio: it has no persistent disk for the Git repositories and does not
+run Orbia: it has no persistent disk for the Git repositories and does not
 keep a process alive for WebSocket connections. DigitalOcean's App Platform
 cannot either, because it has no persistent volumes; use a Droplet.
 
@@ -795,8 +796,8 @@ docker compose logs app --tail 100
 **Signing in does nothing on a server.** The address in the browser and
 `PUBLIC_URL` must match, including `http` or `https`.
 
-**A public site's address opens the main Folio, a 404 or a certificate error.**
-Check that the host reaches Folio with its original `Host` header, that a
+**A public site's address opens the main Orbia, a 404 or a certificate error.**
+Check that the host reaches Orbia with its original `Host` header, that a
 subdomain is exactly one label under `PUBLIC_SITES_DOMAIN`, that a custom
 domain's DNS and certificate exist, and that a host is not the host of
 `PUBLIC_URL`. A change to a site's settings takes up to ten seconds to apply.
