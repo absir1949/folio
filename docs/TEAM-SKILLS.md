@@ -53,8 +53,8 @@ A few habits help:
 Create a personal access token in Folio (user menu, "API tokens") and register the server. For Claude Code:
 
 ```bash
-claude mcp add folio --transport http https://<host>/mcp \
-  --header "Authorization: Bearer folio_pat_…"
+claude mcp add orbia --transport http https://<host>/mcp \
+  --header "Authorization: Bearer orbia_pat_…"
 ```
 
 A `read` token is enough to use skills. Other clients, and OAuth for the clients that cannot send a header, are described in [Folio for AI agents: MCP and REST](MCP.md).

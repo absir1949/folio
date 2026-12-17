@@ -99,14 +99,14 @@ describe('a run confined to one space (space-level OpenAI-compatible connection)
     expect((await call(t, 'get_backlinks', { id: ids.outside })).isError).toBe(true);
     expect((await call(t, 'get_page_metadata', { id: ids.outside })).isError).toBe(true);
     expect((await call(t, 'page_history', { id: ids.outside })).isError).toBe(true);
-    expect((await call(t, 'folio_table_schema', { id: ids.outsideTable })).isError).toBe(true);
-    expect((await call(t, 'folio_table_list', {})).text).not.toContain(ids.outsideTable);
+    expect((await call(t, 'orbia_table_schema', { id: ids.outsideTable })).isError).toBe(true);
+    expect((await call(t, 'orbia_table_list', {})).text).not.toContain(ids.outsideTable);
     // The space argument is overridden by the confinement: it lists its own space, never the other one.
-    expect((await call(t, 'folio_table_list', { space: slugOut })).text).not.toContain(ids.outsideTable);
-    const resolved = await call(t, 'resolve_folio_url', { url: `/s/${slugOut}/p/${ids.outside}` });
+    expect((await call(t, 'orbia_table_list', { space: slugOut })).text).not.toContain(ids.outsideTable);
+    const resolved = await call(t, 'resolve_orbia_url', { url: `/s/${slugOut}/p/${ids.outside}` });
     expect(resolved.isError).toBe(true);
-    expect((await call(t, 'resolve_folio_url', { url: `/s/${slugOut}` })).isError).toBe(true);
-    expect((await call(t, 'resolve_folio_url', { url: `/s/${slugIn}/p/${ids.inside}` })).isError).toBe(false);
+    expect((await call(t, 'resolve_orbia_url', { url: `/s/${slugOut}` })).isError).toBe(true);
+    expect((await call(t, 'resolve_orbia_url', { url: `/s/${slugIn}/p/${ids.inside}` })).isError).toBe(false);
   });
 
   it('writes are confined too: nothing is created, changed or moved in another space', async () => {
@@ -117,7 +117,7 @@ describe('a run confined to one space (space-level OpenAI-compatible connection)
     expect(updated.isError).toBe(true);
     expect((await call(t, 'move_page', { id: ids.outside, parentPath: '' })).isError).toBe(true);
     expect((await call(t, 'rename_tag', { space: slugOut, from: 'a', to: 'b' })).isError).toBe(true);
-    expect((await call(t, 'folio_table_insert', { id: ids.outsideTable, rows: [{ values: { who: 'x' } }] })).isError).toBe(true);
+    expect((await call(t, 'orbia_table_insert', { id: ids.outsideTable, rows: [{ values: { who: 'x' } }] })).isError).toBe(true);
     expect((await storage.requireEntry(ids.outside)).body ?? '').not.toContain('overwritten');
     // Inside its own space a write still works in Agent mode.
     const ok = await call(t, 'create_page', { space: slugIn, parentPath: '', title: `Written inside ${stamp}`, body: 'hello' });

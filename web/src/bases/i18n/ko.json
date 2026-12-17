@@ -35,7 +35,7 @@
     "unresolved": "이 이름의 페이지가 없거나 접근할 권한이 없습니다",
     "error": "오류",
     "unsupported": "지원되지 않음",
-    "unsupportedHint": "Folio에서 {{fn}}은(는) 아직 지원되지 않습니다",
+    "unsupportedHint": "Orbia에서 {{fn}}은(는) 아직 지원되지 않습니다",
     "formulaUnsupported": "지원되지 않는 수식"
   },
   "group": {
@@ -47,7 +47,7 @@
     "notEditable": "이 열은 편집할 수 없습니다",
     "noRights": "이 페이지를 편집할 수 없습니다",
     "readOnlyKey": "“{{key}}”은(는) 읽기 전용입니다",
-    "foreign": "“{{key}}”에 Folio가 기록하지 않는 값이 있어 그대로 유지됩니다. 페이지에서 편집해 주세요",
+    "foreign": "“{{key}}”에 Orbia가 기록하지 않는 값이 있어 그대로 유지됩니다. 페이지에서 편집해 주세요",
     "changedMeanwhile": "베이스를 불러온 이후 값이 변경되어 베이스를 새로고침했습니다. 다시 시도해 주세요",
     "conflict": "그동안 페이지가 변경되어 베이스를 새로고침했습니다. 다시 시도해 주세요"
   },
@@ -174,7 +174,7 @@
     "filtersViewHint": "위의 조건과 함께 이 보기에만 적용됩니다.",
     "displayNames": "표시 이름",
     "formulas": "수식",
-    "formulasHint": "열, 정렬, 그룹, 필터에서 formula.<name>으로 사용합니다. Folio는 Obsidian 함수 중 일부를 계산하며 나머지는 “지원되지 않는 수식”으로 표시합니다.",
+    "formulasHint": "열, 정렬, 그룹, 필터에서 formula.<name>으로 사용합니다. Orbia는 Obsidian 함수 중 일부를 계산하며 나머지는 “지원되지 않는 수식”으로 표시합니다.",
     "formulaName": "수식 이름",
     "formulaExpression": "수식",
     "addFormula": "수식 추가",

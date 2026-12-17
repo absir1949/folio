@@ -9,8 +9,8 @@ Folio is a team wiki backed by Git. People edit pages in the browser. You read a
 
 ## Order of work
 
-1. **Find.** Use `search_pages` (it searches every space you can see when `space` is omitted) or `list_tree` for one space. Never invent a page id. If the user gave a Folio link, call `resolve_folio_url` first. A link like `/s/<space>` without `/p/` is the space's home page, not the whole space.
-2. **Read.** `read_page` before any edit. For a data table, `folio_table_schema` first, then `folio_table_query`.
+1. **Find.** Use `search_pages` (it searches every space you can see when `space` is omitted) or `list_tree` for one space. Never invent a page id. If the user gave a Folio link, call `resolve_orbia_url` first. A link like `/s/<space>` without `/p/` is the space's home page, not the whole space.
+2. **Read.** `read_page` before any edit. For a data table, `orbia_table_schema` first, then `orbia_table_query`.
 3. **Change as little as possible.** Edit the part that needs changing instead of rewriting the page, unless a rewrite was asked for.
 4. **Re-read** what you changed, then tell the user. Finish with a link to each page you created or changed: `[title](/s/<space>/p/<id>)`, with `space` and `id` taken from the tool's reply.
 
@@ -18,9 +18,9 @@ Write only when the user asked for a change in the current message. Reading is a
 
 ## Tools
 
-Reading: `list_spaces`, `list_tree`, `search_pages`, `read_page`, `resolve_folio_url`, `get_backlinks`, `page_history`, `page_at_sha`, `folio_table_list`, `folio_table_schema`, `folio_table_query`, `get_page_metadata` (a page's outline, tags, properties, links), `list_tags` (the tag tree with page counts), `list_properties` (property keys in use, with type and sample values), `query_base` (the rows of a base), `list_templates` (a space's page templates). For an artifact, `read_page` returns its manifest, file list and entry HTML. `search` and `fetch` are read-only aliases made for ChatGPT's deep research. Prefer `search_pages` and `read_page` unless your client asks for `search` and `fetch`.
+Reading: `list_spaces`, `list_tree`, `search_pages`, `read_page`, `resolve_orbia_url`, `get_backlinks`, `page_history`, `page_at_sha`, `orbia_table_list`, `orbia_table_schema`, `orbia_table_query`, `get_page_metadata` (a page's outline, tags, properties, links), `list_tags` (the tag tree with page counts), `list_properties` (property keys in use, with type and sample values), `query_base` (the rows of a base), `list_templates` (a space's page templates). For an artifact, `read_page` returns its manifest, file list and entry HTML. `search` and `fetch` are read-only aliases made for ChatGPT's deep research. Prefer `search_pages` and `read_page` unless your client asks for `search` and `fetch`.
 
-Writing (needs a token with the `write` scope): `create_page`, `update_page`, `create_board`, `update_board`, `board_ops`, `convert_canvas_to_board`, `folio_table_create`, `folio_table_add_column`, `folio_table_update_column`, `folio_table_delete_column`, `folio_table_save_view`, `folio_table_delete_view`, `folio_table_insert`, `folio_table_update`, `folio_table_delete`, `create_form`, `update_form`, `rename_tag`, `set_page_properties`, `save_base`, `publish_artifact`, `create_page_from_template` (a page copied from a template of `list_templates`), `save_page_as_template`, `create_template`.
+Writing (needs a token with the `write` scope): `create_page`, `update_page`, `create_board`, `update_board`, `board_ops`, `convert_canvas_to_board`, `orbia_table_create`, `orbia_table_add_column`, `orbia_table_update_column`, `orbia_table_delete_column`, `orbia_table_save_view`, `orbia_table_delete_view`, `orbia_table_insert`, `orbia_table_update`, `orbia_table_delete`, `create_form`, `update_form`, `rename_tag`, `set_page_properties`, `save_base`, `publish_artifact`, `create_page_from_template` (a page copied from a template of `list_templates`), `save_page_as_template`, `create_template`.
 
 If a write tool is refused, the token is read-only. Say so. Do not look for a workaround.
 
@@ -35,12 +35,12 @@ If a write tool is refused, the token is read-only. Say so. Do not look for a wo
 
 ## Data tables
 
-- **Always call `folio_table_schema` first.** Column ids, types and the allowed values of `select` and `status` columns cannot be guessed from the column names.
+- **Always call `orbia_table_schema` first.** Column ids, types and the allowed values of `select` and `status` columns cannot be guessed from the column names.
 - Use the exact option labels from the schema. A `select` or `status` value that is not in the schema is an error. If the value you need is missing, tell the user instead of inventing it.
 - Values: `date` is ISO 8601 (`2026-10-20`), `checkbox` is a boolean, `select` with `multiple` and `user` with `multiple` take an array of strings, a `user` cell is a member's handle.
-- `folio_table_update` by filter requires `limit`. Prefer `rowId` for a single row.
-- A table is its own kind of page. Use the `folio_table_*` tools for it, never `update_page`.
-- Columns: `folio_table_update_column` renames a column or changes its type or options (`options` is the whole list; a type change reports how many values were cleared); `folio_table_delete_column` removes a column and its values, so confirm first. Views (tabs with their own filter, sort and hidden columns): `folio_table_save_view` adds one, or changes one by `viewId`; `folio_table_delete_view` removes one.
+- `orbia_table_update` by filter requires `limit`. Prefer `rowId` for a single row.
+- A table is its own kind of page. Use the `orbia_table_*` tools for it, never `update_page`.
+- Columns: `orbia_table_update_column` renames a column or changes its type or options (`options` is the whole list; a type change reports how many values were cleared); `orbia_table_delete_column` removes a column and its values, so confirm first. Views (tabs with their own filter, sort and hidden columns): `orbia_table_save_view` adds one, or changes one by `viewId`; `orbia_table_delete_view` removes one.
 
 ## Forms
 

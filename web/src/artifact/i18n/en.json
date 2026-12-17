@@ -19,7 +19,7 @@
     "showSource": "Show source",
     "replace": "Replace…"
   },
-  "partial": "Works partially: {{what}} are not available in Folio.",
+  "partial": "Works partially: {{what}} are not available in Orbia.",
   "capability": {
     "claude": "calls to Claude",
     "network": "network requests",
@@ -61,7 +61,7 @@
       "label": "HTML",
       "placeholder": "<!doctype html>…"
     },
-    "mcpHint": "In Claude or Cursor with the Folio MCP connected, say “publish this artifact to Folio”.",
+    "mcpHint": "In Claude or Cursor with the Orbia MCP connected, say “publish this artifact to Orbia”.",
     "create": "Import",
     "creating": "Importing…",
     "replace": "Replace",
@@ -71,11 +71,11 @@
     "replaced": "Artifact replaced",
     "nothingToImport": "Add a link, a file or some HTML first.",
     "useMcp": {
-      "title": "Folio does not download claude.ai or Cursor pages",
+      "title": "Orbia does not download claude.ai or Cursor pages",
       "body": "Anthropic’s terms do not allow copying shared artifacts. Two ways to bring it in:",
       "optionEmbed": "In Claude open the artifact, choose Share → Get embed code, and paste the code into the Link tab.",
-      "optionMcp": "In Claude or Cursor with the Folio MCP connected, ask:",
-      "prompt": "Publish this artifact to Folio",
+      "optionMcp": "In Claude or Cursor with the Orbia MCP connected, ask:",
+      "prompt": "Publish this artifact to Orbia",
       "copy": "Copy the request",
       "copied": "Copied"
     },

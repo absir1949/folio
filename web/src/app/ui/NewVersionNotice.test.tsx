@@ -36,7 +36,7 @@ describe('NewVersionNotice', () => {
     expect(screen.queryByRole('status')).toBeNull();
     await becomeVisible();
     expect(fetchSpy).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('status').textContent).toContain('A new version of Folio is available.');
+    expect(screen.getByRole('status').textContent).toContain('A new version of Orbia is available.');
     expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
   });
 

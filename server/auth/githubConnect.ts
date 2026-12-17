@@ -207,7 +207,7 @@ async function fetchLogin(token: string): Promise<string> {
     headers: {
       accept: 'application/vnd.github+json',
       authorization: `Bearer ${token}`,
-      'user-agent': 'Folio',
+      'user-agent': 'Orbia',
       'x-github-api-version': '2022-11-28',
     },
     signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
@@ -236,7 +236,7 @@ function redirectBack(reply: FastifyReply, request: FastifyRequest, result: GitH
 
 /** The signed-in user from the SESSION COOKIE only — a Bearer PAT is deliberately not accepted here. */
 async function cookieUser(request: FastifyRequest) {
-  return session.userForToken(request.cookies?.[session.SESSION_COOKIE_NAME]);
+  return session.userForToken(session.sessionCookieToken(request.cookies));
 }
 
 export function registerGitHubConnectRoutes(app: FastifyInstance): void {

@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv } from '../../env.js';
 /**
  * Teams adapter end to end: Bot Framework JWTs signed with a locally generated key whose JWKS (and
  * OpenID metadata) a stub serves in place of login.botframework.com; link-unfurling invokes into
@@ -171,7 +172,7 @@ describe('composeExtension/queryLink', () => {
     const ext = first.json().composeExtension;
     expect(ext.type).toBe('auth');
     const action = ext.suggestedActions.actions[0];
-    expect(action).toMatchObject({ type: 'openUrl', title: 'Connect Folio' });
+    expect(action).toMatchObject({ type: 'openUrl', title: 'Connect Orbia' });
     expect(JSON.stringify(first.json())).not.toContain('Guide');
     const signIn = new URL(action.value);
     expect(signIn.origin + signIn.pathname).toBe(`${BASE}/api/integrations/teams/connect`);
@@ -205,7 +206,7 @@ describe('composeExtension/queryLink', () => {
     expect(attachment.preview.contentType).toBe('application/vnd.microsoft.card.adaptive');
     expect(attachment.content.version).toBe('1.3');
     expect(JSON.stringify(attachment.content)).toContain('📄 Guide');
-    expect(attachment.content.actions).toEqual([{ type: 'Action.OpenUrl', title: 'Open in Folio', url: pageUrl(guideId) }]);
+    expect(attachment.content.actions).toEqual([{ type: 'Action.OpenUrl', title: 'Open in Orbia', url: pageUrl(guideId) }]);
 
     const composerConfig = { appId: APP_ID, tenantId: TENANT, ssoAppId: 'teams-sso', catalogAppId: 'published-app' };
     const submit = { ...invoke('composeExtension/submitAction', ''), value: { commandId: 'createDocument', data: { pageId: guideId } } };
@@ -262,7 +263,7 @@ describe('composeExtension/queryLink', () => {
     const body = JSON.stringify(res.json());
     expect(res.json().composeExtension.type).toBe('result');
     expect(body).not.toContain('Board minutes');
-    expect(body).toContain('Folio page');
+    expect(body).toContain('Orbia page');
   });
 
   it('a link that is not Folio\'s gets an empty result', async () => {
@@ -273,8 +274,8 @@ describe('composeExtension/queryLink', () => {
 
 describe('composer actions', () => {
   it('opens the appropriate editor dialog for a signed request from the configured tenant', async () => {
-    const prior = process.env.FOLIO_TEAMS_SSO_APP_ID;
-    process.env.FOLIO_TEAMS_SSO_APP_ID = '88888888-8888-4888-8888-888888888888';
+    const prior = orbiaEnv('TEAMS_SSO_APP_ID');
+    setOrbiaEnv('TEAMS_SSO_APP_ID', '88888888-8888-4888-8888-888888888888');
     try {
       const action = { ...invoke('composeExtension/fetchTask', ''), value: { commandId: 'createBoard' } };
       const response = await post(action, await botToken());
@@ -284,8 +285,8 @@ describe('composer actions', () => {
       const foreign = { ...action, channelData: { tenant: { id: 'redacted' } } };
       expect((await post(foreign, await botToken())).statusCode).toBe(403);
     } finally {
-      if (prior === undefined) delete process.env.FOLIO_TEAMS_SSO_APP_ID;
-      else process.env.FOLIO_TEAMS_SSO_APP_ID = prior;
+      if (prior === undefined) deleteOrbiaEnv('TEAMS_SSO_APP_ID');
+      else setOrbiaEnv('TEAMS_SSO_APP_ID', prior);
     }
   });
 });
@@ -341,7 +342,7 @@ describe('Adaptive Card', () => {
         "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
         "actions": [
           {
-            "title": "Open in Folio",
+            "title": "Open in Orbia",
             "type": "Action.OpenUrl",
             "url": "https://folio.example.com/s/eng/p/01ABC",
           },

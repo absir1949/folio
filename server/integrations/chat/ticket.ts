@@ -1,12 +1,13 @@
+import { orbiaEnv, loadEnv } from '../../env.js';
 /**
  * The Teams sign-in ticket: the Teams identity (tenant, Entra object id, name) the bot saw in an
- * authenticated invoke, signed (HMAC-SHA256, key derived from FOLIO_SECRET) and short lived and single use, carried
+ * authenticated invoke, signed (HMAC-SHA256, key derived from ORBIA_SECRET) and short lived and single use, carried
  * in the sign-in URL Teams opens. It only says WHICH Teams user a connection attempt is for; the
  * link is completed only when Teams hands the popup's one-time code back in an invoke of that same
  * user (links.completeTeamsLink), so a forwarded sign-in URL links nobody.
  */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { loadEnv } from '../../env.js';
+
 
 export const TICKET_TTL_SECONDS = 10 * 60;
 
@@ -20,8 +21,8 @@ export interface TeamsTicket {
 
 function key(): Buffer {
   loadEnv();
-  const secret = process.env.FOLIO_SECRET;
-  if (!secret) throw new Error('FOLIO_SECRET is not set');
+  const secret = orbiaEnv('SECRET');
+  if (!secret) throw new Error('ORBIA_SECRET is not set');
   return createHash('sha256').update(`folio-chat-ticket:${secret}`, 'utf8').digest();
 }
 

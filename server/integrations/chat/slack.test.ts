@@ -1,6 +1,7 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv, restoreOrbiaEnv } from '../../env.js';
 /**
  * Slack adapter end to end: signed Events API requests into a real Fastify app on a real PG
- * schema, Slack's Web API and OpenID endpoints answered by a stub, the browser's "Connect Folio"
+ * schema, Slack's Web API and OpenID endpoints answered by a stub, the browser's "Connect Orbia"
  * flow played request by request (Sign in with Slack → Folio consent → callback).
  */
 import fs from 'node:fs/promises';
@@ -74,7 +75,7 @@ function linkShared(user: string, urls: string[], extra: Record<string, unknown>
 const unfurlCalls = () => calls.filter((c) => c.url === 'https://slack.com/api/chat.unfurl');
 const pageUrl = (id: string) => `${BASE}/s/${space}/p/${id}`;
 
-/** The whole "Connect Folio" browser flow for Slack user `slackUser`, signed in to Folio as `cookie`. */
+/** The whole "Connect Orbia" browser flow for Slack user `slackUser`, signed in to Folio as `cookie`. */
 async function connect(slackUser: string, cookie: string): Promise<void> {
   const start = await app.inject({ method: 'GET', url: '/api/integrations/slack/connect' });
   expect(start.statusCode).toBe(302);
@@ -178,20 +179,20 @@ describe('request signature', () => {
     expect(verifySlackSignature('s', 'body', undefined, 'v0=x', now)).toBe('bad');
   });
 
-  it('acknowledges interactions (the Open in Folio button)', async () => {
+  it('acknowledges interactions (the Open in Orbia button)', async () => {
     const payload = `payload=${encodeURIComponent(JSON.stringify({ type: 'block_actions' }))}`;
     const res = await signedPost('/api/integrations/slack/interactions', payload, { contentType: 'application/x-www-form-urlencoded' });
     expect(res.statusCode).toBe(200);
   });
 
   it('a platform without configuration answers 404', async () => {
-    const prev = process.env.FOLIO_SLACK_BOT_TOKEN;
-    delete process.env.FOLIO_SLACK_BOT_TOKEN;
+    const prev = orbiaEnv('SLACK_BOT_TOKEN');
+    deleteOrbiaEnv('SLACK_BOT_TOKEN');
     try {
       expect((await signedPost('/api/integrations/slack/events', '{}')).statusCode).toBe(404);
       expect((await app.inject({ method: 'GET', url: '/api/integrations/slack/connect' })).statusCode).toBe(404);
     } finally {
-      process.env.FOLIO_SLACK_BOT_TOKEN = prev;
+      restoreOrbiaEnv('SLACK_BOT_TOKEN', prev);
     }
   });
 });
@@ -207,7 +208,7 @@ describe('link_shared', () => {
     expect(pb.channel).toBe('C123');
     expect(pb.unfurls).toEqual({});
     expect(pb.user_auth_url).toBe(`${BASE}/api/integrations/slack/connect`);
-    expect(JSON.stringify(pb.user_auth_blocks)).toContain('Connect Folio');
+    expect(JSON.stringify(pb.user_auth_blocks)).toContain('Connect Orbia');
     expect(JSON.stringify(pb)).not.toContain('Guide');
 
     calls.length = 0;
@@ -235,10 +236,10 @@ describe('link_shared', () => {
     // page text goes out as plain_text with markup stripped: a "<!channel>" in a page never pings anyone
     expect(JSON.stringify(guide)).toContain('"type":"plain_text","text":"How to deploy safely."');
     const button = guide.find((b) => b.type === 'actions') as { elements: Array<{ url: string; text: { text: string } }> };
-    expect(button.elements[0]).toMatchObject({ url: pageUrl(guideId), text: { text: 'Open in Folio' } });
+    expect(button.elements[0]).toMatchObject({ url: pageUrl(guideId), text: { text: 'Open in Orbia' } });
     const secret = JSON.stringify(unfurls[pageUrl(secretId)]);
     expect(secret).not.toContain('Top secret');
-    expect(secret).toContain('Folio page');
+    expect(secret).toContain('Orbia page');
   });
 
   it('a redelivered event (same event_id) is unfurled once', async () => {

@@ -35,7 +35,7 @@
     "unresolved": "この名前のページがないか、開く権限がありません",
     "error": "エラー",
     "unsupported": "未対応",
-    "unsupportedHint": "{{fn}}はFolioではまだ対応していません",
+    "unsupportedHint": "{{fn}}はOrbiaではまだ対応していません",
     "formulaUnsupported": "未対応の数式"
   },
   "group": {
@@ -47,7 +47,7 @@
     "notEditable": "この列は編集できません",
     "noRights": "このページを編集する権限がありません",
     "readOnlyKey": "「{{key}}」は読み取り専用です",
-    "foreign": "「{{key}}」にはFolioが書き込めない値が入っています（そのまま保持されます）。ページ内で編集してください",
+    "foreign": "「{{key}}」にはOrbiaが書き込めない値が入っています（そのまま保持されます）。ページ内で編集してください",
     "changedMeanwhile": "ベースの読み込み後にこの値が変更されました。ベースを更新したので、もう一度お試しください",
     "conflict": "その間にページが変更されました。ベースを更新したので、もう一度お試しください"
   },
@@ -174,7 +174,7 @@
     "filtersViewHint": "このビューにのみ、上記の条件と併せて適用されます。",
     "displayNames": "表示名",
     "formulas": "数式",
-    "formulasHint": "列、並べ替え、グループ、フィルターでformula.<name>として使用できます。FolioはObsidianの関数の一部に対応しており、それ以外は「未対応の数式」と表示されます。",
+    "formulasHint": "列、並べ替え、グループ、フィルターでformula.<name>として使用できます。OrbiaはObsidianの関数の一部に対応しており、それ以外は「未対応の数式」と表示されます。",
     "formulaName": "数式名",
     "formulaExpression": "数式",
     "addFormula": "数式を追加",

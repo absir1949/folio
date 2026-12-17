@@ -29,8 +29,8 @@ export const PENDING_UNFURL_TTL_MINUTES = 30;
 const ACCESS_SKEW_MS = 60_000;
 
 export const INTERNAL_CLIENTS: Record<ChatPlatform, { clientId: string; clientName: string }> = {
-  slack: { clientId: 'folio_chat_slack', clientName: 'Folio link previews for Slack' },
-  teams: { clientId: 'folio_chat_teams', clientName: 'Folio link previews for Microsoft Teams' },
+  slack: { clientId: 'folio_chat_slack', clientName: 'Orbia link previews for Slack' },
+  teams: { clientId: 'folio_chat_teams', clientName: 'Orbia link previews for Microsoft Teams' },
 };
 
 export function chatCallbackUrl(base: string): string {

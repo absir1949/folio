@@ -24,14 +24,14 @@ afterEach(() => {
 const STATUS: ChatIntegrationsAdminInfo = {
   slack: {
     configured: true,
-    env: { FOLIO_SLACK_SIGNING_SECRET: true, FOLIO_SLACK_BOT_TOKEN: true, FOLIO_SLACK_CLIENT_ID: true, FOLIO_SLACK_CLIENT_SECRET: true, FOLIO_SLACK_TEAM_ID: false, FOLIO_SECRET: true },
+    env: { ORBIA_SLACK_SIGNING_SECRET: true, ORBIA_SLACK_BOT_TOKEN: true, ORBIA_SLACK_CLIENT_ID: true, ORBIA_SLACK_CLIENT_SECRET: true, ORBIA_SLACK_TEAM_ID: false, ORBIA_SECRET: true },
     endpoints: { eventsRequestUrl: 'https://folio.example.com/api/integrations/slack/events' },
     domains: ['folio.example.com'],
     linkedUsers: 1,
   },
   teams: {
     configured: false,
-    env: { FOLIO_TEAMS_APP_ID: false, FOLIO_TEAMS_TENANT_ID: false, FOLIO_TEAMS_APP_PASSWORD: false, FOLIO_SECRET: true },
+    env: { ORBIA_TEAMS_APP_ID: false, ORBIA_TEAMS_TENANT_ID: false, ORBIA_TEAMS_APP_PASSWORD: false, ORBIA_SECRET: true },
     endpoints: { messagingEndpoint: 'https://folio.example.com/api/integrations/teams/messages' },
     domains: ['folio.example.com'],
     linkedUsers: 0,
@@ -82,14 +82,14 @@ describe('ChatIntegrationsAdmin', () => {
     expect(await screen.findByRole('heading', { name: 'Slack' })).toBeTruthy();
     expect(screen.getByText('Configured')).toBeTruthy();
     expect(screen.getByText('Not configured')).toBeTruthy();
-    expect(screen.getByText('FOLIO_SLACK_SIGNING_SECRET')).toBeTruthy();
+    expect(screen.getByText('ORBIA_SLACK_SIGNING_SECRET')).toBeTruthy();
     expect(screen.getByText('https://folio.example.com/api/integrations/slack/events')).toBeTruthy();
     expect(screen.getByText('Event Subscriptions: Request URL')).toBeTruthy();
     expect(screen.getByText('1 person connected')).toBeTruthy();
     expect(screen.getByText('Download Slack app manifest').closest('a')?.getAttribute('href')).toBe('/api/admin/integrations/chat/slack-manifest.yaml');
     // no app id: no Teams package to download yet
     expect(screen.queryByText('Download Teams app package')).toBeNull();
-    expect(screen.getByText('Set FOLIO_TEAMS_APP_ID to download the Teams app package.')).toBeTruthy();
+    expect(screen.getByText('Set ORBIA_TEAMS_APP_ID to download the Teams app package.')).toBeTruthy();
   });
 
   it('lists connected people and disconnects one after confirming', async () => {

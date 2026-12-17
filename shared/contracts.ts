@@ -3076,7 +3076,7 @@ export type AssistantRunEvent =
   | { type: 'ping' };
 
 // Approval of destructive tools (hardened runs in Agent mode: models without a safety harness of their own).
-// Before a delete tool (folio_table_delete, folio_table_delete_column, folio_table_delete_view, ...) runs, the run emits
+// Before a delete tool (orbia_table_delete, orbia_table_delete_column, orbia_table_delete_view, ...) runs, the run emits
 // `approval_requested` and waits. The client shows the request and answers with
 // POST /api/assistant/runs/:runId/approvals/:approvalId  { decision: 'allow' | 'deny' }  (the run's owner only).
 // Undecided requests count as denied at `expiresAt` (10 min) and when the run is stopped; each request ends with
@@ -3088,7 +3088,7 @@ export type AssistantApprovalEvent =
   | {
       type: 'approval_requested';
       approvalId: string;
-      /** The tool the model wants to run, e.g. `folio_table_delete`. */
+      /** The tool the model wants to run, e.g. `orbia_table_delete`. */
       tool: string;
       /** The tool arguments as JSON text, secrets masked, at most 2000 characters; when an argument is a list, a first line like `rowIds: 3412 items` says how long it is. */
       argsPreview: string;

@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv } from './env.js';
 /**
  * Public sites, SEO (14.10.2026): robots.txt, sitemaps, the per-page <head>
  * (publicSiteMeta.ts → pageMeta.renderIndexHtml), the site stylesheet and
@@ -57,7 +58,7 @@ async function buildApp(): Promise<FastifyInstance> {
 }
 
 describe('public sites — SEO (real PG)', () => {
-  const savedEnv = { url: process.env.PUBLIC_URL, sites: process.env.PUBLIC_SITES_DOMAIN, demo: process.env.FOLIO_DEMO_MODE };
+  const savedEnv = { url: process.env.PUBLIC_URL, sites: process.env.PUBLIC_SITES_DOMAIN, demo: orbiaEnv('DEMO_MODE') };
   let teardownSchema: () => Promise<void>;
   let app: FastifyInstance;
   let admin: User;
@@ -88,7 +89,7 @@ describe('public sites — SEO (real PG)', () => {
   beforeAll(async () => {
     process.env.PUBLIC_URL = ORIGIN;
     process.env.PUBLIC_SITES_DOMAIN = 'sites.example.com';
-    delete process.env.FOLIO_DEMO_MODE;
+    deleteOrbiaEnv('DEMO_MODE');
     teardownSchema = await setUpTestSchema();
     const stamp = Date.now();
     admin = await authStore.createUser({ email: `seo-admin-${stamp}@example.com`, name: 'SEO Admin', passwordHash: 'x', isAdmin: true });
@@ -242,7 +243,7 @@ describe('public sites — SEO (real PG)', () => {
   });
 
   it('the public demo never lets a site be indexed: noindex, Disallow, no sitemap, indexing false', async () => {
-    process.env.FOLIO_DEMO_MODE = '1';
+    setOrbiaEnv('DEMO_MODE', '1');
     try {
       expect((await get('/robots.txt', SITE_HOST)).body).toBe('User-agent: *\nDisallow: /\n');
       const main = (await get('/robots.txt')).body;
@@ -254,7 +255,7 @@ describe('public sites — SEO (real PG)', () => {
       expect((await get(`/api/public/spaces/${acme}`)).json<PublicSiteInfo>().indexing).toBe(false);
       expect((await head(SITE_HOST, `/p/${guide.id}`)).html).toContain('<meta name="robots" content="noindex" />');
     } finally {
-      delete process.env.FOLIO_DEMO_MODE;
+      deleteOrbiaEnv('DEMO_MODE');
     }
   });
 });

@@ -3,7 +3,7 @@
  * `status` column with the normative status preset (spec §3) and a `select`
  * column with an empty-but-present options list (TablePage.tsx's add column,
  * the column editor, the form editor's "+ Add field"). The MCP tools that add
- * columns (create_form, update_form, folio_table_create, folio_table_add_column)
+ * columns (create_form, update_form, orbia_table_create, orbia_table_add_column)
  * apply the same defaults, so a column an agent adds is the column a person
  * would have got.
  */

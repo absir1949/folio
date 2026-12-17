@@ -26,7 +26,7 @@ describe('formatScopes', () => {
 describe('buildMcpSnippet', () => {
   it('builds the exact DEV-PLAN command shape with a real token', () => {
     expect(buildMcpSnippet('https://folio.example.com', 'folio_pat_abc123')).toBe(
-      'claude mcp add folio --transport http https://folio.example.com/mcp --header "Authorization: Bearer folio_pat_abc123"',
+      'claude mcp add orbia --transport http https://folio.example.com/mcp --header "Authorization: Bearer folio_pat_abc123"',
     );
   });
 
@@ -45,7 +45,7 @@ describe('buildMcpJson (round 9: Cursor/"Other" preset)', () => {
   it('builds the exact ~/.cursor/mcp.json shape with a real token', () => {
     const json = buildMcpJson('https://folio.example.com', 'folio_pat_abc123');
     expect(JSON.parse(json)).toEqual({
-      mcpServers: { folio: { url: 'https://folio.example.com/mcp', headers: { Authorization: 'Bearer folio_pat_abc123' } } },
+      mcpServers: { orbia: { url: 'https://folio.example.com/mcp', headers: { Authorization: 'Bearer folio_pat_abc123' } } },
     });
   });
 

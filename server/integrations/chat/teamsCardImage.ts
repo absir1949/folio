@@ -4,20 +4,21 @@ import { SignJWT, jwtVerify } from 'jose';
 import type { User } from '../../../shared/contracts.js';
 import { effectivePageRole } from '../../auth/session.js';
 import { findUserById } from '../../auth/store.js';
-import { loadEnv } from '../../env.js';
+import { loadEnv, orbiaEnv } from '../../env.js';
 import { readRepositoryCover } from '../../fileAccess.js';
 import { renderLinkPreviewImage } from '../../linkPreviewImage.js';
 import { issuerFor } from '../../oauth/routes.js';
 import { getEntry, type PageIndexEntry } from '../../storage.js';
 import { isRestricted } from './card.js';
 
+
 const IMAGE_ROUTE = '/a/teams-card';
 const IMAGE_AUDIENCE = 'folio-teams-card-image';
 
 function signingKey(): Buffer {
   loadEnv();
-  const secret = process.env.FOLIO_SECRET;
-  if (!secret) throw new Error('FOLIO_SECRET is not set');
+  const secret = orbiaEnv('SECRET');
+  if (!secret) throw new Error('ORBIA_SECRET is not set');
   return createHash('sha256').update(`${IMAGE_AUDIENCE}:${secret}`).digest();
 }
 

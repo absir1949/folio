@@ -19,7 +19,7 @@
     "showSource": "ソースを表示",
     "replace": "置き換え…"
   },
-  "partial": "一部のみ動作します：{{what}}はFolioでは利用できません。",
+  "partial": "一部のみ動作します：{{what}}はOrbiaでは利用できません。",
   "capability": {
     "claude": "Claudeの呼び出し",
     "network": "ネットワークリクエスト",
@@ -61,7 +61,7 @@
       "label": "HTML",
       "placeholder": "<!doctype html>…"
     },
-    "mcpHint": "Folio MCPを接続したClaudeまたはCursorで「このアーティファクトをFolioに公開して」と伝えてください。",
+    "mcpHint": "Orbia MCPを接続したClaudeまたはCursorで「このアーティファクトをOrbiaに公開して」と伝えてください。",
     "create": "インポート",
     "creating": "インポート中…",
     "replace": "置き換え",
@@ -71,11 +71,11 @@
     "replaced": "アーティファクトを置き換えました",
     "nothingToImport": "先にリンク、ファイル、またはHTMLを追加してください。",
     "useMcp": {
-      "title": "Folioはclaude.aiやCursorのページをダウンロードしません",
+      "title": "Orbiaはclaude.aiやCursorのページをダウンロードしません",
       "body": "Anthropicの利用規約により、共有されたアーティファクトのコピーは認められていません。取り込み方法は2つあります。",
       "optionEmbed": "Claudeでアーティファクトを開き、共有 → 埋め込みコードを取得を選んで、コードをリンクタブに貼り付けます。",
-      "optionMcp": "Folio MCPを接続したClaudeまたはCursorで、次のように依頼します：",
-      "prompt": "このアーティファクトをFolioに公開して",
+      "optionMcp": "Orbia MCPを接続したClaudeまたはCursorで、次のように依頼します：",
+      "prompt": "このアーティファクトをOrbiaに公開して",
       "copy": "依頼文をコピー",
       "copied": "コピーしました"
     },

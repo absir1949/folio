@@ -19,8 +19,8 @@ Auth: personal access token.
 2. Put the address and the token in environment variables **before** you start Cursor, and start Cursor from that shell, for example `cursor .` in the project folder. A Cursor launched from the dock or the Start menu may not see variables from your shell.
 
    ```bash
-   export FOLIO_URL=https://your-folio.example.com
-   export FOLIO_TOKEN=folio_pat_...
+   export ORBIA_URL=https://your-folio.example.com
+   export ORBIA_TOKEN=orbia_pat_...
    ```
 
 3. Copy `.cursor/mcp.json` and `.cursor/rules/folio-wiki.mdc` into your project. Cursor fills in `${env:NAME}` at run time.
@@ -36,13 +36,13 @@ Cursor installs an MCP server from a deeplink: `cursor://anysphere.cursor-deepli
 ```bash
 node -e '
 const url = process.argv[1].replace(/\/$/, "") + "/mcp";
-const config = { url, headers: { Authorization: "Bearer ${env:FOLIO_TOKEN}" } };
+const config = { url, headers: { Authorization: "Bearer ${env:ORBIA_TOKEN}" } };
 console.log("cursor://anysphere.cursor-deeplink/mcp/install?name=folio&config=" +
   encodeURIComponent(Buffer.from(JSON.stringify(config)).toString("base64")));
 ' https://your-folio.example.com
 ```
 
-Open the printed link (or put it behind a button in your team docs). Cursor shows the server for you to confirm, and you still need `FOLIO_TOKEN` in the environment. Whether the link keeps `${env:...}` untouched until run time is not documented by Cursor. If it misbehaves, copy `.cursor/mcp.json` by hand.
+Open the printed link (or put it behind a button in your team docs). Cursor shows the server for you to confirm, and you still need `ORBIA_TOKEN` in the environment. Whether the link keeps `${env:...}` untouched until run time is not documented by Cursor. If it misbehaves, copy `.cursor/mcp.json` by hand.
 
 ## Try it on the public demo
 

@@ -42,7 +42,7 @@
   "chat.denied": "接続はキャンセルされました。",
   "chat.failed": "接続中に問題が発生しました。チャットアプリからやり直してください。",
   "chat.teamsPasteAgain": "OrbiaをTeamsに接続するには、TeamsのメッセージにOrbiaのリンクを貼り付け、プレビューの「Orbiaに接続」を選択してください。",
-  "chat.teamsNoSecret": "このOrbiaインスタンスでは、Teamsとの連携が完了していません。管理者はFOLIO_TEAMS_APP_PASSWORD（Microsoft EntraのTeamsアプリ登録のクライアントシークレット）を設定する必要があります。",
+  "chat.teamsNoSecret": "このOrbiaインスタンスでは、Teamsとの連携が完了していません。管理者はORBIA_TEAMS_APP_PASSWORD（Microsoft EntraのTeamsアプリ登録のクライアントシークレット）を設定する必要があります。",
   "chat.teamsLinking": "Teamsユーザー{name}をあなたのOrbiaアカウントに連携します。ご自身でない場合は、このタブを閉じてください。",
   "chat.teamsContinue": "Orbiaに進む",
   "chat.teamsWrongUser": "このリンクの対象のTeamsユーザーとは別の人としてMicrosoftにサインインしています。ご自身のTeamsからリンクを開いてください。",

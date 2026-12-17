@@ -1,7 +1,7 @@
 /**
  * Round 26 (DATA TABLES) — filter / sort / search engine, spec §3 and §5
  * (docs/spec-tables.md). Pure, no IO. This is the ONE implementation the
- * server imports for `GET /rows` and MCP's `folio_table_query`, and later
+ * server imports for `GET /rows` and MCP's `orbia_table_query`, and later
  * the client for its local "quick filter" — the spec is explicit that a
  * second implementation on either side is a guaranteed drift bug, so
  * nothing here may depend on fs/db/React.

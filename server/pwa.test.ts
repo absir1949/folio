@@ -3,6 +3,7 @@ import Fastify from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PWA_KILL_WORKER, pwaEnabled, registerPwaKillSwitch } from './pwa.js';
 import { renderIndexHtml } from './pageMeta.js';
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv } from './env.js';
 
 const BUILT_INDEX = `<!doctype html>
 <html lang="en">
@@ -17,23 +18,23 @@ const BUILT_INDEX = `<!doctype html>
 `;
 
 afterEach(() => {
-  delete process.env.FOLIO_PWA;
-  delete process.env.FOLIO_SESSION_TTL_DAYS;
+  deleteOrbiaEnv('PWA');
+  deleteOrbiaEnv('SESSION_TTL_DAYS');
 });
 
 describe('FOLIO_PWA', () => {
   it('is on unless set to off', () => {
     expect(pwaEnabled()).toBe(true);
-    process.env.FOLIO_PWA = '1';
+    setOrbiaEnv('PWA', '1');
     expect(pwaEnabled()).toBe(true);
     for (const value of ['off', 'OFF', ' off ', '0', 'false']) {
-      process.env.FOLIO_PWA = value;
+      setOrbiaEnv('PWA', value);
       expect(pwaEnabled(), value).toBe(false);
     }
   });
 
   it('answers /sw.js with the replacement worker, never cached, when off', async () => {
-    process.env.FOLIO_PWA = 'off';
+    setOrbiaEnv('PWA', 'off');
     const app = Fastify();
     registerPwaKillSwitch(app);
     const response = await app.inject({ url: '/sw.js' });
@@ -78,7 +79,7 @@ describe('FOLIO_PWA', () => {
 
 describe('index.html and the switch', () => {
   it('keeps the manifest and tells the client the session lifetime when on', () => {
-    process.env.FOLIO_SESSION_TTL_DAYS = '7';
+    setOrbiaEnv('SESSION_TTL_DAYS', '7');
     const html = renderIndexHtml(BUILT_INDEX, 'https://wiki.example', '/');
     expect(html).toContain('rel="manifest"');
     expect(html).toContain('<meta name="folio-session-ttl-days" content="7" />');
@@ -86,7 +87,7 @@ describe('index.html and the switch', () => {
   });
 
   it('drops the manifest and icon and flags the client when off', () => {
-    process.env.FOLIO_PWA = 'off';
+    setOrbiaEnv('PWA', 'off');
     const html = renderIndexHtml(BUILT_INDEX, 'https://wiki.example', '/');
     expect(html).not.toContain('rel="manifest"');
     expect(html).not.toContain('apple-touch-icon');

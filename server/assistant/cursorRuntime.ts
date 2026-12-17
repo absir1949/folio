@@ -226,7 +226,7 @@ export function warmCursorConversation(input: Pick<RunAssistantInput, 'apiKey' |
     const agent = await resumeOrCreateAgent(
       sdk,
       input.conversation.cursorAgentId,
-      buildAgentOptions({ apiKey: input.apiKey, model: cursorModelFor(input), name: input.conversation.title ?? 'Folio AI', cwd: workspace.root }),
+      buildAgentOptions({ apiKey: input.apiKey, model: cursorModelFor(input), name: input.conversation.title ?? 'Orbia AI', cwd: workspace.root }),
     );
     await agent.reload().catch(() => undefined);
     return { agent, close: () => withCap(Promise.resolve().then(() => agent.close()), 5_000) } satisfies CursorWarmResource;
@@ -276,7 +276,7 @@ export async function runCursorAssistant(input: RunAssistantInput): Promise<stri
       const agentOptions = buildAgentOptions({
         apiKey: input.apiKey,
         model: cursorModelFor(input),
-        name: input.conversation.title ?? 'Folio AI',
+        name: input.conversation.title ?? 'Orbia AI',
         cwd: workspace.root,
         customTools: toolsHandle.tools,
       });

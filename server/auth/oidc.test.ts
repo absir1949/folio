@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv } from '../env.js';
 /**
  * Single sign-on (OpenID Connect) end to end, without a real identity provider:
  * a mock OP (discovery document, JWKS, token endpoint) answers every request
@@ -104,7 +105,7 @@ describe('single sign-on through OpenID Connect (mock provider, real PG)', () =>
 
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
-    process.env.FOLIO_SECRET = 'oidc-test-secret';
+    setOrbiaEnv('SECRET', 'oidc-test-secret');
     await makeOp(ISSUER);
     await makeOp(GOOGLE);
     foreignKey = (await generateKeyPair('RS256')).privateKey;

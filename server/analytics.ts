@@ -1,3 +1,4 @@
+import { orbiaEnv } from './env.js';
 /**
  * Optional product analytics (PostHog). OFF by default: an ordinary instance never contacts anybody,
  * and the public documentation promises exactly that. It is switched on by the operator with
@@ -26,9 +27,9 @@ const MAX_VISITORS = 5000;
 
 /** The configuration, or undefined when analytics is not switched on. */
 export function analyticsConfig(): AnalyticsConfig | undefined {
-  const key = (process.env.FOLIO_POSTHOG_KEY ?? '').trim();
+  const key = (orbiaEnv('POSTHOG_KEY') ?? '').trim();
   if (!key) return undefined;
-  const rawHost = (process.env.FOLIO_POSTHOG_HOST ?? '').trim() || DEFAULT_HOST;
+  const rawHost = (orbiaEnv('POSTHOG_HOST') ?? '').trim() || DEFAULT_HOST;
   let host: URL;
   try {
     host = new URL(rawHost);

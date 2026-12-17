@@ -92,7 +92,7 @@ export async function getDecryptedProviderSecret(provider: AssistantCredentialPr
   return row ? decryptSecret(row.secret_enc) : null;
 }
 
-/** Throws if FOLIO_SECRET is not set: callers check hasSecretConfigured() first for a clean 409. */
+/** Throws if ORBIA_SECRET is not set: callers check hasSecretConfigured() first for a clean 409. */
 export async function saveProviderCredential(
   provider: AssistantCredentialProviderId,
   target: ProviderCredentialTarget,
@@ -185,7 +185,7 @@ export async function checkEndpointOrThrow(baseUrl: string, scope: EndpointScope
  */
 export async function verifyProviderKeyBody(provider: ShareableProviderId, body: unknown, target: ProviderCredentialTarget): Promise<VerifiedProviderKey> {
   const scope = endpointScopeOf(target);
-  if (!hasSecretConfigured()) throw conflict('FOLIO_SECRET is not configured on this server — API keys cannot be stored securely.');
+  if (!hasSecretConfigured()) throw conflict('ORBIA_SECRET is not configured on this server — API keys cannot be stored securely.');
   const input = parseBody(saveAssistantProviderKeyBodySchema, body);
   if (provider !== 'openai') {
     if (!input.apiKey) throw badRequest('apiKey is required');

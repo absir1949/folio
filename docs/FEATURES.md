@@ -445,7 +445,7 @@ Anyone using the same browser profile or installed app while offline can read
 its saved copies. Remove a copy from the document menu or sign out to clear
 them all. Switching accounts clears the previous account’s copies. Permission
 changes on the server can reach the device when it reconnects. A copy the
-server has not confirmed within the sign-in lifetime (`FOLIO_SESSION_TTL_DAYS`)
+server has not confirmed within the sign-in lifetime (`ORBIA_SESSION_TTL_DAYS`)
 is deleted from the device, so an expired session does not leave readable
 copies behind. Each browser
 profile and any isolated home-screen app keep their own copies. Clearing site
@@ -606,7 +606,7 @@ Data tables, forms, file uploads and templates need a connection.
   activity) in Settings and can sign out their other devices. An instance
   administrator sees any person's sessions in the edit-user dialog and can end
   one or all of them; the audit log records `session.revoke` and
-  `session.revoke_all`. The session lifetime is `FOLIO_SESSION_TTL_DAYS`
+  `session.revoke_all`. The session lifetime is `ORBIA_SESSION_TTL_DAYS`
   (default 30, counted from sign-in, not extended while you work).
 - **Audit log** (`/admin/audit`, instance administrators; "Audit log" in the
   account menu): a table of events filtered by actor, action prefix, target and
@@ -1032,7 +1032,7 @@ AI key"); an instance administrator sets the instance key (the "Shared key"
 tab of Assistant analytics) and can turn personal keys off so that everyone
 uses the shared one: a stored personal key is then ignored and the form for
 adding one is hidden. The assistant settings show
-whose key is in use. Shared keys are encrypted with `FOLIO_SECRET`, never
+whose key is in use. Shared keys are encrypted with `ORBIA_SECRET`, never
 returned by the API (only the key's name, the account and who set it
 and when) and every change is written to the audit log. The public demo
 cannot change them.
@@ -1059,7 +1059,7 @@ work continues; come back and read on from where it stopped.
 
 ## 12. Integration for external tools (MCP)
 
-The `/mcp` endpoint with a personal access token (`folio_pat_…`), scopes
+The `/mcp` endpoint with a personal access token (`orbia_pat_…`), scopes
 `read` and `write`. 52 tools: listing spaces and trees, reading a page,
 search (plus `search` and `fetch` for ChatGPT deep research), creating and updating pages, resolving a Folio link, backlinks
 with context, a page's metadata (outline, tags, properties, links), a space's
@@ -1084,7 +1084,7 @@ setup and every connection in Administration → Chat integrations. Setup:
 ## 13. Import, export and the rest
 
 **Privacy of the installation.** Folio sends no telemetry. An optional hook for
-a PostHog project of your own (`FOLIO_POSTHOG_KEY`) exists for people running
+a PostHog project of your own (`ORBIA_POSTHOG_KEY`) exists for people running
 a public demo; with no key set, no analytics library is loaded and no
 connection is opened. Likewise opt-in: error reporting to a Sentry project of
 your own (`SENTRY_DSN`) with a "Report a problem" item in the user menu, the board help dialog's
@@ -1093,7 +1093,7 @@ recent actions with all text masked (`SENTRY_REPLAY=0` turns recording off); it
 never sends page content, and with no DSN set nothing is loaded or contacted
 (see [INSTALL.md](INSTALL.md#optional-error-reporting-off-by-default)). **Link previews:** the front page carries Open Graph and
 Twitter card tags (title, description, 1200x630 picture), neutral by default
-and set with `FOLIO_OG_TITLE`, `FOLIO_OG_DESCRIPTION` and `FOLIO_OG_IMAGE`.
+and set with `ORBIA_OG_TITLE`, `ORBIA_OG_DESCRIPTION` and `ORBIA_OG_IMAGE`.
 See [INSTALL](INSTALL.md).
 
 - **Import from Confluence**: a page or a tree, converting panels into

@@ -23,10 +23,10 @@ first deploy, enable HTTPS on the domain (see [Using the template](#using-the-te
    ```bash
    PUBLIC_URL=https://wiki.example.com
    POSTGRES_PASSWORD=<run: openssl rand -hex 24>
-   FOLIO_SECRET=<run: openssl rand -hex 32>
+   ORBIA_SECRET=<run: openssl rand -hex 32>
    ```
 
-   `PUBLIC_URL` is the address people open; `FOLIO_SECRET` encrypts saved Git
+   `PUBLIC_URL` is the address people open; `ORBIA_SECRET` encrypts saved Git
    tokens and AI keys and must never change afterwards. Google and Cursor
    settings are optional: add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
    `GOOGLE_ALLOWED_DOMAINS`, `CURSOR_API_KEY` if you use them.
@@ -76,7 +76,7 @@ Compose file, use the commands below.
 On the server, with the container names from `docker ps | grep folio`:
 
 ```bash
-docker exec <postgres-container> pg_dump -U folio folio > folio-db.sql
+docker exec <postgres-container> pg_dump -U orbia orbia > orbia-db.sql
 docker exec <folio-container> tar czf - -C /app/data . > folio-data.tgz
 ```
 

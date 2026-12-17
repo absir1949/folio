@@ -19,7 +19,7 @@
     "showSource": "Mostrar código-fonte",
     "replace": "Substituir…"
   },
-  "partial": "Funciona parcialmente: {{what}} não estão disponíveis no Folio.",
+  "partial": "Funciona parcialmente: {{what}} não estão disponíveis no Orbia.",
   "capability": {
     "claude": "chamadas ao Claude",
     "network": "requisições de rede",
@@ -61,7 +61,7 @@
       "label": "HTML",
       "placeholder": "<!doctype html>…"
     },
-    "mcpHint": "No Claude ou no Cursor com o MCP do Folio conectado, diga “publique este artefato no Folio”.",
+    "mcpHint": "No Claude ou no Cursor com o MCP do Orbia conectado, diga “publique este artefato no Orbia”.",
     "create": "Importar",
     "creating": "Importando…",
     "replace": "Substituir",
@@ -71,11 +71,11 @@
     "replaced": "Artefato substituído",
     "nothingToImport": "Adicione primeiro um link, um arquivo ou um HTML.",
     "useMcp": {
-      "title": "O Folio não baixa páginas do claude.ai nem do Cursor",
+      "title": "O Orbia não baixa páginas do claude.ai nem do Cursor",
       "body": "Os termos da Anthropic não permitem copiar artefatos compartilhados. Há duas formas de trazê-lo:",
       "optionEmbed": "No Claude, abra o artefato, escolha Compartilhar → Obter código de incorporação e cole o código na guia Link.",
-      "optionMcp": "No Claude ou no Cursor com o MCP do Folio conectado, peça:",
-      "prompt": "Publique este artefato no Folio",
+      "optionMcp": "No Claude ou no Cursor com o MCP do Orbia conectado, peça:",
+      "prompt": "Publique este artefato no Orbia",
       "copy": "Copiar o pedido",
       "copied": "Copiado"
     },

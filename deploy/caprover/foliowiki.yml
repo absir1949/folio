@@ -5,11 +5,11 @@ services:
         environment:
             NODE_ENV: production
             PORT: 4870
-            DATABASE_URL: postgresql://folio:$$cap_db_password@srv-captain--$$cap_appname-db:5432/folio
+            DATABASE_URL: postgresql://orbia:$$cap_db_password@srv-captain--$$cap_appname-db:5432/orbia
             REDIS_URL: redis://srv-captain--$$cap_appname-redis:6379
             PUBLIC_URL: http://$$cap_appname.$$cap_root_domain
             ASSET_BACKEND: local
-            FOLIO_SECRET: $$cap_folio_secret
+            ORBIA_SECRET: $$cap_folio_secret
             GOOGLE_CLIENT_ID: $$cap_google_client_id
             GOOGLE_CLIENT_SECRET: $$cap_google_client_secret
             GOOGLE_ALLOWED_DOMAINS: $$cap_google_allowed_domains
@@ -27,9 +27,9 @@ services:
     $$cap_appname-db:
         image: postgres:17-alpine
         environment:
-            POSTGRES_USER: folio
+            POSTGRES_USER: orbia
             POSTGRES_PASSWORD: $$cap_db_password
-            POSTGRES_DB: folio
+            POSTGRES_DB: orbia
         volumes:
             - $$cap_appname-db-data:/var/lib/postgresql/data
         caproverExtra:

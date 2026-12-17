@@ -164,7 +164,7 @@ async function assertKeepsSpaceAdmins(client: PoolClient, groupId: string): Prom
   for (const space of await groupStore.adminSpacesOfGroup(client, groupId)) {
     if ((await groupStore.countSpaceAdminsOn(client, space)) === 0) {
       throw scimConflict(
-        `this change would leave the space "${space}" without an admin: the group holds its admin role. Give the space another admin in Folio first.`,
+        `this change would leave the space "${space}" without an admin: the group holds its admin role. Give the space another admin in Orbia first.`,
         'mutability',
       );
     }

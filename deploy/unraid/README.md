@@ -13,8 +13,8 @@ and about 2 GB of free RAM for the whole stack.
 
 In the **Apps** tab install:
 
-- **postgresql17** (official `postgres:17` image). Set `POSTGRES_USER=folio`,
-  `POSTGRES_DB=folio` and a `POSTGRES_PASSWORD` of your choice, keep the data
+- **postgresql17** (official `postgres:17` image). Set `POSTGRES_USER=orbia`,
+  `POSTGRES_DB=orbia` and a `POSTGRES_PASSWORD` of your choice, keep the data
   path under `/mnt/user/appdata/`, and start it.
 - **Redis** (official `redis` image) or **Valkey**. Folio keeps only transient
   data there (presence, rate limits); the defaults are fine.
@@ -36,10 +36,10 @@ Until the template is listed in Community Applications, add it by URL:
 
    | Field | Value |
    |---|---|
-   | `DATABASE_URL` | `postgresql://folio:PASSWORD@192.168.1.10:5432/folio` (your Unraid IP and the password from step 1; URL-encode special characters) |
+   | `DATABASE_URL` | `postgresql://orbia:PASSWORD@192.168.1.10:5432/orbia` (your Unraid IP and the password from step 1; URL-encode special characters) |
    | `REDIS_URL` | `redis://192.168.1.10:6379` |
    | `PUBLIC_URL` | `http://192.168.1.10:4870`, the exact address you will open in the browser |
-   | `FOLIO_SECRET` | output of `openssl rand -hex 32` in the Unraid terminal |
+   | `ORBIA_SECRET` | output of `openssl rand -hex 32` in the Unraid terminal |
 
 4. **Apply**, then open the WebUI. The first account you create is the
    administrator.
@@ -51,7 +51,7 @@ exactly what is in your address bar, including the port. Behind a reverse proxy
 with TLS, set the `https://` address instead. Invite and share links are built
 from this value too.
 
-`FOLIO_SECRET` encrypts saved Git tokens and AI keys. Generate it once and
+`ORBIA_SECRET` encrypts saved Git tokens and AI keys. Generate it once and
 never change it.
 
 Optional (Advanced View): `CURSOR_API_KEY` for the built-in AI assistant,
@@ -75,7 +75,7 @@ Two things hold your data: the Folio appdata folder and the PostgreSQL
 database. Back up both (for example with the Appdata Backup plugin plus a dump):
 
 ```bash
-docker exec <postgres-container> pg_dump -U folio folio > /mnt/user/backups/folio-db.sql
+docker exec <postgres-container> pg_dump -U orbia orbia > /mnt/user/backups/orbia-db.sql
 tar czf /mnt/user/backups/folio-data.tgz -C /mnt/user/appdata/foliowiki .
 ```
 
@@ -88,7 +88,7 @@ If you use a Compose plugin on Unraid (for example **Compose Manager Plus** from
 the Apps tab), [`docker-compose.yml`](docker-compose.yml) runs Folio, PostgreSQL
 and Redis as one stack, with data under `/mnt/user/appdata/foliowiki/`. Create a
 stack, paste the file and set `UNRAID_IP`, `POSTGRES_PASSWORD` and
-`FOLIO_SECRET` in the stack's environment (see the comment at the top of the
+`ORBIA_SECRET` in the stack's environment (see the comment at the top of the
 file). This route does not use the container template or Community
 Applications.
 

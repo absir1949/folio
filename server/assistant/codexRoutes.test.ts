@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv, restoreOrbiaEnv } from '../env.js';
 /**
  * The Codex login routes and the write-back rule, on real PostgreSQL (per-file schema), the real routes via
  * Fastify inject and the real encryption. The CLI side (codexLogin.ts) is mocked: its own behaviour is
@@ -27,10 +28,10 @@ vi.mock('./codexLogin.js', async (importOriginal) => {
 
 const { loadEnv } = await import('../env.js');
 loadEnv();
-process.env.FOLIO_CODEX_ENABLED = '1';
-process.env.FOLIO_MINIMAX_ENABLED = '1';
-const realFolioSecret = process.env.FOLIO_SECRET;
-process.env.FOLIO_SECRET = 'codex-routes-test-secret';
+setOrbiaEnv('CODEX_ENABLED', '1');
+setOrbiaEnv('MINIMAX_ENABLED', '1');
+const realFolioSecret = orbiaEnv('SECRET');
+setOrbiaEnv('SECRET', 'codex-routes-test-secret');
 
 const { setUpTestSchema } = await import('../db/testSchema.js');
 const { query } = await import('../db/pool.js');
@@ -74,8 +75,8 @@ describe('Codex login routes (real PG, fastify inject)', () => {
   afterAll(async () => {
     await app?.close();
     await teardownSchema();
-    if (realFolioSecret === undefined) delete process.env.FOLIO_SECRET;
-    else process.env.FOLIO_SECRET = realFolioSecret;
+    if (realFolioSecret === undefined) deleteOrbiaEnv('SECRET');
+    else setOrbiaEnv('SECRET', realFolioSecret);
   });
 
   beforeEach(() => {
@@ -85,11 +86,11 @@ describe('Codex login routes (real PG, fastify inject)', () => {
   });
 
   it('refuses without FOLIO_SECRET (409) and when personal sign-ins are off (403), and starts nothing', async () => {
-    delete process.env.FOLIO_SECRET;
+    deleteOrbiaEnv('SECRET');
     try {
       expect((await req('POST', login)).statusCode).toBe(409);
     } finally {
-      process.env.FOLIO_SECRET = 'codex-routes-test-secret';
+      setOrbiaEnv('SECRET', 'codex-routes-test-secret');
     }
     await sharedKeys.setPersonalKeysAllowed(false, owner.id);
     try {
@@ -162,9 +163,9 @@ describe('Codex login routes (real PG, fastify inject)', () => {
 
     it('hides both providers, rejects their models and answers 404 on every route, with a credential row present', async () => {
       await codexSaveForTest();
-      const flags = { codex: process.env.FOLIO_CODEX_ENABLED, minimax: process.env.FOLIO_MINIMAX_ENABLED };
-      delete process.env.FOLIO_CODEX_ENABLED;
-      process.env.FOLIO_MINIMAX_ENABLED = '0';
+      const flags = { codex: orbiaEnv('CODEX_ENABLED'), minimax: orbiaEnv('MINIMAX_ENABLED') };
+      deleteOrbiaEnv('CODEX_ENABLED');
+      setOrbiaEnv('MINIMAX_ENABLED', '0');
       try {
         const settings = (await req('GET', '/api/assistant/settings')).json() as AssistantSettings;
         expect(settings.providers.map((provider) => provider.id)).toEqual(['cursor', 'anthropic', 'openai']);
@@ -189,8 +190,8 @@ describe('Codex login routes (real PG, fastify inject)', () => {
         expect(loginMock.start).not.toHaveBeenCalled();
         expect(loginMock.check).not.toHaveBeenCalled();
       } finally {
-        process.env.FOLIO_CODEX_ENABLED = flags.codex;
-        process.env.FOLIO_MINIMAX_ENABLED = flags.minimax;
+        restoreOrbiaEnv('CODEX_ENABLED', flags.codex);
+        restoreOrbiaEnv('MINIMAX_ENABLED', flags.minimax);
       }
     });
 

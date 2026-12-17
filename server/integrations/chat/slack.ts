@@ -121,7 +121,7 @@ export function connectUrl(base: string): string {
 
 export function authPromptBlocks(base: string): Block[] {
   return [
-    { type: 'section', text: { type: 'mrkdwn', text: 'Connect your Folio account to see previews of Folio links you share. Previews show only what you can open in Folio.' } },
+    { type: 'section', text: { type: 'mrkdwn', text: 'Connect your Orbia account to see previews of Orbia links you share. Previews show only what you can open in Orbia.' } },
     { type: 'actions', elements: [{ type: 'button', action_id: 'folio_connect', style: 'primary', text: plain(CONNECT_FOLIO, 75), url: connectUrl(base) }] },
   ];
 }

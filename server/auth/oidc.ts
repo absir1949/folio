@@ -1,3 +1,4 @@
+import { orbiaEnv } from '../env.js';
 /**
  * Single sign-on through OpenID Connect (docs/AUTH.md) — the authorization
  * code flow with PKCE, state and nonce, validated by openid-client (panva):
@@ -65,7 +66,7 @@ export function __setOidcFetchForTests(fetchImpl: client.CustomFetch | undefined
 function insecureAllowed(issuer: URL): boolean {
   if (issuer.protocol !== 'http:') return false;
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(issuer.hostname) || issuer.hostname.endsWith('.localhost')) return true;
-  return /^(1|true|yes)$/i.test(process.env.FOLIO_OIDC_ALLOW_HTTP ?? '');
+  return /^(1|true|yes)$/i.test(orbiaEnv('OIDC_ALLOW_HTTP') ?? '');
 }
 
 export async function clientConfigFor(provider: AuthProvider): Promise<client.Configuration> {
@@ -200,7 +201,7 @@ async function startHandler(request: FastifyRequest, reply: FastifyReply, slug: 
   const testMode = q.test === '1';
   let adminId: string | undefined;
   if (testMode) {
-    const user = await session.userForToken(request.cookies?.[session.SESSION_COOKIE_NAME]);
+    const user = await session.userForToken(session.sessionCookieToken(request.cookies));
     if (!user?.isAdmin) return reply.status(403).send({ error: 'requires instance admin' });
     adminId = user.id;
   }
@@ -260,7 +261,7 @@ async function callbackHandler(request: FastifyRequest, reply: FastifyReply, slu
   const provider = await providers.getProviderBySlug(slug);
   if (!provider || provider.kind !== 'oidc' || (!provider.enabled && !testMode)) return fail('provider');
   if (testMode) {
-    const admin = await session.userForToken(request.cookies?.[session.SESSION_COOKIE_NAME]);
+    const admin = await session.userForToken(session.sessionCookieToken(request.cookies));
     if (!admin?.isAdmin || admin.id !== flow.adminId) return reply.status(403).send({ error: 'requires instance admin' });
   }
 

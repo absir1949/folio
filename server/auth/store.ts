@@ -514,7 +514,7 @@ function rowToApiTokenInfo(row: ApiTokenRow): ApiTokenInfo {
 /** Generates + stores a new PAT; the raw token is returned ONLY here — the row keeps just its sha256, same as sessions. */
 export async function createApiToken(userId: string, name: string, scopes: ApiTokenScope[]): Promise<CreatedApiToken> {
   if (await isSystemUserId(userId)) throw forbidden('a system account cannot hold API tokens');
-  const raw = `folio_pat_${randomBytes(16).toString('hex')}`;
+  const raw = `orbia_pat_${randomBytes(16).toString('hex')}`;
   const row = await queryOne<ApiTokenRow>(`INSERT INTO api_tokens (user_id, name, token_hash, scopes) VALUES ($1, $2, $3, $4) RETURNING *`, [
     userId,
     name.trim(),

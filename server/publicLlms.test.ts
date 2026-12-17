@@ -1,3 +1,4 @@
+import { orbiaEnv, deleteOrbiaEnv } from './env.js';
 /**
  * Public sites, agent files (03.11.2026): llms.txt, llms-full.txt and the `.md` copy of every page, plus the
  * <link rel="alternate"> in the head and the per-site switch. Real PG, real files, the real route registrations
@@ -53,7 +54,7 @@ async function buildApp(): Promise<FastifyInstance> {
 }
 
 describe('public sites — llms.txt and Markdown copies (real PG)', () => {
-  const savedEnv = { url: process.env.PUBLIC_URL, sites: process.env.PUBLIC_SITES_DOMAIN, demo: process.env.FOLIO_DEMO_MODE };
+  const savedEnv = { url: process.env.PUBLIC_URL, sites: process.env.PUBLIC_SITES_DOMAIN, demo: orbiaEnv('DEMO_MODE') };
   let teardownSchema: () => Promise<void>;
   let app: FastifyInstance;
   let admin: User;
@@ -84,7 +85,7 @@ describe('public sites — llms.txt and Markdown copies (real PG)', () => {
   beforeAll(async () => {
     process.env.PUBLIC_URL = ORIGIN;
     process.env.PUBLIC_SITES_DOMAIN = 'sites.example.com';
-    delete process.env.FOLIO_DEMO_MODE;
+    deleteOrbiaEnv('DEMO_MODE');
     teardownSchema = await setUpTestSchema();
     const stamp = Date.now();
     admin = await authStore.createUser({ email: `llms-admin-${stamp}@example.com`, name: 'Llms Admin', passwordHash: 'x', isAdmin: true });

@@ -1,5 +1,6 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv } from '../env.js';
 // Codex is off by default (providerFlags.ts); these tests are about it switched on. Read at call time.
-process.env.FOLIO_CODEX_ENABLED = '1';
+setOrbiaEnv('CODEX_ENABLED', '1');
 /** The device-code login against a scripted child process: no network, no real CLI. */
 import { EventEmitter } from 'node:events';
 import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
@@ -77,7 +78,7 @@ afterEach(async () => {
 
 describe('startCodexLogin', () => {
   it('returns the URL and code, passes the CLI nothing of the server\'s environment, and keeps one login per user', async () => {
-    process.env.FOLIO_SECRET = 'folio-secret-for-test';
+    setOrbiaEnv('SECRET', 'folio-secret-for-test');
     process.env.DATABASE_URL = 'postgres://secret';
     try {
       const { spawnFn, children, calls } = fakeSpawn((child) => child.stdout.write(BANNER));
@@ -96,7 +97,7 @@ describe('startCodexLogin', () => {
       expect(getCodexLoginState('u1')).toEqual(state);
       expect(getCodexLoginState('u2')).toEqual({ status: 'idle' });
     } finally {
-      delete process.env.FOLIO_SECRET;
+      deleteOrbiaEnv('SECRET');
       delete process.env.DATABASE_URL;
     }
   });
@@ -165,12 +166,12 @@ describe('startCodexLogin', () => {
 describe('Codex switched off', () => {
   it('starts no child process for a login or a check', async () => {
     const spawnFn = vi.fn();
-    delete process.env.FOLIO_CODEX_ENABLED;
+    deleteOrbiaEnv('CODEX_ENABLED');
     try {
       await expect(startCodexLogin('u-off', { binary: '/bin/codex', spawnFn: spawnFn as never, save: vi.fn(), onConnected: vi.fn() })).rejects.toThrow(/not enabled/);
       expect(spawnFn).not.toHaveBeenCalled();
     } finally {
-      process.env.FOLIO_CODEX_ENABLED = '1';
+      setOrbiaEnv('CODEX_ENABLED', '1');
     }
   });
 });

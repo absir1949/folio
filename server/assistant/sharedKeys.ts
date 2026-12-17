@@ -9,7 +9,7 @@
  * plaintext - they return only the Cursor key name, the account email and who
  * set it when - and the decrypted key comes out only of `getDecryptedInstanceKey`
  * / `getDecryptedSpaceKey`, which feed the outbound Cursor SDK call. Encryption
- * is the same AES-256-GCM through FOLIO_SECRET (server/secretCrypto.ts).
+ * is the same AES-256-GCM through ORBIA_SECRET (server/secretCrypto.ts).
  */
 import { saveSharedAssistantKeyBodySchema } from '../../shared/contracts.js';
 import type { SharedAssistantKeyInfo, SharedAssistantKeyScope } from '../../shared/contracts.js';
@@ -51,7 +51,7 @@ function toKeyRow(row: RawKeyInfoRow | undefined): SharedKeyRow {
 }
 
 function requireSecret(): void {
-  if (!hasSecretConfigured()) throw new Error('FOLIO_SECRET is not set - cannot encrypt/decrypt saved Cursor API keys.');
+  if (!hasSecretConfigured()) throw new Error('ORBIA_SECRET is not set - cannot encrypt/decrypt saved Cursor API keys.');
 }
 
 // ---------------------------------------------------------------------------
@@ -78,7 +78,7 @@ export async function getDecryptedInstanceKey(): Promise<{ apiKey: string; apiKe
   return { apiKey: decryptSecret(row.cursor_key_enc), apiKeyName: row.cursor_key_name };
 }
 
-/** Throws if FOLIO_SECRET is not set - callers check hasSecretConfigured() first for a clean 409. */
+/** Throws if ORBIA_SECRET is not set - callers check hasSecretConfigured() first for a clean 409. */
 export async function saveInstanceKey(apiKey: string, keyName: string, email: string | null, actorId: string): Promise<void> {
   requireSecret();
   const enc = encryptSecret(apiKey);
@@ -142,7 +142,7 @@ export async function getDecryptedSpaceKey(space: string): Promise<{ apiKey: str
   return { apiKey: decryptSecret(row.cursor_key_enc), apiKeyName: row.cursor_key_name };
 }
 
-/** Throws if FOLIO_SECRET is not set, or (FK) if the space does not exist - routes check both first. */
+/** Throws if ORBIA_SECRET is not set, or (FK) if the space does not exist - routes check both first. */
 export async function saveSpaceKey(space: string, apiKey: string, keyName: string, email: string | null, actorId: string): Promise<void> {
   requireSecret();
   const enc = encryptSecret(apiKey);
@@ -196,7 +196,7 @@ export async function buildSpaceKeyInfo(space: string): Promise<SharedAssistantK
  * Returns what Cursor reported about the key.
  */
 export async function verifySharedKeyBody(body: unknown): Promise<{ apiKey: string; apiKeyName: string; email: string | null }> {
-  if (!hasSecretConfigured()) throw conflict('FOLIO_SECRET is not configured on this server — Cursor API keys cannot be stored securely.');
+  if (!hasSecretConfigured()) throw conflict('ORBIA_SECRET is not configured on this server — Cursor API keys cannot be stored securely.');
   if (!cursorRuntimeAvailable()) throw new HttpError(503, 'Cursor SDK requires Node.js 22.13 or newer');
   const input = parseBody(saveSharedAssistantKeyBodySchema, body);
   let identity: Awaited<ReturnType<typeof verifyCursorApiKey>>;

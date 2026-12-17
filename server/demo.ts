@@ -1,3 +1,4 @@
+import { orbiaEnv } from './env.js';
 /**
  * Public-demo mode. OFF by default: an ordinary instance (and our production)
  * never serves any of this.
@@ -68,12 +69,12 @@ const demoAccountsSchema = z.array(demoAccountSchema).max(12);
 const TRUTHY = new Set(['1', 'true', 'yes', 'on']);
 
 export function isDemoMode(): boolean {
-  return TRUTHY.has((process.env.FOLIO_DEMO_MODE ?? '').trim().toLowerCase());
+  return TRUTHY.has((orbiaEnv('DEMO_MODE') ?? '').trim().toLowerCase());
 }
 
 /** FOLIO_DEMO_RESET_HOURS as a positive number, or null when unset/invalid. */
 export function demoResetHours(): number | null {
-  const raw = (process.env.FOLIO_DEMO_RESET_HOURS ?? '').trim();
+  const raw = (orbiaEnv('DEMO_RESET_HOURS') ?? '').trim();
   if (!raw) return null;
   const n = Number(raw);
   return Number.isFinite(n) && n > 0 ? n : null;
@@ -116,7 +117,7 @@ function parseAccounts(raw: string): DemoAccount[] {
 /** The configured demo accounts; always [] outside demo mode. */
 export function getDemoAccounts(): DemoAccount[] {
   if (!isDemoMode()) return [];
-  const raw = (process.env.FOLIO_DEMO_ACCOUNTS ?? '').trim();
+  const raw = (orbiaEnv('DEMO_ACCOUNTS') ?? '').trim();
   if (!raw) return [];
   if (cache?.raw !== raw) cache = { raw, accounts: parseAccounts(raw) };
   return cache.accounts;
@@ -174,6 +175,6 @@ const DEFAULT_DEMO_MAX_UPLOAD_MB = 5;
 /** The upload cap in demo mode (FOLIO_DEMO_MAX_UPLOAD_MB, default 5 MB); null outside demo mode = the ordinary limit applies. */
 export function demoMaxUploadBytes(): number | null {
   if (!isDemoMode()) return null;
-  const n = Number((process.env.FOLIO_DEMO_MAX_UPLOAD_MB ?? '').trim());
+  const n = Number((orbiaEnv('DEMO_MAX_UPLOAD_MB') ?? '').trim());
   return Math.floor((Number.isFinite(n) && n > 0 ? n : DEFAULT_DEMO_MAX_UPLOAD_MB) * 1024 * 1024);
 }

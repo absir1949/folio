@@ -9,13 +9,13 @@ with a delay.
 
 ## Connecting
 
-Use a personal access token of the form `folio_pat_…` in the header
+Use a personal access token of the form `orbia_pat_…` in the header
 `Authorization: Bearer <token>`. Create it in the interface: user menu →
 "API tokens". It is shown once and has the scope `read` or `write`.
 
 ```bash
-claude mcp add folio --transport http https://<host>/mcp \
-  --header "Authorization: Bearer folio_pat_…"
+claude mcp add orbia --transport http https://<host>/mcp \
+  --header "Authorization: Bearer orbia_pat_…"
 ```
 
 Any MCP client that supports the HTTP transport with a custom header can
@@ -55,8 +55,8 @@ database or Redis.
 
 | Variable | Meaning |
 | --- | --- |
-| `FOLIO_URL` | Base URL of your Folio instance, for example `https://wiki.example.com`. |
-| `FOLIO_TOKEN` | A personal access token (`folio_pat_…`). |
+| `ORBIA_URL` | Base URL of your Folio instance, for example `https://wiki.example.com`. |
+| `ORBIA_TOKEN` | A personal access token (`orbia_pat_…`). |
 
 ```json
 {
@@ -66,8 +66,8 @@ database or Redis.
       "args": ["tsx", "server/mcpStdio.ts"],
       "cwd": "/path/to/folio",
       "env": {
-        "FOLIO_URL": "https://wiki.example.com",
-        "FOLIO_TOKEN": "folio_pat_…"
+        "ORBIA_URL": "https://wiki.example.com",
+        "ORBIA_TOKEN": "orbia_pat_…"
       }
     }
   }
@@ -78,7 +78,7 @@ Use the same `command`, `args`, `cwd` and `env` in any other stdio client, or
 run it by hand with `npm run mcp:stdio`. Without a reachable instance (both
 variables missing, the host unreachable, or the token rejected) the bridge
 still starts, but only lists Folio's tools and prompts nothing: every tool call
-returns an error that tells you to set `FOLIO_URL` and `FOLIO_TOKEN`. It logs
+returns an error that tells you to set `ORBIA_URL` and `ORBIA_TOKEN`. It logs
 to stderr only and never prints the token.
 
 ## OAuth: connect from claude.ai / ChatGPT
@@ -116,7 +116,7 @@ Clients are public (no client secret). Redirect URIs must be `https`, or `http` 
 
 | Group | Tools |
 |---|---|
-| Reading | `list_spaces`, `list_tree`, `read_page`, `search_pages`, `resolve_folio_url`, `get_backlinks`, `page_history`, `page_at_sha` |
+| Reading | `list_spaces`, `list_tree`, `read_page`, `search_pages`, `resolve_orbia_url`, `get_backlinks`, `page_history`, `page_at_sha` |
 | Page index | `get_page_metadata`, `list_unresolved_links`, `list_orphans`, `get_graph` |
 | Tags and properties | `list_tags`, `list_properties` |
 | Bases | `query_base` |
@@ -130,9 +130,9 @@ Clients are public (no client secret). Redirect URIs must be `https`, or `http` 
 | Comments (scope `write`) | `add_comment`, `reply_comment` |
 | Templates (scope `write`) | `create_page_from_template`, `save_page_as_template`, `create_template` |
 | Whiteboards (scope `write`) | `create_board`, `update_board`, `board_ops`, `convert_canvas_to_board` |
-| Data tables, reading | `folio_table_list`, `folio_table_schema`, `folio_table_query` |
+| Data tables, reading | `orbia_table_list`, `orbia_table_schema`, `orbia_table_query` |
 | ChatGPT deep research | `search`, `fetch` |
-| Data tables (scope `write`) | `folio_table_insert`, `folio_table_update`, `folio_table_delete`, `folio_table_add_column`, `folio_table_update_column`, `folio_table_delete_column`, `folio_table_save_view`, `folio_table_delete_view`, `folio_table_create` |
+| Data tables (scope `write`) | `orbia_table_insert`, `orbia_table_update`, `orbia_table_delete`, `orbia_table_add_column`, `orbia_table_update_column`, `orbia_table_delete_column`, `orbia_table_save_view`, `orbia_table_delete_view`, `orbia_table_create` |
 | Forms (scope `write`) | `create_form`, `update_form` (read a form with `read_page`) |
 
 52 tools: 25 read-only, 27 that write.
@@ -180,7 +180,7 @@ Send the page as ONE self-contained document in `html`: no build step and no ser
 
 **Forms.** A form (`kind: "form"`) is a page of questions; each answer becomes a row of a data table paired with the form, and each field fills one column of that table. `read_page` on a form returns its metadata, `form` (`title`, `description`, `public`, `submitButton`, `fields` with `columnId`, `label`, `help`, `required`, `kind`, and `table` with the paired table's `id` and `path`) and an `etag`. `create_form(space, title, parentPath?, table?, fields?, description?, submitButton?, public?)` works like the web app: without `table` it creates the form and a new paired table (the form's child page) with one column per field; with `table` (a table page id) it puts the form under that table and starts with one field per column, or with exactly `fields`. A field is `{label, type?, required?, help?, options?, multiple?}` for a new column (type `text` by default, or `longtext`, `number`, `date`, `checkbox`, `select`, `status`, `user`, `link`; `options` as labels or `{value, color?, description?}`; a `status` field without options gets the status preset) or `{columnId, label?, required?, help?}` for an existing column. `update_form(id, etag?, title?, description?, submitButton?, public?, fields?)` changes the settings and/or the whole ordered list of fields: a field with `columnId` keeps filling that column (what you leave out stays as it was), one without adds a column to the paired table, and a field left out is removed from the form only — its column and the collected answers stay. A stale `etag` refuses the write with an error that names the current one. Both return the page's metadata plus `form`, `etag`, `tableId` and `columnsAdded`. Fields are checked before anything is written (an unknown `columnId`, the `submitted_at`/`submitter` columns Folio fills itself, `options` on a text field, a type that does not match the column all fail). Both need an editor role and a `write` token; adding a column also needs editor rights on the paired table.
 
-**Table columns and views.** `folio_table_update_column(id, columnId, name?, type?, description?, options?, …)` changes one column like the column menu: a type change converts the values and returns `{column, converted, cleared}`; `options` is the whole new list. `folio_table_delete_column(id, columnId)` deletes a column and its values. `folio_table_save_view(id, viewId?, name?, filter?, sort?, hiddenColumns?, columnOrder?, frozen?, rowHeight?)` adds a view (a tab with its own filter, sort and columns; `name` required) or, with `viewId`, changes only the fields given; column ids it names must exist. `folio_table_delete_view(id, viewId)` deletes a view, never the last one. A `status` column added with `folio_table_add_column` or `folio_table_create` without options gets the status preset, as in the web app.
+**Table columns and views.** `orbia_table_update_column(id, columnId, name?, type?, description?, options?, …)` changes one column like the column menu: a type change converts the values and returns `{column, converted, cleared}`; `options` is the whole new list. `orbia_table_delete_column(id, columnId)` deletes a column and its values. `orbia_table_save_view(id, viewId?, name?, filter?, sort?, hiddenColumns?, columnOrder?, frozen?, rowHeight?)` adds a view (a tab with its own filter, sort and columns; `name` required) or, with `viewId`, changes only the fields given; column ids it names must exist. `orbia_table_delete_view(id, viewId)` deletes a view, never the last one. A `status` column added with `orbia_table_add_column` or `orbia_table_create` without options gets the status preset, as in the web app.
 
 **Obsidian bases.** A base (`kind: "base"`, an Obsidian `.base` file) is a saved query over the pages of its space. `query_base(id, view?, limit?, offset?)` runs one view of it and returns `view`, `views`, `columns` (`id`, `label`), `rows` (`id`, `title`, `path`, `values` keyed by column id, and `group` when the view is grouped), `groups` (`key`, `count`), `summaries`, `total`, `truncated`, `warnings` and, when the file cannot be read, `error`. `view` is a view name (the first one when omitted), `limit` is 1 to 500 (default 100), `offset` pages through the rows. Only pages the token's owner can open are rows. A value Folio cannot evaluate comes back as `#unsupported: …` or `#error: …`. The tool is read-only: change a value with `update_page` on that page's front matter. `read_page` on a base returns its YAML (filters, formulas, views) with a hint to call `query_base`, and `fetch` renders the rows as a Markdown table. On public sites `query_base` is refused, because a base exposes page properties.
 
@@ -204,9 +204,9 @@ Send the page as ONE self-contained document in `html`: no build step and no ser
 
 Operator names are case-insensitive, and an unknown `something:else` is an ordinary word. A query made of filters alone (`tag:todo status:draft`) lists every matching page, most recently changed first. Each hit carries `id`, `space`, `path`, `title`, `snippet`, `kind` and `tags` (lowercase; `a/b` is a hierarchy). Access rules are the same as everywhere: a page you cannot open is never returned. Write tags in front matter under the key `tags:`.
 
-**Structured results.** Every tool declares an `outputSchema` in `tools/list` and returns its result as `structuredContent` (MCP spec 2025-06-18) in addition to the same data as JSON text in `content`, so clients that do not read structured content keep working unchanged. The schema root is always an object, so a tool whose answer is a list wraps it under one key in `structuredContent`: `list_spaces` → `{"spaces": [...]}`, `list_tree` → `{"tree": [...]}`, `search_pages` → `{"hits": [...]}`, `get_backlinks` → `{"backlinks": [...]}`, `list_orphans` → `{"pages": [...]}`, `list_tags` → `{"tags": [...], ...}`, `list_properties` → `{"properties": [...], ...}`, `get_graph` → `{"nodes": [...], "edges": [...], ...}`, `page_history` → `{"revisions": [...]}`, `folio_table_list` → `{"tables": [...]}`; the text form stays the bare array. `folio_table_query` with `format: "markdown"` returns `{"markdown", "total"}`. A failed call is an ordinary `isError` result with a text message and no structured content.
+**Structured results.** Every tool declares an `outputSchema` in `tools/list` and returns its result as `structuredContent` (MCP spec 2025-06-18) in addition to the same data as JSON text in `content`, so clients that do not read structured content keep working unchanged. The schema root is always an object, so a tool whose answer is a list wraps it under one key in `structuredContent`: `list_spaces` → `{"spaces": [...]}`, `list_tree` → `{"tree": [...]}`, `search_pages` → `{"hits": [...]}`, `get_backlinks` → `{"backlinks": [...]}`, `list_orphans` → `{"pages": [...]}`, `list_tags` → `{"tags": [...], ...}`, `list_properties` → `{"properties": [...], ...}`, `get_graph` → `{"nodes": [...], "edges": [...], ...}`, `page_history` → `{"revisions": [...]}`, `orbia_table_list` → `{"tables": [...]}`; the text form stays the bare array. `orbia_table_query` with `format: "markdown"` returns `{"markdown", "total"}`. A failed call is an ordinary `isError` result with a text message and no structured content.
 
-**Tool names.** Names are `snake_case`; the data-table tools share the `folio_table_` prefix, and `search` / `fetch` keep the exact names ChatGPT requires. Some catalogs (Smithery's "Naming" check) prefer dot-separated hierarchical names such as `table.query`. Folio does not use them: Claude, OpenAI and most other clients only accept tool names matching `[a-zA-Z0-9_-]`, and renaming would break every existing connection and saved prompt. The names stay as they are.
+**Tool names.** Names are `snake_case`; the data-table tools share the `orbia_table_` prefix, and `search` / `fetch` keep the exact names ChatGPT requires. Some catalogs (Smithery's "Naming" check) prefer dot-separated hierarchical names such as `table.query`. Folio does not use them: Claude, OpenAI and most other clients only accept tool names matching `[a-zA-Z0-9_-]`, and renaming would break every existing connection and saved prompt. The names stay as they are.
 
 ## REST: what MCP does not cover
 
@@ -297,7 +297,7 @@ the commit is made after about 90 seconds of quiet in the space, so
 `page_history` may be empty right after an edit. For an immediate commit call
 `POST /api/spaces/:space/sync`.
 
-**Read the schema before changing a table.** Call `folio_table_schema` first:
+**Read the schema before changing a table.** Call `orbia_table_schema` first:
 ids, column types and `select`/`status` values cannot be guessed reliably from
 names. A bulk update by filter requires `limit`.
 

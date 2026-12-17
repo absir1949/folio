@@ -226,7 +226,7 @@ describe('agent write mode and the review queue (real PG)', () => {
       const board = await call('create_board', { space, parentPath: '', title: 'Board' });
       expect(board.isError).toBe(true);
       expect(board.text).toMatch(/review mode/i);
-      const table = await call('folio_table_create', { space, parentPath: '', title: 'T', columns: [{ name: 'A', type: 'text' }] });
+      const table = await call('orbia_table_create', { space, parentPath: '', title: 'T', columns: [{ name: 'A', type: 'text' }] });
       expect(table.isError).toBe(true);
       const props = await call('set_page_properties', { id: pageId, properties: { owner: 'x' } });
       expect(props.isError).toBe(true);
@@ -339,7 +339,7 @@ describe('agent write mode and the review queue (real PG)', () => {
     await withMcp(agentOwner, 'tok-d', async (call) => {
       const res = await call('update_page', { id: pageId, markdown: '# Handbook\n\nDirect again.\n' });
       expect(res.structured).toMatchObject({ id: pageId });
-      const table = await call('folio_table_create', { space, parentPath: '', title: 'Table now fine', columns: [{ name: 'A', type: 'text' }] });
+      const table = await call('orbia_table_create', { space, parentPath: '', title: 'Table now fine', columns: [{ name: 'A', type: 'text' }] });
       expect(table.isError).toBe(false);
     });
     expect(await pageText()).toContain('Direct again');

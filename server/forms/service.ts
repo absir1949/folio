@@ -282,8 +282,8 @@ function planFields(inputs: readonly FormFieldInput[], columns: readonly TableCo
       const column = byId.get(input.columnId);
       if (!column) throw badRequest(`${where}: the paired table has no column "${input.columnId}" (its columns: ${[...byId.keys()].filter((id) => !SYSTEM_IDS.has(id)).join(', ') || 'none'})`);
       if (used.has(column.id)) throw badRequest(`${where}: column "${column.id}" is already used by another field`);
-      if (input.type !== undefined && input.type !== column.type) throw badRequest(`${where}: column "${column.id}" is of type ${column.type}, not ${input.type}; leave type out for an existing column, or change the column with folio_table_update_column`);
-      if (input.options !== undefined || input.multiple !== undefined) throw badRequest(`${where}: options and multiple belong to the column; change them with folio_table_update_column`);
+      if (input.type !== undefined && input.type !== column.type) throw badRequest(`${where}: column "${column.id}" is of type ${column.type}, not ${input.type}; leave type out for an existing column, or change the column with orbia_table_update_column`);
+      if (input.options !== undefined || input.multiple !== undefined) throw badRequest(`${where}: options and multiple belong to the column; change them with orbia_table_update_column`);
       used.add(column.id);
       planned.push({ input, existing: column, current: currentById.get(column.id) });
       return;

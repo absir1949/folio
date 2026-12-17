@@ -22,8 +22,17 @@ import { setSentryUser } from '../sentry.js';
 import { TEAMS_SESSION_TTL_MS, TEAMS_TOKEN_PREFIX } from './sessionTtl.js';
 import { isPublicPage, publicReadablePageIds } from '../publicSites.js';
 
-export const SESSION_COOKIE_NAME = 'folio_session';
-const PAT_PREFIX = 'folio_pat_';
+export const SESSION_COOKIE_NAME = 'orbia_session';
+/** Accepted so a browser signed in before the rename stays signed in. */
+export const LEGACY_SESSION_COOKIE_NAME = 'folio_session';
+const PAT_PREFIX = 'orbia_pat_';
+const LEGACY_PAT_PREFIX = 'folio_pat_';
+
+/** The session token from the current cookie, or the pre-rename cookie when that is all the browser sent. */
+export function sessionCookieToken(cookies: Record<string, string | undefined> | null | undefined): string | undefined {
+  if (!cookies) return undefined;
+  return cookies[SESSION_COOKIE_NAME] || cookies[LEGACY_SESSION_COOKIE_NAME];
+}
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -305,7 +314,7 @@ export function teamsOriginAllowed(origin: string | undefined, host: string | un
 
 /** The session token of a raw WebSocket upgrade, or undefined when none: a Teams session from a foreign Origin is ignored (cross-site WebSocket hijacking). */
 export function upgradeSessionToken(req: { headers: { cookie?: string; origin?: string; host?: string } }): string | undefined {
-  const token = parseCookieHeader(req.headers.cookie)[SESSION_COOKIE_NAME];
+  const token = sessionCookieToken(parseCookieHeader(req.headers.cookie));
   if (isTeamsSessionToken(token) && !teamsOriginAllowed(req.headers.origin, req.headers.host)) return undefined;
   return token;
 }
@@ -314,6 +323,16 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export function clearSessionCookie(reply: FastifyReply): void {
   reply.clearCookie(SESSION_COOKIE_NAME, { path: '/' });
+  reply.clearCookie(LEGACY_SESSION_COOKIE_NAME, { path: '/' });
+}
+
+/** A browser that still holds only `folio_session` gets `orbia_session` and the old cookie is dropped. */
+function migrateLegacySessionCookie(request: FastifyRequest, reply: FastifyReply): void {
+  const legacy = request.cookies?.[LEGACY_SESSION_COOKIE_NAME];
+  if (!legacy || request.cookies?.[SESSION_COOKIE_NAME]) return;
+  if (isTeamsSessionToken(legacy)) setTeamsSessionCookie(reply, legacy);
+  else setSessionCookie(reply, legacy);
+  reply.clearCookie(LEGACY_SESSION_COOKIE_NAME, { path: '/' });
 }
 
 /**
@@ -363,7 +382,7 @@ function extractBearerPat(request: FastifyRequest): string | undefined {
   const header = request.headers.authorization;
   if (!header?.startsWith('Bearer ')) return undefined;
   const token = header.slice('Bearer '.length).trim();
-  return token.startsWith(PAT_PREFIX) ? token : undefined;
+  return token.startsWith(PAT_PREFIX) || token.startsWith(LEGACY_PAT_PREFIX) ? token : undefined;
 }
 
 export interface ResolvedAuth {
@@ -377,7 +396,7 @@ export interface ResolvedAuth {
 
 /**
  * Cookie session first (the original, unchanged path); `Authorization: Bearer
- * folio_pat_…` second, as an alternative (round 7). A disabled user is
+ * orbia_pat_…` (or a token issued as `folio_pat_…`) second, as an alternative (round 7). A disabled user is
  * rejected either way — self-healed for cookies (all sessions destroyed,
  * mirroring userForToken below); for a PAT there's nothing to "destroy" per
  * request, it just stops authenticating starting now.
@@ -394,7 +413,7 @@ async function resolvePat(request: FastifyRequest): Promise<ResolvedAuth | null>
 }
 
 export async function resolveAuth(request: FastifyRequest): Promise<ResolvedAuth | null> {
-  const cookieToken = request.cookies?.[SESSION_COOKIE_NAME];
+  const cookieToken = sessionCookieToken(request.cookies);
   const cookieUser = await userForToken(cookieToken);
   if (cookieUser) {
     // Throttled bookkeeping for the session list ("last active", device, address); request.ip is the real client address only with TRUST_PROXY.
@@ -437,6 +456,7 @@ export async function requireSession(request: FastifyRequest, reply: FastifyRepl
   request.tokenScopes = resolved.tokenScopes;
   request.tokenId = resolved.tokenId;
   setSentryUser(resolved.user.id);
+  if (!resolved.tokenScopes) migrateLegacySessionCookie(request, reply);
 }
 
 /**

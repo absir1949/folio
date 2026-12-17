@@ -1,3 +1,4 @@
+import { orbiaEnv } from './env.js';
 /**
  * Public-demo limits for /mcp (see demo.ts for the mode itself). The demo's OAuth connectors
  * keep the same rights as the shared "sam" login in the UI, so instead of narrowing them the
@@ -37,10 +38,10 @@ function positiveInt(raw: string | undefined, fallback: number): number {
 }
 
 export function demoMcpRpm(): number {
-  return positiveInt(process.env.FOLIO_DEMO_MCP_RPM, DEFAULT_MCP_RPM);
+  return positiveInt(orbiaEnv('DEMO_MCP_RPM'), DEFAULT_MCP_RPM);
 }
 export function demoMcpWritesPerHour(): number {
-  return positiveInt(process.env.FOLIO_DEMO_MCP_WRITES_PER_HOUR, DEFAULT_MCP_WRITES_PER_HOUR);
+  return positiveInt(orbiaEnv('DEMO_MCP_WRITES_PER_HOUR'), DEFAULT_MCP_WRITES_PER_HOUR);
 }
 
 export interface DemoLimitResult {

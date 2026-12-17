@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv } from '../env.js';
 /**
  * Group sync at sign-in (migration 057, groupSync.ts) against a real (per-run schema) PostgreSQL: matching by
  * name / slug or an explicit table, create-missing, adding and removing IdP-sourced memberships only, the
@@ -76,17 +77,17 @@ describe('group sync at sign-in (real PG)', () => {
   let teardown: () => Promise<void>;
   const spaces: string[] = [];
   let counter = 0;
-  const savedSecret = process.env.FOLIO_SECRET;
+  const savedSecret = orbiaEnv('SECRET');
 
   beforeAll(async () => {
     teardown = await setUpTestSchema();
-    process.env.FOLIO_SECRET = 'group-sync-test-secret';
+    setOrbiaEnv('SECRET', 'group-sync-test-secret');
   });
   afterAll(async () => {
     for (const s of spaces) await deleteTestSpace(s).catch(() => {});
     await teardown();
-    if (savedSecret === undefined) delete process.env.FOLIO_SECRET;
-    else process.env.FOLIO_SECRET = savedSecret;
+    if (savedSecret === undefined) deleteOrbiaEnv('SECRET');
+    else setOrbiaEnv('SECRET', savedSecret);
   });
 
   async function provider(sync: Partial<SsoGroupSync> = {}): Promise<providers.AuthProvider> {

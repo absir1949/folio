@@ -93,7 +93,7 @@ export async function listForUser(userId: string): Promise<ConfluenceCredentialI
 /** saveCredential's own refusals (500, 400), without writing: lets a caller refuse before it creates anything else. */
 export function validateCredential(host: string, kind: ConfluenceCredentialKind, email?: string): { host: string; email?: string } {
   if (!hasSecretConfigured()) {
-    throw new HttpError(500, 'FOLIO_SECRET is not configured on this server — Confluence credentials cannot be stored securely. Contact an administrator.');
+    throw new HttpError(500, 'ORBIA_SECRET is not configured on this server — Confluence credentials cannot be stored securely. Contact an administrator.');
   }
   const trimmedEmail = email?.trim() || undefined;
   if (kind === 'cloud' && !trimmedEmail) {

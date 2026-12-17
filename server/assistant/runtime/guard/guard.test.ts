@@ -91,9 +91,9 @@ describe('createLoopGuard', () => {
   it('lets a read-after-each-write table workflow run for ten iterations', () => {
     const guard = createLoopGuard();
     for (let i = 0; i < 10; i += 1) {
-      expect(guard.note('folio_table_query', { id: 't1' }, false, 'rows')).toBeNull();
-      expect(guard.note('folio_table_insert', { id: 't1', rows: [{ n: i }] }, false, 'ok')).toBeNull();
-      expect(guard.note('folio_table_query', { id: 't1' }, false, 'rows')).toBeNull();
+      expect(guard.note('orbia_table_query', { id: 't1' }, false, 'rows')).toBeNull();
+      expect(guard.note('orbia_table_insert', { id: 't1', rows: [{ n: i }] }, false, 'ok')).toBeNull();
+      expect(guard.note('orbia_table_query', { id: 't1' }, false, 'rows')).toBeNull();
     }
     expect(guard.stopped).toBe(false);
     expect(guard.hints).toBe(0);
@@ -161,9 +161,9 @@ describe('createHardening', () => {
     expect(truncated).toBe(true);
   });
   it('asks for approval only for delete tools in Agent mode', () => {
-    expect(createHardening({ runMode: 'agent', serverSecrets: [] }).needsApproval('folio_table_delete_view')).toBe(true);
+    expect(createHardening({ runMode: 'agent', serverSecrets: [] }).needsApproval('orbia_table_delete_view')).toBe(true);
     expect(createHardening({ runMode: 'agent', serverSecrets: [] }).needsApproval('read_page')).toBe(false);
-    expect(createHardening({ runMode: 'ask', serverSecrets: [] }).needsApproval('folio_table_delete')).toBe(false);
+    expect(createHardening({ runMode: 'ask', serverSecrets: [] }).needsApproval('orbia_table_delete')).toBe(false);
     expect(isDeleteTool('delete_page')).toBe(true);
   });
 });
@@ -173,7 +173,7 @@ describe('createApprovalStore', () => {
     const requested: string[] = [];
     const resolved: Array<{ approvalId: string; decision: string }> = [];
     const store = createApprovalStore({ onRequested: (r) => requested.push(r.approvalId), onResolved: (r) => resolved.push(r) });
-    const pending = store.request({ tool: 'folio_table_delete', argsPreview: '{}' });
+    const pending = store.request({ tool: 'orbia_table_delete', argsPreview: '{}' });
     expect(store.decide('nope', 'allow')).toBe('not_found');
     expect(store.decide(requested[0]!, 'allow')).toBe('ok');
     await expect(pending).resolves.toEqual({ decision: 'allow', reason: 'user' });

@@ -1,6 +1,6 @@
 {
   "loading": "Chargement du canevas…",
-  "readOnlyNote": "Canevas Obsidian — affiché tel quel, en lecture seule. Le fichier n’est jamais modifié par Folio.",
+  "readOnlyNote": "Canevas Obsidian — affiché tel quel, en lecture seule. Le fichier n’est jamais modifié par Orbia.",
   "errorTitle": "Ce canevas n’a pas pu être ouvert",
   "errorHint": "Le fichier reste inchangé. Ouvrez-le dans Obsidian (ou corrigez-le dans Git) pour le réparer.",
   "warningsTitle": "Certaines parties de ce canevas ont été ignorées ({{count}})",
@@ -10,7 +10,7 @@
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
     "zoomReset": "Zoom à 100 %",
-    "convert": "Convertir en tableau blanc Folio"
+    "convert": "Convertir en tableau blanc Orbia"
   },
   "card": {
     "noAccess": "Aucun accès",
@@ -32,7 +32,7 @@
     }
   },
   "convert": {
-    "title": "Convertir en tableau blanc Folio",
+    "title": "Convertir en tableau blanc Orbia",
     "intro": "Un nouveau tableau blanc est créé à partir de ce canevas. Le canevas lui-même reste exactement tel quel.",
     "name": "Nom du tableau blanc",
     "location": "Dossier",

@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv, restoreOrbiaEnv } from '../env.js';
 /**
  * Shared Folio AI keys: an instance-wide key and a per-space key on top of the
  * personal one (db/migrations/037_assistant_shared_keys.sql).
@@ -81,9 +82,9 @@ process.env.CURSOR_AGENT_STATE_DIR = stateDir;
 // Keys are encrypted for real; no operator key until a test sets one. Load .env first so it cannot add either back later.
 const { loadEnv } = await import('../env.js');
 loadEnv();
-const realFolioSecret = process.env.FOLIO_SECRET;
+const realFolioSecret = orbiaEnv('SECRET');
 const realCursorKey = process.env.CURSOR_API_KEY;
-process.env.FOLIO_SECRET = 'shared-keys-test-secret';
+setOrbiaEnv('SECRET', 'shared-keys-test-secret');
 delete process.env.CURSOR_API_KEY;
 
 const { setUpTestSchema, deleteTestSpace } = await import('../db/testSchema.js');
@@ -191,7 +192,7 @@ describe('shared Folio AI keys (real PG, fastify inject, mocked Cursor SDK)', ()
 
     const run = await req('POST', '/api/assistant/runs', memberCookie, { message: 'hello', runMode: 'ask', startNew: true, space: slug1 });
     expect(run.statusCode).toBe(409);
-    expect(run.json().error).toBe('No Folio AI key is configured — add your own key in account settings or ask an administrator');
+    expect(run.json().error).toBe('No Orbia AI key is configured — add your own key in account settings or ask an administrator');
   });
 
   it('the operator environment key is the last resort', async () => {
@@ -461,16 +462,16 @@ describe('shared Folio AI keys (real PG, fastify inject, mocked Cursor SDK)', ()
   });
 
   it('refuses to store a key when the server cannot encrypt it (409) - and keeps nothing', async () => {
-    const saved = process.env.FOLIO_SECRET;
+    const saved = orbiaEnv('SECRET');
     // hasSecretConfigured() reads the live env, so removing it is enough to model "FOLIO_SECRET is not set".
-    delete process.env.FOLIO_SECRET;
+    deleteOrbiaEnv('SECRET');
     try {
       const res = await req('PUT', '/api/admin/assistant/key', ownerCookie, { apiKey: 'good-no-secret' });
       expect(res.statusCode).toBe(409);
       const resSpace = await req('PUT', `/api/spaces/${slug1}/assistant-key`, spaceAdminCookie, { apiKey: 'good-no-secret' });
       expect(resSpace.statusCode).toBe(409);
     } finally {
-      process.env.FOLIO_SECRET = saved;
+      restoreOrbiaEnv('SECRET', saved);
     }
     expect((await sharedKeys.getInstanceKeyInfo()).configured).toBe(false);
     expect((await sharedKeys.getSpaceKeyInfo(slug1)).configured).toBe(false);

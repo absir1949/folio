@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv } from '../env.js';
 /**
  * "Ask Folio AI" on a public site (publicRoutes.ts): an anonymous visitor asks
  * questions about ONE published space, as the built-in "Public visitor" system
@@ -84,12 +85,12 @@ process.env.CURSOR_AGENT_STATE_DIR = stateDir;
 const { loadEnv } = await import('../env.js');
 loadEnv();
 const saved = {
-  secret: process.env.FOLIO_SECRET,
+  secret: orbiaEnv('SECRET'),
   cursorKey: process.env.CURSOR_API_KEY,
   perIp: process.env.PUBLIC_ASSISTANT_RUNS_PER_HOUR,
   perSpace: process.env.PUBLIC_ASSISTANT_SPACE_RUNS_PER_HOUR,
 };
-process.env.FOLIO_SECRET = 'public-assistant-test-secret';
+setOrbiaEnv('SECRET', 'public-assistant-test-secret');
 delete process.env.CURSOR_API_KEY;
 delete process.env.PUBLIC_ASSISTANT_RUNS_PER_HOUR;
 delete process.env.PUBLIC_ASSISTANT_SPACE_RUNS_PER_HOUR;
@@ -244,7 +245,7 @@ describe('public-site assistant (real PG, fastify inject, mocked Cursor SDK)', (
   it('409 when no key exists for the site (no space key, no instance key, no CURSOR_API_KEY); nothing is created', async () => {
     const res = await startRun(other, { message: 'hello' });
     expect(res.statusCode).toBe(409);
-    expect(res.json().error).toBe('Folio AI is not configured for this site');
+    expect(res.json().error).toBe('Orbia AI is not configured for this site');
     expect(sdkMock.agentKeys).toEqual([]);
   });
 
@@ -329,12 +330,12 @@ describe('public-site assistant (real PG, fastify inject, mocked Cursor SDK)', (
     }
   });
 
-  it('the public MCP actor sees one space and only its public pages: list_spaces, read_page, search_pages, list_tree, folio_table_list, history', async () => {
+  it('the public MCP actor sees one space and only its public pages: list_spaces, read_page, search_pages, list_tree, orbia_table_list, history', async () => {
     const handle = await buildAssistantTools(visitor, 'ask', { runId: 'r', conversationId: 'c', space: pub, pageId: null, publicSpace: pub });
     openTools.push(handle);
 
     // No write tool and no history is even offered.
-    for (const name of ['create_page', 'update_page', 'create_board', 'update_board', 'board_ops', 'folio_table_insert', 'page_history', 'page_at_sha', 'list_templates', 'create_page_from_template', 'save_page_as_template', 'create_template']) {
+    for (const name of ['create_page', 'update_page', 'create_board', 'update_board', 'board_ops', 'orbia_table_insert', 'page_history', 'page_at_sha', 'list_templates', 'create_page_from_template', 'save_page_as_template', 'create_template']) {
       expect(handle.tools[name], name).toBeUndefined();
     }
 
@@ -359,7 +360,7 @@ describe('public-site assistant (real PG, fastify inject, mocked Cursor SDK)', (
     const tree = (await call(handle, 'list_tree', { space: pub })).text;
     expect(tree).toContain(ids.guide);
     for (const hidden of [ids.secret, ids.rules, ids.template]) expect(tree).not.toContain(hidden);
-    expect((await call(handle, 'folio_table_list', { space: other })).text).not.toContain(other);
+    expect((await call(handle, 'orbia_table_list', { space: other })).text).not.toContain(other);
   });
 
   it('a public run is Ask-only, and the system user never runs unconfined', async () => {

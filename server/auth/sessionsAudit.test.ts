@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv } from '../env.js';
 /**
  * Stage 4 of groups + SSO: deactivation hygiene, session management, the audit log API.
  * Real PG (per-file schema) + Fastify inject; sockets are fakes registered in liveConnections.
@@ -85,7 +86,7 @@ describe('stage 4: deactivation, sessions, audit log (real PG)', () => {
   });
 
   afterEach(() => {
-    delete process.env.FOLIO_SESSION_TTL_DAYS;
+    deleteOrbiaEnv('SESSION_TTL_DAYS');
   });
 
   describe('deactivation hygiene', () => {
@@ -145,18 +146,18 @@ describe('stage 4: deactivation, sessions, audit log (real PG)', () => {
     it('FOLIO_SESSION_TTL_DAYS sets the lifetime; garbage falls back to 30 days', () => {
       const day = 24 * 60 * 60 * 1000;
       expect(store.sessionTtlMs()).toBe(30 * day);
-      process.env.FOLIO_SESSION_TTL_DAYS = '7';
+      setOrbiaEnv('SESSION_TTL_DAYS', '7');
       expect(store.sessionTtlMs()).toBe(7 * day);
-      process.env.FOLIO_SESSION_TTL_DAYS = '0.5';
+      setOrbiaEnv('SESSION_TTL_DAYS', '0.5');
       expect(store.sessionTtlMs()).toBe(day / 2);
       for (const bad of ['abc', '-3', '0', '']) {
-        process.env.FOLIO_SESSION_TTL_DAYS = bad;
+        setOrbiaEnv('SESSION_TTL_DAYS', bad);
         expect(store.sessionTtlMs()).toBe(30 * day);
       }
     });
 
     it('a new session expires after the configured lifetime and stores a truncated user agent', async () => {
-      process.env.FOLIO_SESSION_TTL_DAYS = '2';
+      setOrbiaEnv('SESSION_TTL_DAYS', '2');
       const u = await newUser('ttl');
       const { token, expiresAt } = await store.createSession(u.id, { userAgent: 'A'.repeat(1000), ip: '198.51.100.1' });
       expect(new Date(expiresAt).getTime() - Date.now()).toBeGreaterThan(2 * 24 * 3600 * 1000 - 60_000);

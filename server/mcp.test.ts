@@ -1,6 +1,6 @@
 /**
  * Round 26 (DATA TABLES) — end-to-end smoke test for the eight new
- * folio_table_* MCP tools (spec §9), plus create_page's/update_page's
+ * orbia_table_* MCP tools (spec §9), plus create_page's/update_page's
  * table-aware extensions. There is no pre-existing MCP test harness in this
  * codebase (server/mcp.ts had zero test files before this round) — this
  * establishes one using the SDK's own InMemoryTransport (a linked
@@ -53,7 +53,7 @@ describe('server/mcp.ts — server identity', () => {
     const actor: McpActor = { user: { id: 'nobody' } as User, scopes: ['read'], tokenId: 'test-identity-token' };
     const { client, close } = await connectedClient(actor);
     try {
-      expect(client.getServerVersion()).toMatchObject({ name: 'folio', version: pkg.version });
+      expect(client.getServerVersion()).toMatchObject({ name: 'orbia', version: pkg.version });
     } finally {
       await close();
     }
@@ -86,8 +86,8 @@ describe('server/mcp.ts — tool annotations and instructions', () => {
       expect(readOnly).toContain('fetch');
       // Tools that replace or delete content say so.
       const byName = new Map(tools.map((t) => [t.name, t.annotations]));
-      for (const name of ['update_page', 'move_page', 'update_board', 'folio_table_update', 'folio_table_delete', 'set_page_properties', 'save_base', 'rename_tag', 'update_form', 'folio_table_update_column', 'folio_table_delete_column', 'folio_table_save_view', 'folio_table_delete_view']) expect(byName.get(name)?.destructiveHint, name).toBe(true);
-      for (const name of ['create_page', 'create_board', 'folio_table_insert', 'folio_table_create', 'folio_table_add_column', 'create_form', 'convert_canvas_to_board']) expect(byName.get(name)?.destructiveHint, name).toBe(false);
+      for (const name of ['update_page', 'move_page', 'update_board', 'orbia_table_update', 'orbia_table_delete', 'set_page_properties', 'save_base', 'rename_tag', 'update_form', 'orbia_table_update_column', 'orbia_table_delete_column', 'orbia_table_save_view', 'orbia_table_delete_view']) expect(byName.get(name)?.destructiveHint, name).toBe(true);
+      for (const name of ['create_page', 'create_board', 'orbia_table_insert', 'orbia_table_create', 'orbia_table_add_column', 'create_form', 'convert_canvas_to_board']) expect(byName.get(name)?.destructiveHint, name).toBe(false);
       // rename_tag rewrites many files, so clients should ask; it is not the same call twice (the second finds nothing)
       expect(byName.get('rename_tag')?.destructiveHint).toBe(true);
       expect(byName.get('rename_tag')?.idempotentHint).toBe(false);
@@ -117,8 +117,8 @@ describe('server/mcp.ts — tool annotations and instructions', () => {
       const writers = tools.filter((t) => !t.annotations?.readOnlyHint);
       expect(writers.map((t) => t.name).sort()).toEqual(
         [
-          'add_comment', 'append_journal', 'board_ops', 'convert_canvas_to_board', 'create_board', 'create_form', 'create_page', 'create_page_from_template', 'create_space', 'create_template', 'folio_table_add_column', 'folio_table_create', 'folio_table_delete',
-          'folio_table_delete_column', 'folio_table_delete_view', 'folio_table_insert', 'folio_table_save_view', 'folio_table_update', 'folio_table_update_column', 'move_page', 'promote_page_to_space', 'publish_artifact', 'rename_tag',
+          'add_comment', 'append_journal', 'board_ops', 'convert_canvas_to_board', 'create_board', 'create_form', 'create_page', 'create_page_from_template', 'create_space', 'create_template', 'orbia_table_add_column', 'orbia_table_create', 'orbia_table_delete',
+          'orbia_table_delete_column', 'orbia_table_delete_view', 'orbia_table_insert', 'orbia_table_save_view', 'orbia_table_update', 'orbia_table_update_column', 'move_page', 'promote_page_to_space', 'publish_artifact', 'rename_tag',
           'reply_comment', 'save_base', 'save_page_as_template', 'set_page_properties', 'update_board', 'update_form', 'update_page',
         ],
       );
@@ -134,7 +134,7 @@ describe('server/mcp.ts — tool annotations and instructions', () => {
     try {
       expect(client.getInstructions()).toBe(FOLIO_MCP_INSTRUCTIONS);
       expect(FOLIO_MCP_INSTRUCTIONS.length).toBeLessThanOrEqual(2048);
-      expect(FOLIO_MCP_INSTRUCTIONS.slice(0, 512)).toContain('Folio is a team wiki');
+      expect(FOLIO_MCP_INSTRUCTIONS.slice(0, 512)).toContain('Orbia is a team wiki');
       expect(FOLIO_MCP_INSTRUCTIONS).toMatch(/Git/);
     } finally {
       await close();
@@ -142,7 +142,7 @@ describe('server/mcp.ts — tool annotations and instructions', () => {
   });
 });
 
-describe('server/mcp.ts — folio_table_* tools (real fs + real PG, in-memory MCP transport)', () => {
+describe('server/mcp.ts — orbia_table_* tools (real fs + real PG, in-memory MCP transport)', () => {
   let teardownSchema: () => Promise<void>;
   let editorUser: User;
   let viewerUser: User;
@@ -168,11 +168,11 @@ describe('server/mcp.ts — folio_table_* tools (real fs + real PG, in-memory MC
   // isolates the ROLE gate from the separate SCOPE gate (covered by its own test below).
   const viewerActor = (): McpActor => ({ user: viewerUser, scopes: ['read', 'write'], tokenId: 'test-viewer-token' });
 
-  it('folio_table_create makes a table page with the given column schema', async () => {
+  it('orbia_table_create makes a table page with the given column schema', async () => {
     const { client, close } = await connectedClient(editorActor());
     try {
       const result = await client.callTool({
-        name: 'folio_table_create',
+        name: 'orbia_table_create',
         arguments: {
           space: spaceSlug,
           parentPath: '',
@@ -318,11 +318,11 @@ describe('server/mcp.ts — folio_table_* tools (real fs + real PG, in-memory MC
     const { client, close } = await connectedClient(editorActor());
     try {
       const created = resultJson(
-        await client.callTool({ name: 'folio_table_create', arguments: { space: spaceSlug, parentPath: '', title: 'Update Page Guard' } }),
+        await client.callTool({ name: 'orbia_table_create', arguments: { space: spaceSlug, parentPath: '', title: 'Update Page Guard' } }),
       ) as { id: string };
       const result = await client.callTool({ name: 'update_page', arguments: { id: created.id, markdown: '# nope\n' } });
       expect(result.isError).toBe(true);
-      expect(resultText(result)).toMatch(/folio_table_insert|folio_table_update/);
+      expect(resultText(result)).toMatch(/orbia_table_insert|orbia_table_update/);
     } finally {
       await close();
     }
@@ -334,7 +334,7 @@ describe('server/mcp.ts — folio_table_* tools (real fs + real PG, in-memory MC
       try {
         const created = resultJson(
           await editor.client.callTool({
-            name: 'folio_table_create',
+            name: 'orbia_table_create',
             arguments: {
               space: spaceSlug,
               parentPath: '',
@@ -348,22 +348,22 @@ describe('server/mcp.ts — folio_table_* tools (real fs + real PG, in-memory MC
         ) as { id: string };
         const pageId = created.id;
 
-        // schema-first: folio_table_schema reflects the REAL column ids, not guessed ones
-        const schema = resultJson(await editor.client.callTool({ name: 'folio_table_schema', arguments: { id: pageId } })) as {
+        // schema-first: orbia_table_schema reflects the REAL column ids, not guessed ones
+        const schema = resultJson(await editor.client.callTool({ name: 'orbia_table_schema', arguments: { id: pageId } })) as {
           columns: { id: string; name: string }[];
         };
         expect(schema.columns.map((c) => c.id)).toEqual(['owner', 'status']);
 
         // add a column via the dedicated tool
         const addColResult = resultJson(
-          await editor.client.callTool({ name: 'folio_table_add_column', arguments: { id: pageId, name: 'Priority', type: 'number' } }),
+          await editor.client.callTool({ name: 'orbia_table_add_column', arguments: { id: pageId, name: 'Priority', type: 'number' } }),
         ) as { id: string };
         expect(addColResult.id).toBe('priority');
 
         // insert rows
         const inserted = resultJson(
           await editor.client.callTool({
-            name: 'folio_table_insert',
+            name: 'orbia_table_insert',
             arguments: { id: pageId, rows: [{ owner: 'alice', status: 'PLANNING', priority: 1 }, { owner: 'bob', status: 'PLANNING', priority: 2 }] },
           }),
         ) as { rows: { id: string; values: Record<string, unknown> }[] };
@@ -372,7 +372,7 @@ describe('server/mcp.ts — folio_table_* tools (real fs + real PG, in-memory MC
 
         // query with a filter, markdown format
         const queried = await editor.client.callTool({
-          name: 'folio_table_query',
+          name: 'orbia_table_query',
           arguments: { id: pageId, filter: { op: 'and', rules: [{ column: 'owner', operator: 'is', value: 'alice' }] }, format: 'markdown' },
         });
         const md = resultText(queried);
@@ -382,29 +382,29 @@ describe('server/mcp.ts — folio_table_* tools (real fs + real PG, in-memory MC
         // update by rowId (filter omitted entirely — the exact case that used to
         // misfire as "filter requires limit", see mcpFilterSchema's doc comment in mcp.ts)
         const updated = resultJson(
-          await editor.client.callTool({ name: 'folio_table_update', arguments: { id: pageId, rowId: aliceRow.id, values: { status: 'DONE' } } }),
+          await editor.client.callTool({ name: 'orbia_table_update', arguments: { id: pageId, rowId: aliceRow.id, values: { status: 'DONE' } } }),
         ) as { values: Record<string, unknown> };
         expect(updated.values.status).toBe('DONE');
 
         // update by filter WITHOUT limit is refused
-        const noLimit = await editor.client.callTool({ name: 'folio_table_update', arguments: { id: pageId, filter: { op: 'and', rules: [] }, values: { status: 'DONE' } } });
+        const noLimit = await editor.client.callTool({ name: 'orbia_table_update', arguments: { id: pageId, filter: { op: 'and', rules: [] }, values: { status: 'DONE' } } });
         expect(noLimit.isError).toBe(true);
 
         // update by filter WITH limit succeeds
         const byFilter = resultJson(
           await editor.client.callTool({
-            name: 'folio_table_update',
+            name: 'orbia_table_update',
             arguments: { id: pageId, filter: { op: 'and', rules: [{ column: 'owner', operator: 'is', value: 'bob' }] }, limit: 10, values: { status: 'DONE' } },
           }),
         ) as { affected: number };
         expect(byFilter.affected).toBe(1);
 
         // list picks this table up in its space
-        const listed = resultJson(await editor.client.callTool({ name: 'folio_table_list', arguments: { space: spaceSlug } })) as { id: string }[];
+        const listed = resultJson(await editor.client.callTool({ name: 'orbia_table_list', arguments: { space: spaceSlug } })) as { id: string }[];
         expect(listed.some((p) => p.id === pageId)).toBe(true);
 
         // delete
-        const del = resultJson(await editor.client.callTool({ name: 'folio_table_delete', arguments: { id: pageId, rowIds: [bobRow.id] } })) as { affected: number };
+        const del = resultJson(await editor.client.callTool({ name: 'orbia_table_delete', arguments: { id: pageId, rowIds: [bobRow.id] } })) as { affected: number };
         expect(del.affected).toBe(1);
 
         const finalDoc = await storage.readFreshTableDoc(pageId);
@@ -416,12 +416,12 @@ describe('server/mcp.ts — folio_table_* tools (real fs + real PG, in-memory MC
     });
   });
 
-  it('folio_table_insert gives an unfilled checkbox the same value the grid does (false, not null), and update leaves it alone', async () => {
+  it('orbia_table_insert gives an unfilled checkbox the same value the grid does (false, not null), and update leaves it alone', async () => {
     const { client, close } = await connectedClient(editorActor());
     try {
       const created = resultJson(
         await client.callTool({
-          name: 'folio_table_create',
+          name: 'orbia_table_create',
           arguments: {
             space: spaceSlug,
             parentPath: '',
@@ -437,19 +437,19 @@ describe('server/mcp.ts — folio_table_* tools (real fs + real PG, in-memory MC
       ) as { id: string };
 
       const inserted = resultJson(
-        await client.callTool({ name: 'folio_table_insert', arguments: { id: created.id, rows: [{ task: 'omit the checkboxes' }, { task: 'tick one', done: true }] } }),
+        await client.callTool({ name: 'orbia_table_insert', arguments: { id: created.id, rows: [{ task: 'omit the checkboxes' }, { task: 'tick one', done: true }] } }),
       ) as { rows: { id: string; values: Record<string, unknown> }[] };
       // unfilled checkbox -> false; its own `default` still wins; other column types stay null
       expect(inserted.rows[0].values).toEqual({ task: 'omit the checkboxes', done: false, reviewed: true, note: null });
       expect(inserted.rows[1].values).toEqual({ task: 'tick one', done: true, reviewed: true, note: null });
 
-      // folio_table_update touches only the listed columns: the checkbox stays false and no other column gains a value
+      // orbia_table_update touches only the listed columns: the checkbox stays false and no other column gains a value
       const updated = resultJson(
-        await client.callTool({ name: 'folio_table_update', arguments: { id: created.id, rowId: inserted.rows[0].id, values: { note: 'edited' } } }),
+        await client.callTool({ name: 'orbia_table_update', arguments: { id: created.id, rowId: inserted.rows[0].id, values: { note: 'edited' } } }),
       ) as { values: Record<string, unknown> };
       expect(updated.values).toEqual({ task: 'omit the checkboxes', done: false, reviewed: true, note: 'edited' });
 
-      const queried = resultJson(await client.callTool({ name: 'folio_table_query', arguments: { id: created.id, format: 'json' } })) as {
+      const queried = resultJson(await client.callTool({ name: 'orbia_table_query', arguments: { id: created.id, format: 'json' } })) as {
         rows: { values: Record<string, unknown> }[];
       };
       expect(queried.rows.map((r) => r.values.done)).toEqual([false, true]);
@@ -463,13 +463,13 @@ describe('server/mcp.ts — folio_table_* tools (real fs + real PG, in-memory MC
     const viewer = await connectedClient(viewerActor());
     try {
       const created = resultJson(
-        await editor.client.callTool({ name: 'folio_table_create', arguments: { space: spaceSlug, parentPath: '', title: 'Viewer Guard Table', columns: [{ name: 'X', type: 'text' }] } }),
+        await editor.client.callTool({ name: 'orbia_table_create', arguments: { space: spaceSlug, parentPath: '', title: 'Viewer Guard Table', columns: [{ name: 'X', type: 'text' }] } }),
       ) as { id: string };
 
-      const read = await viewer.client.callTool({ name: 'folio_table_schema', arguments: { id: created.id } });
+      const read = await viewer.client.callTool({ name: 'orbia_table_schema', arguments: { id: created.id } });
       expect(read.isError).toBeFalsy();
 
-      const write = await viewer.client.callTool({ name: 'folio_table_insert', arguments: { id: created.id, rows: [{ x: 'nope' }] } });
+      const write = await viewer.client.callTool({ name: 'orbia_table_insert', arguments: { id: created.id, rows: [{ x: 'nope' }] } });
       expect(write.isError).toBe(true);
       expect(resultText(write)).toMatch(/editor|role/i);
     } finally {
@@ -482,7 +482,7 @@ describe('server/mcp.ts — folio_table_* tools (real fs + real PG, in-memory MC
     const readOnlyEditorActor: McpActor = { user: editorUser, scopes: ['read'], tokenId: 'test-readonly-token' };
     const { client, close } = await connectedClient(readOnlyEditorActor);
     try {
-      const result = await client.callTool({ name: 'folio_table_create', arguments: { space: spaceSlug, parentPath: '', title: 'Should Not Exist' } });
+      const result = await client.callTool({ name: 'orbia_table_create', arguments: { space: spaceSlug, parentPath: '', title: 'Should Not Exist' } });
       expect(result.isError).toBe(true);
       expect(resultText(result)).toMatch(/write scope/);
     } finally {
@@ -749,11 +749,11 @@ describe('server/mcp.ts — search and fetch (ChatGPT deep research format; real
     expect(await check('get_page_metadata', { id: openDocId })).toMatchObject({ id: openDocId, headings: expect.any(Array), links: expect.any(Array), properties: expect.any(Object) });
     expect(await check('list_unresolved_links', { space: ownSpace })).toMatchObject({ links: expect.any(Array), total: expect.any(Number) });
     expect(await check('list_orphans', { space: ownSpace })).toMatchObject({ pages: expect.any(Array) });
-    expect(await check('resolve_folio_url', { url: `/s/${ownSpace}/p/${openDocId}` })).toMatchObject({ id: openDocId, parentPathForChildren: expect.any(String) });
-    expect((await check('folio_table_list', { space: ownSpace })).tables.map((x: { id: string }) => x.id)).toContain(tableId);
-    expect(await check('folio_table_schema', { id: tableId })).toMatchObject({ rowCount: 0, columns: [expect.objectContaining({ id: 'species' })] });
-    expect(await check('folio_table_query', { id: tableId })).toMatchObject({ total: 0, rows: [] });
-    expect(await check('folio_table_query', { id: tableId, format: 'markdown' })).toMatchObject({ total: 0, markdown: expect.stringContaining('Species') });
+    expect(await check('resolve_orbia_url', { url: `/s/${ownSpace}/p/${openDocId}` })).toMatchObject({ id: openDocId, parentPathForChildren: expect.any(String) });
+    expect((await check('orbia_table_list', { space: ownSpace })).tables.map((x: { id: string }) => x.id)).toContain(tableId);
+    expect(await check('orbia_table_schema', { id: tableId })).toMatchObject({ rowCount: 0, columns: [expect.objectContaining({ id: 'species' })] });
+    expect(await check('orbia_table_query', { id: tableId })).toMatchObject({ total: 0, rows: [] });
+    expect(await check('orbia_table_query', { id: tableId, format: 'markdown' })).toMatchObject({ total: 0, markdown: expect.stringContaining('Species') });
     expect(await check('page_history', { id: openDocId })).toHaveProperty('revisions');
   });
 
@@ -776,14 +776,14 @@ describe('server/mcp.ts — search and fetch (ChatGPT deep research format; real
       expect(await run('update_board', { id: board.id, sketch: { nodes: [{ id: 'a', type: 'rectangle', label: 'A', x: 0, y: 0 }], edges: [] } })).toMatchObject({ id: board.id });
       const shapeId = (await run('read_page', { id: board.id })).scene.shapes[0].id as string;
       expect(await run('board_ops', { id: board.id, ops: [{ op: 'move', ids: [shapeId], dx: 20, dy: 0 }] })).toHaveProperty('summary');
-      const table = await run('folio_table_create', { space: ownSpace, parentPath: '', title: 'Structured table', columns: [{ name: 'Name', type: 'text' }] });
-      const added = await run('folio_table_add_column', { id: table.id, name: 'Count', type: 'number' });
+      const table = await run('orbia_table_create', { space: ownSpace, parentPath: '', title: 'Structured table', columns: [{ name: 'Name', type: 'text' }] });
+      const added = await run('orbia_table_add_column', { id: table.id, name: 'Count', type: 'number' });
       expect(added).toMatchObject({ name: 'Count', type: 'number' });
-      const inserted = await run('folio_table_insert', { id: table.id, rows: [{ name: 'x', count: 1 }] });
+      const inserted = await run('orbia_table_insert', { id: table.id, rows: [{ name: 'x', count: 1 }] });
       expect(inserted.rows).toHaveLength(1);
-      expect(await run('folio_table_update', { id: table.id, rowId: inserted.rows[0].id, values: { count: 2 } })).toMatchObject({ id: inserted.rows[0].id });
-      expect(await run('folio_table_update', { id: table.id, filter: { op: 'and', rules: [] }, limit: 10, values: { count: 3 } })).toMatchObject({ affected: 1 });
-      expect(await run('folio_table_delete', { id: table.id, rowIds: [inserted.rows[0].id] })).toMatchObject({ affected: 1 });
+      expect(await run('orbia_table_update', { id: table.id, rowId: inserted.rows[0].id, values: { count: 2 } })).toMatchObject({ id: inserted.rows[0].id });
+      expect(await run('orbia_table_update', { id: table.id, filter: { op: 'and', rules: [] }, limit: 10, values: { count: 3 } })).toMatchObject({ affected: 1 });
+      expect(await run('orbia_table_delete', { id: table.id, rowIds: [inserted.rows[0].id] })).toMatchObject({ affected: 1 });
     } finally {
       await close();
     }

@@ -9,8 +9,14 @@ import type { ApiTokenScope, OAuthConnectionInfo } from '../../shared/contracts.
 import { query, queryOne } from '../db/pool.js';
 import { redirectHost } from './validate.js';
 
-export const ACCESS_TOKEN_PREFIX = 'folio_oat_';
-export const REFRESH_TOKEN_PREFIX = 'folio_ort_';
+export const ACCESS_TOKEN_PREFIX = 'orbia_oat_';
+export const LEGACY_ACCESS_TOKEN_PREFIX = 'folio_oat_';
+export const REFRESH_TOKEN_PREFIX = 'orbia_ort_';
+
+/** True for an access token this server issues now, or issued before the rename. */
+export function isOAuthAccessToken(token: string): boolean {
+  return token.startsWith(ACCESS_TOKEN_PREFIX) || token.startsWith(LEGACY_ACCESS_TOKEN_PREFIX);
+}
 export const ACCESS_TOKEN_TTL_SECONDS = 60 * 60; // 1 hour
 export const REFRESH_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days, sliding (each rotation issues a new one)
 export const CODE_TTL_SECONDS = 60;

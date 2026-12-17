@@ -72,7 +72,7 @@ describe('AssistantSettingsModal under the personal-key policy', () => {
     stubSettings(SETTINGS);
     renderModal('docs');
 
-    expect(await screen.findByText('This instance uses a shared Folio AI key managed by an administrator.')).toBeTruthy();
+    expect(await screen.findByText('This instance uses a shared Orbia AI key managed by an administrator.')).toBeTruthy();
     expect(screen.getByText('Shared key of this instance')).toBeTruthy();
     expect(screen.queryByPlaceholderText('Paste a Cursor API key')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Check & connect' })).toBeNull();
@@ -89,7 +89,7 @@ describe('AssistantSettingsModal under the personal-key policy', () => {
 
     expect(await screen.findByPlaceholderText('Paste a Cursor API key')).toBeTruthy();
     expect(screen.getByText('Shared key of this space')).toBeTruthy();
-    expect(screen.queryByText('This instance uses a shared Folio AI key managed by an administrator.')).toBeNull();
+    expect(screen.queryByText('This instance uses a shared Orbia AI key managed by an administrator.')).toBeNull();
     expect(fetchMock.mock.calls.some(([url]) => String(url) === '/api/assistant/settings')).toBe(true);
   });
 });

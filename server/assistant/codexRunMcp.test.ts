@@ -1,5 +1,6 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv } from '../env.js';
 // Codex is off by default (providerFlags.ts); these tests are about it switched on. Read at call time.
-process.env.FOLIO_CODEX_ENABLED = '1';
+setOrbiaEnv('CODEX_ENABLED', '1');
 /** The per-run MCP endpoint of a Codex run: a real HTTP server on loopback, an MCP client, no database. */
 import type { SDKCustomTool } from '@cursor/sdk';
 import Fastify, { type FastifyInstance } from 'fastify';
@@ -90,12 +91,12 @@ describe('the run MCP endpoint', () => {
 
   it('is not reachable at all while Codex is off, even from loopback with the right token', async () => {
     const run = openCodexRunMcp(tools);
-    delete process.env.FOLIO_CODEX_ENABLED;
+    deleteOrbiaEnv('CODEX_ENABLED');
     try {
       expect((await post(run.url, { authorization: `Bearer ${run.token}` })).status).toBe(404);
       expect((await app.inject({ method: 'GET', url: new URL(run.url).pathname, remoteAddress: '127.0.0.1' })).statusCode).toBe(404);
     } finally {
-      process.env.FOLIO_CODEX_ENABLED = '1';
+      setOrbiaEnv('CODEX_ENABLED', '1');
       run.close();
     }
   });

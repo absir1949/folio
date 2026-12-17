@@ -1,3 +1,4 @@
+import { orbiaEnv } from '../env.js';
 /**
  * SCIM 2.0 provisioning endpoint, /scim/v2 (RFC 7643 / 7644, the subset Okta, Entra ID, Keycloak SCIM plugins,
  * OneLogin and JumpCloud use), and its admin API under /api/admin/auth/providers/:id/scim.
@@ -32,7 +33,7 @@ import { createScimUser, deleteScimUser, getScimUser, listScimUsers, patchScimUs
 const AUTH_FAIL_PER_MINUTE = 30;
 
 function ratePerMinute(): number {
-  const raw = Number(process.env.FOLIO_SCIM_RATE_PER_MINUTE);
+  const raw = Number(orbiaEnv('SCIM_RATE_PER_MINUTE'));
   return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 1200;
 }
 

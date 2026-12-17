@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { orbiaEnv } from './env.js';
 /**
  * File storage + PostgreSQL-backed page index for Folio (round 4 PG core;
  * round 3 git-native layout; round 5 folder/readme/icon/cover bits).
@@ -1240,7 +1241,7 @@ export function stableUlid(space: string, relPath: string, attempt = 0): string 
 
 /** FOLIO_STABLE_IDS=1: pages CREATED through the API get stableUlid ids too (the demo's reset). */
 export function stableIdsEnabled(): boolean {
-  return ['1', 'true', 'yes', 'on'].includes((process.env.FOLIO_STABLE_IDS ?? '').trim().toLowerCase());
+  return ['1', 'true', 'yes', 'on'].includes((orbiaEnv('STABLE_IDS') ?? '').trim().toLowerCase());
 }
 
 /** The path's stableUlid — unless another page already holds it (then the next one in the same sequence). */
@@ -3885,7 +3886,7 @@ export async function connectSpaceToRepo(
         // there WAS anything new to commit: a space with nothing pending (just its original
         // init commit) still needs that commit to actually reach the — until now genuinely
         // empty — remote.
-        await git.commitAll(dir, `docs(${space}): connect to remote`, { name: 'Folio', email: 'folio@instance' });
+        await git.commitAll(dir, `docs(${space}): connect to remote`, { name: 'Orbia', email: 'orbia@instance' });
         await git.push(dir, branch, askpassScript, space);
       } catch (err) {
         await git.removeRemote(dir, 'origin').catch(() => {});

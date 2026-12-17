@@ -152,7 +152,7 @@ function redirectToClient(reply: FastifyReply, redirectUri: string, issuer: stri
 
 /** The user behind the browser COOKIE session only: a PAT or OAuth token must never approve a new connection. */
 async function cookieUser(request: FastifyRequest): Promise<User | null> {
-  return session.userForToken(request.cookies?.[session.SESSION_COOKIE_NAME]);
+  return session.userForToken(session.sessionCookieToken(request.cookies));
 }
 
 /** DCR clients come from the DB; a CIMD client_id (https URL) is fetched, validated and cached for an hour. */
@@ -296,7 +296,7 @@ export async function registerOAuthRoutes(app: FastifyInstance, opts: OAuthRoute
         requestedScopes: scopes,
         resource,
       });
-      captureServerEvent('oauth_connect_started', request.cookies?.[session.SESSION_COOKIE_NAME], { client_name: clientNameProp(client.clientName) });
+      captureServerEvent('oauth_connect_started', session.sessionCookieToken(request.cookies), { client_name: clientNameProp(client.clientName) });
       return reply.status(200).headers(CONSENT_HEADERS).send(
         renderConsentPage({
           lang: pickLang(user.lang),
@@ -339,7 +339,7 @@ export async function registerOAuthRoutes(app: FastifyInstance, opts: OAuthRoute
       });
       recordAudit(user.id, 'oauth.consent_granted', pending.clientId, { scopes: granted });
       const approvedClient = await store.getClient(pending.clientId);
-      captureServerEvent('oauth_connect_approved', request.cookies?.[session.SESSION_COOKIE_NAME], {
+      captureServerEvent('oauth_connect_approved', session.sessionCookieToken(request.cookies), {
         client_name: clientNameProp(approvedClient?.clientName ?? 'unknown'),
         write: granted.includes('write'),
       });

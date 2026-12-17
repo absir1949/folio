@@ -32,7 +32,7 @@ Fixes are made for the latest released version.
 ## Running Orbia safely
 
 - Put Orbia behind HTTPS whenever it is reachable from the internet.
-- Keep `FOLIO_SECRET` and the database password private, and keep the data
+- Keep `ORBIA_SECRET` and the database password private, and keep the data
   volume and database backups as protected as the instance itself.
 - A personal access token acts with the rights of its owner. Give agents
   tokens with the `read` scope unless they have to write.

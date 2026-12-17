@@ -1,22 +1,22 @@
 # Folio as a Portainer stack: Stacks > Add stack > Web editor, paste this, and
 # set the environment variables listed in README.md. No port other than
-# FOLIO_PORT is published; put your reverse proxy in front of it for HTTPS.
+# ORBIA_PORT is published; put your reverse proxy in front of it for HTTPS.
 services:
   app:
-    image: ${FOLIO_IMAGE:-ghcr.io/evergreen-it-dev/folio:latest}
+    image: ${ORBIA_IMAGE:-${FOLIO_IMAGE:-ghcr.io/evergreen-it-dev/folio:latest}}
     restart: unless-stopped
     ports:
-      - '${FOLIO_BIND:-0.0.0.0}:${FOLIO_PORT:-4870}:4870'
+      - '${ORBIA_BIND:-${FOLIO_BIND:-0.0.0.0}}:${ORBIA_PORT:-${FOLIO_PORT:-4870}}:4870'
     environment:
       NODE_ENV: production
       PORT: '4870'
-      DATABASE_URL: postgresql://folio:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/folio
+      DATABASE_URL: postgresql://orbia:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/orbia
       REDIS_URL: redis://redis:6379
       PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL to the address people will open}
       ASSET_BACKEND: local
       # Left empty, the app generates a secret on first start and keeps it on
       # the data volume (see the command below).
-      FOLIO_SECRET: ${FOLIO_SECRET:-}
+      ORBIA_SECRET: ${ORBIA_SECRET:-${FOLIO_SECRET:-}}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_ALLOWED_DOMAINS: ${GOOGLE_ALLOWED_DOMAINS:-}
@@ -28,18 +28,27 @@ services:
     command:
       - |
         set -e
-        if [ -z "$$FOLIO_SECRET" ]; then
-          secret_file=/app/data/.folio-secret
+        if [ -z "$$ORBIA_SECRET" ] && [ -z "$$FOLIO_SECRET" ]; then
+          secret_file=/app/data/.orbia-secret
+          if [ ! -s "$$secret_file" ] && [ -s /app/data/.folio-secret ]; then
+            secret_file=/app/data/.folio-secret
+          fi
           if [ ! -s "$$secret_file" ]; then
+            secret_file=/app/data/.orbia-secret
             umask 077
             node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))" > "$$secret_file"
+            echo "orbia: generated a new secret in $$secret_file"
           fi
-          FOLIO_SECRET="$$(cat "$$secret_file")"
-          export FOLIO_SECRET
+          export ORBIA_SECRET="$$(cat "$$secret_file")"
+          export FOLIO_SECRET="$$ORBIA_SECRET"
+        else
+          secret="$${ORBIA_SECRET:-$$FOLIO_SECRET}"
+          export ORBIA_SECRET="$$secret"
+          export FOLIO_SECRET="$$secret"
         fi
         exec npx tsx server/index.ts
     volumes:
-      - folio-data:/app/data
+      - orbia-data:/app/data
     depends_on:
       postgres:
         condition: service_healthy
@@ -60,13 +69,13 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: folio
+      POSTGRES_USER: orbia
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
-      POSTGRES_DB: folio
+      POSTGRES_DB: orbia
     volumes:
-      - folio-pg:/var/lib/postgresql/data
+      - orbia-pg:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U folio -d folio']
+      test: ['CMD-SHELL', 'pg_isready -U orbia -d orbia']
       interval: 5s
       timeout: 5s
       retries: 20
@@ -78,5 +87,5 @@ services:
     command: redis-server --save '' --appendonly no
 
 volumes:
-  folio-data:
-  folio-pg:
+  orbia-data:
+  orbia-pg:

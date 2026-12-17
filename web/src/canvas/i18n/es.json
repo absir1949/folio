@@ -1,6 +1,6 @@
 {
   "loading": "Cargando lienzo…",
-  "readOnlyNote": "Lienzo de Obsidian: se muestra tal cual, solo lectura. Folio nunca modifica el archivo.",
+  "readOnlyNote": "Lienzo de Obsidian: se muestra tal cual, solo lectura. Orbia nunca modifica el archivo.",
   "errorTitle": "No se pudo abrir este lienzo",
   "errorHint": "El archivo queda como está. Ábrelo en Obsidian (o corrígelo en Git) para repararlo.",
   "warningsTitle": "Se omitieron algunas partes de este lienzo ({{count}})",
@@ -10,7 +10,7 @@
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
     "zoomReset": "Zoom al 100 %",
-    "convert": "Convertir en pizarra de Folio"
+    "convert": "Convertir en pizarra de Orbia"
   },
   "card": {
     "noAccess": "Sin acceso",
@@ -32,7 +32,7 @@
     }
   },
   "convert": {
-    "title": "Convertir en pizarra de Folio",
+    "title": "Convertir en pizarra de Orbia",
     "intro": "Se crea una pizarra nueva a partir de este lienzo. El lienzo en sí queda exactamente como está.",
     "name": "Nombre de la pizarra",
     "location": "Carpeta",

@@ -12,21 +12,26 @@ services:
       - target: 4870
         published: "4870"
         protocol: tcp
-    # FOLIO_SECRET encrypts saved Git tokens and AI keys and must never change.
+    # ORBIA_SECRET encrypts saved Git tokens and AI keys and must never change.
     # It is generated once, on first start, and kept next to the data in
     # /app/data, so no secret is shipped in this file.
     command:
       - sh
       - -c
       - |
-        [ -s /app/data/.folio-secret ] || (umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /app/data/.folio-secret)
-        FOLIO_SECRET=`cat /app/data/.folio-secret`
-        export FOLIO_SECRET
+        secret_file=/app/data/.orbia-secret
+        if [ ! -s "$$secret_file" ] && [ -s /app/data/.folio-secret ]; then
+          secret_file=/app/data/.folio-secret
+        fi
+        [ -s "$$secret_file" ] || (umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /app/data/.orbia-secret && secret_file=/app/data/.orbia-secret)
+        ORBIA_SECRET=`cat "$$secret_file"`
+        export ORBIA_SECRET
+        export FOLIO_SECRET="$$ORBIA_SECRET"
         exec npx tsx server/index.ts
     environment:
       NODE_ENV: production
       PORT: "4870"
-      DATABASE_URL: postgresql://folio:folio-change-me@foliowiki-db:5432/folio
+      DATABASE_URL: postgresql://orbia:folio-change-me@foliowiki-db:5432/orbia
       REDIS_URL: redis://foliowiki-redis:6379
       PUBLIC_URL: http://localhost:4870
       ASSET_BACKEND: local
@@ -61,7 +66,7 @@ services:
       volumes:
         - container: /app/data
           description:
-            en_US: Git repositories of the spaces, uploaded files, assistant state and the generated FOLIO_SECRET
+            en_US: Git repositories of the spaces, uploaded files, assistant state and the generated ORBIA_SECRET
       envs:
         - container: PUBLIC_URL
           description:
@@ -78,9 +83,9 @@ services:
     container_name: foliowiki-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: folio
+      POSTGRES_USER: orbia
       POSTGRES_PASSWORD: folio-change-me
-      POSTGRES_DB: folio
+      POSTGRES_DB: orbia
     volumes:
       - type: bind
         source: /DATA/AppData/$AppID/pgdata
@@ -88,7 +93,7 @@ services:
     networks:
       - foliowiki-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U folio -d folio"]
+      test: ["CMD-SHELL", "pg_isready -U orbia -d orbia"]
       interval: 5s
       timeout: 5s
       retries: 20

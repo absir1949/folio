@@ -3,7 +3,7 @@
  * user_assistant_settings (one row per user: encrypted Cursor API key + model
  * preference), ai_conversations, ai_messages. Same encryption pattern as
  * userConfluenceCredentials.ts/userGitCredentials.ts — encryptSecret/
- * decryptSecret keyed by FOLIO_SECRET (server/secretCrypto.ts) — and the
+ * decryptSecret keyed by ORBIA_SECRET (server/secretCrypto.ts) — and the
  * decrypted key is returned ONLY by getDecryptedCursorKey, never by the
  * settings-row readers below, mirroring those two modules' own split between
  * "info for an HTTP response" and "server-side only, feeds an outbound call".
@@ -61,9 +61,9 @@ export async function getDecryptedCursorKey(userId: string): Promise<string | nu
   return decryptSecret(row.cursor_key_enc);
 }
 
-/** Throws (via secretCrypto.ts's own key derivation) if FOLIO_SECRET is not set — callers check hasSecretConfigured() first for a clean 409 instead of a raw throw. */
+/** Throws (via secretCrypto.ts's own key derivation) if ORBIA_SECRET is not set — callers check hasSecretConfigured() first for a clean 409 instead of a raw throw. */
 export async function saveCursorKey(userId: string, apiKey: string, keyName: string, email: string | null): Promise<void> {
-  if (!hasSecretConfigured()) throw new Error('FOLIO_SECRET is not set — cannot encrypt/decrypt saved Cursor API keys.');
+  if (!hasSecretConfigured()) throw new Error('ORBIA_SECRET is not set — cannot encrypt/decrypt saved Cursor API keys.');
   const enc = encryptSecret(apiKey);
   await query(
     `INSERT INTO user_assistant_settings (user_id, cursor_key_enc, cursor_key_name, cursor_email, model_id)

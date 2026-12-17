@@ -20,8 +20,8 @@ created it).
 | `read_page` (form id) | The definition: `form.title`, `description`, `public`, `submitButton`, `fields` (`columnId`, `label`, `help`, `required`, `kind`), `form.table.id` (the paired table) and the `etag` |
 | `create_form` | A new form. Without `table` it creates a new paired table too (one column per field). With `table` (a table page id) the form goes under that existing table |
 | `update_form` | Change the title, description, submit button label, `public`, and/or the whole list of `fields` |
-| `folio_table_query` (`form.table.id`) | Read the answers |
-| `folio_table_update_column` | Change the choices of a select/status field, or a column's type (the field follows the column) |
+| `orbia_table_query` (`form.table.id`) | Read the answers |
+| `orbia_table_update_column` | Change the choices of a select/status field, or a column's type (the field follows the column) |
 
 ## Field types
 
@@ -36,7 +36,7 @@ radio group (up to 6 options) or a dropdown (more), several values
 (`multiple: true`) as checkboxes or a searchable list, status with its colours;
 `user` is a searchable member picker; `link` is a URL plus an optional label —
 they are **not** plain text boxes. The choices come live from the paired table's
-column, so changing the options with `folio_table_update_column` changes the
+column, so changing the options with `orbia_table_update_column` changes the
 form at once, and a value outside the options is rejected on submit. Give a
 select/status field its `options` when you create it — without any, the form
 has nothing to offer. A `user` field is shown only to signed-in members; an

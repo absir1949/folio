@@ -12,10 +12,10 @@ const TOKEN_PATTERNS: RegExp[] = [
   /\bghp_[A-Za-z0-9]{20,}/g,
   /\bgithub_pat_[A-Za-z0-9_]{20,}/g,
   /\bxox[bp]-[A-Za-z0-9-]{10,}/g,
-  /\bfolio_pat_[A-Za-z0-9_-]{8,}/g,
+  /\b(?:folio|orbia)_(?:pat|oat|ort)_[A-Za-z0-9_-]{8,}/g,
 ];
 
-const SECRET_ENV_NAME = /(^FOLIO_SECRET$|_API_KEY$|_TOKEN$|_SECRET$|_SECRET_KEY$|_PASSWORD$)/;
+const SECRET_ENV_NAME = /(^FOLIO_SECRET$|^ORBIA_SECRET$|_API_KEY$|_TOKEN$|_SECRET$|_SECRET_KEY$|_PASSWORD$)/;
 
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

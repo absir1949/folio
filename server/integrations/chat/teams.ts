@@ -283,7 +283,7 @@ async function handleComposerAction(activity: TeamsActivity, base: string, cfg: 
   const card = target && await buildCardForTarget(url, target, user);
   if (!card || card.status !== 'ok') return { status: 404, body: {} };
   const tab = `${base}/teams/tab?${new URLSearchParams({ space: page.space, page: page.id })}`;
-  const params = new URLSearchParams({ url: tab, title: 'Folio', height: 'large', width: 'large' });
+  const params = new URLSearchParams({ url: tab, title: 'Orbia', height: 'large', width: 'large' });
   const editorUrl = cfg.catalogAppId ? `https://teams.microsoft.com/l/task/${encodeURIComponent(cfg.catalogAppId)}?${params}` : undefined;
   const image = card.limited ? undefined : await teamsCardImageUrl(page, user, base);
   return { status: 200, body: resultResponse(card, editorUrl, image) };

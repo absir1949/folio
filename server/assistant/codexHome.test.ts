@@ -1,3 +1,4 @@
+import { orbiaEnv, setOrbiaEnv, deleteOrbiaEnv } from '../env.js';
 /** The private directory, the lock and the environment of the Codex CLI: no network, no database, no real CLI. */
 import { mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -73,11 +74,11 @@ describe('buildCodexChildEnv', () => {
   });
 
   it('gives the real process environment no way through', () => {
-    process.env.FOLIO_SECRET = 'folio-secret-for-test';
+    setOrbiaEnv('SECRET', 'folio-secret-for-test');
     try {
       expect(Object.values(buildCodexChildEnv({ home: '/h', tmp: '/t' })).join('\n')).not.toContain('folio-secret-for-test');
     } finally {
-      delete process.env.FOLIO_SECRET;
+      deleteOrbiaEnv('SECRET');
     }
   });
 });

@@ -42,7 +42,7 @@
   "chat.denied": "La connexion a été annulée.",
   "chat.failed": "Une erreur s’est produite pendant la connexion. Recommencez depuis l’application de discussion.",
   "chat.teamsPasteAgain": "Pour connecter Orbia à Teams, collez un lien Orbia dans un message Teams et choisissez Connecter Orbia sur l’aperçu.",
-  "chat.teamsNoSecret": "L’association de Teams n’est pas terminée sur cette instance Orbia : l’administrateur doit définir FOLIO_TEAMS_APP_PASSWORD (un secret client de l’enregistrement de l’application Teams dans Microsoft Entra).",
+  "chat.teamsNoSecret": "L’association de Teams n’est pas terminée sur cette instance Orbia : l’administrateur doit définir ORBIA_TEAMS_APP_PASSWORD (un secret client de l’enregistrement de l’application Teams dans Microsoft Entra).",
   "chat.teamsLinking": "Association de l’utilisateur Teams {name} à votre compte Orbia. Si ce n’est pas vous, fermez cet onglet.",
   "chat.teamsContinue": "Continuer vers Orbia",
   "chat.teamsWrongUser": "Vous êtes connecté à Microsoft avec une autre personne que l’utilisateur Teams pour lequel ce lien a été créé. Ouvrez le lien depuis votre propre Teams.",

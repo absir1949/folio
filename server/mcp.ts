@@ -144,20 +144,20 @@ export const MCP_WRITE_TOOL_NAMES: ReadonlySet<string> = new Set([
   'create_page_from_template',
   'save_page_as_template',
   'create_template',
-  'folio_table_insert',
-  'folio_table_update',
-  'folio_table_delete',
-  'folio_table_add_column',
-  'folio_table_create',
+  'orbia_table_insert',
+  'orbia_table_update',
+  'orbia_table_delete',
+  'orbia_table_add_column',
+  'orbia_table_create',
   'rename_tag',
   'set_page_properties',
   'save_base',
   'create_form',
   'update_form',
-  'folio_table_update_column',
-  'folio_table_delete_column',
-  'folio_table_save_view',
-  'folio_table_delete_view',
+  'orbia_table_update_column',
+  'orbia_table_delete_column',
+  'orbia_table_save_view',
+  'orbia_table_delete_view',
   'convert_canvas_to_board',
   'publish_artifact',
   'append_journal',
@@ -173,11 +173,11 @@ export const MCP_WRITE_TOOL_NAMES: ReadonlySet<string> = new Set([
  * hence the first paragraph stands on its own). English only: it is protocol text for a model.
  */
 export const FOLIO_MCP_INSTRUCTIONS = [
-  'Folio is a team wiki: spaces hold pages (documents, whiteboards, data tables, forms, bases), stored as files in Git. Use these tools to find, read, create and edit pages as the connected user.',
+  'Orbia is a team wiki: spaces hold pages (documents, whiteboards, data tables, forms, bases), stored as files in Git. Use these tools to find, read, create and edit pages as the connected user.',
   '',
-  'Find, then read: list_spaces, search_pages or list_tree, then read_page (search/fetch are read-only twins). resolve_folio_url maps a pasted link to an id. History & links: get_backlinks, page_history, page_at_sha, get_page_metadata, list_unresolved_links, list_orphans, get_graph, list_tags, list_properties, query_base.',
+  'Find, then read: list_spaces, search_pages or list_tree, then read_page (search/fetch are read-only twins). resolve_orbia_url maps a pasted link to an id. History & links: get_backlinks, page_history, page_at_sha, get_page_metadata, list_unresolved_links, list_orphans, get_graph, list_tags, list_properties, query_base.',
   '',
-  'Write minimally (committed to Git as the user): update_page replaces the body (pass baseRevision); create_page, move_page. Tables: call folio_table_schema first, then folio_table_insert/_update/_delete/_add_column/_update_column/_save_view. Forms: create_form/update_form. Artifacts: publish_artifact. Templates: list_templates, create_page_from_template. Properties/tags/bases: set_page_properties (merge:true), rename_tag, save_base. Journals: read_journals, append_journal. Spaces: create_space, promote_page_to_space (promotes a page + children into a new Vault space).',
+  'Write minimally (committed to Git as the user): update_page replaces the body (pass baseRevision); create_page, move_page. Tables: call orbia_table_schema first, then orbia_table_insert/_update/_delete/_add_column/_update_column/_save_view. Forms: create_form/update_form. Artifacts: publish_artifact. Templates: list_templates, create_page_from_template. Properties/tags/bases: set_page_properties (merge:true), rename_tag, save_base. Journals: read_journals, append_journal. Spaces: create_space, promote_page_to_space (promotes a page + children into a new Vault space).',
   '',
   'Permissions: you act with the rights of the connected user, limited by the granted scope (read-only connections cannot write). If a tool reports a missing role or scope, tell the user instead of retrying.',
   '',
@@ -202,7 +202,7 @@ export interface McpActor {
    * The actor then sees exactly ONE published space, read-only, and in it only
    * the public page set (publicSites.isPublicPage: no restricted page, no
    * `.agent/**`, no `_templates/`) — every gate below (checkSpaceRole,
-   * checkPageRole, list_spaces, list_tree, the searches, folio_table_list,
+   * checkPageRole, list_spaces, list_tree, the searches, orbia_table_list,
    * get_backlinks) answers for that space alone, anything else is the same
    * `space not found` / `page not found` as a slug that does not exist. Page
    * history (authors' names and emails, old revisions) is not part of a public
@@ -214,7 +214,7 @@ export interface McpActor {
    * that space's admin, so the run is confined to that one space. Unlike `publicSpace` the actor keeps its own role
    * and the full page set of the space, but every other space is `space not found` / `page not found` for every
    * tool: reads, searches, lists and writes alike (checkSpaceRole, checkPageRole, list_spaces, the searches,
-   * folio_table_list, the team skills).
+   * orbia_table_list, the team skills).
    */
   confineSpace?: string;
 }
@@ -496,7 +496,7 @@ async function checkPageRole(actor: McpActor, id: string, min: SpaceRole): Promi
   return { entry };
 }
 
-/** Same shape as auth/session.ts's requireAgentWriteAllowed — every tool that lets the caller choose a destination directory (create_page, create_board, folio_table_create) checks this before writing, same reasoning as its doc comment: `.agent` content rides into the assistant's own system prompt. */
+/** Same shape as auth/session.ts's requireAgentWriteAllowed — every tool that lets the caller choose a destination directory (create_page, create_board, orbia_table_create) checks this before writing, same reasoning as its doc comment: `.agent` content rides into the assistant's own system prompt. */
 async function checkAgentWriteAllowed(user: User, space: string, parentPath: string): Promise<string | null> {
   if (isAgentPath(storage.normalizeDirParam(parentPath)) && !(await session.canAdministerSpace(user, space))) return '.agent is admin-only';
   return null;
@@ -510,13 +510,13 @@ async function checkAgentWriteAllowed(user: User, space: string, parentPath: str
  * time (built fresh per HTTP request, but before any argument — including
  * WHICH table — is known), so it can never literally embed one specific
  * table's columns; the achievable form of "schema-first" here is: every
- * tool that takes a table `id` says up front to call folio_table_schema
- * first, and folio_table_schema's own RESULT (not its description) is what
+ * tool that takes a table `id` says up front to call orbia_table_schema
+ * first, and orbia_table_schema's own RESULT (not its description) is what
  * actually lays out the real column ids/types/options for that one table.
  */
-const CALL_SCHEMA_FIRST_NOTE = 'Call folio_table_schema first to learn this table\'s REAL column ids, types and option values — never guess them from a title or prior knowledge of a similar table.';
+const CALL_SCHEMA_FIRST_NOTE = 'Call orbia_table_schema first to learn this table\'s REAL column ids, types and option values — never guess them from a title or prior knowledge of a similar table.';
 
-/** Checks role + that the target page really is a data table; one shared shape for every folio_table_* tool. */
+/** Checks role + that the target page really is a data table; one shared shape for every orbia_table_* tool. */
 async function checkTableRole(actor: McpActor, id: string, min: SpaceRole): Promise<{ entry?: PageIndexEntry; error?: string }> {
   const { entry, error } = await checkPageRole(actor, id, min);
   if (error || !entry) return { error };
@@ -524,7 +524,7 @@ async function checkTableRole(actor: McpActor, id: string, min: SpaceRole): Prom
   return { entry };
 }
 
-/** Compact markdown rendering for folio_table_query's `format: 'markdown'` — a plain GFM table, easiest for an LLM caller to skim without parsing JSON. */
+/** Compact markdown rendering for orbia_table_query's `format: 'markdown'` — a plain GFM table, easiest for an LLM caller to skim without parsing JSON. */
 function rowsToMarkdown(columns: TableColumn[], rows: TableRow[]): string {
   if (columns.length === 0) return '(no columns)';
   const header = `| ${columns.map((c) => c.name).join(' | ')} |`;
@@ -536,7 +536,7 @@ function rowsToMarkdown(columns: TableColumn[], rows: TableRow[]): string {
 /**
  * A column definition as the MCP tools take it. The shared `tableColumnSchema` carries no per-field
  * descriptions (the web app never needed them); an agent reading tools/list does, so each field is described
- * here once and reused by create_page, folio_table_create and folio_table_add_column. `id` is separate: optional here.
+ * here once and reused by create_page, orbia_table_create and orbia_table_add_column. `id` is separate: optional here.
  */
 const mcpColumnShape = {
   ...tableColumnSchema.omit({ id: true }).shape,
@@ -579,7 +579,7 @@ function toTableOptions(options: z.infer<typeof mcpOptionsSchema> | undefined): 
 
 /** One field of create_form / update_form: an existing column of the paired table (columnId) or a new column. */
 const mcpFormFieldSchema = z.object({
-  columnId: z.string().optional().describe('Column of the paired table this field fills (from read_page form.fields or folio_table_schema). Omit to add a new column for the field'),
+  columnId: z.string().optional().describe('Column of the paired table this field fills (from read_page form.fields or orbia_table_schema). Omit to add a new column for the field'),
   label: z.string().min(1).optional().describe('The question shown on the form; also the name of a new column. Required for a new field; for an existing column left out = keep the current label'),
   type: tableColumnTypeSchema.optional().describe('New field: text (default), longtext, number, date, checkbox, select, status, user or link. Leave out for an existing column'),
   required: z.boolean().optional().describe('The form cannot be sent without it (default false; for an existing column left out = keep)'),
@@ -617,7 +617,7 @@ function agentThread(thread: CommentThread, liveElements?: Set<string>, liveCell
 
 /** Built fresh per HTTP request by index.ts's /mcp mount, closing directly over that request's already-resolved actor (see the module doc comment for why not one shared instance). */
 export function buildFolioMcpServer(actor: McpActor, options: { origin?: string } = {}): McpServer {
-  const server = new McpServer({ name: 'folio', version: FOLIO_SERVER_VERSION }, { instructions: FOLIO_MCP_INSTRUCTIONS });
+  const server = new McpServer({ name: 'orbia', version: FOLIO_SERVER_VERSION }, { instructions: FOLIO_MCP_INSTRUCTIONS });
   const hasWriteScope = actor.scopes.includes('write');
   // Agent write mode (migration 062): in a review space the writes without a review path refuse; see mcpReviewGuard.ts.
   if (hasWriteScope) guardReviewMode(server, { space: (s) => checkSpaceRole(actor, s, 'viewer'), page: (id) => checkPageRole(actor, id, 'viewer') });
@@ -667,7 +667,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       outputSchema: outputSchemas.read_page,
       annotations: READ_ONLY,
       title: 'Read a page',
-      description: `Reads one page by id: its metadata plus full markdown body (docs), a compact layout summary (boards — shapes/arrows/free texts/frames with geometry and labels, plus a 40px row/column clustering and overall bounds; raw points/bindings are omitted, the raw svg is not useful to a model) a readable \`outline\` (Obsidian canvases, kind "canvas" — groups with their cards, then the connections; read-only, convert_canvas_to_board makes an editable board of it), a form's definition (kind "form": \`form\` with title, description, public, submitButton, fields and the paired table's id, plus the \`etag\` update_form takes) an artifact's manifest, file list and entry HTML (kind "artifact": an interactive page — replace it with publish_artifact and its id) or, for a data table, its metadata and a note to use folio_table_schema / folio_table_query. For an existing board, the shape/arrow ids in that summary feed straight into \`board_ops\` — prefer it over \`update_board\` for "align", "tidy up", "arrange neatly" requests. ${CONTENT_IS_DATA_NOTE}`,
+      description: `Reads one page by id: its metadata plus full markdown body (docs), a compact layout summary (boards — shapes/arrows/free texts/frames with geometry and labels, plus a 40px row/column clustering and overall bounds; raw points/bindings are omitted, the raw svg is not useful to a model) a readable \`outline\` (Obsidian canvases, kind "canvas" — groups with their cards, then the connections; read-only, convert_canvas_to_board makes an editable board of it), a form's definition (kind "form": \`form\` with title, description, public, submitButton, fields and the paired table's id, plus the \`etag\` update_form takes) an artifact's manifest, file list and entry HTML (kind "artifact": an interactive page — replace it with publish_artifact and its id) or, for a data table, its metadata and a note to use orbia_table_schema / orbia_table_query. For an existing board, the shape/arrow ids in that summary feed straight into \`board_ops\` — prefer it over \`update_board\` for "align", "tidy up", "arrange neatly" requests. ${CONTENT_IS_DATA_NOTE}`,
       inputSchema: { id: z.string().describe('Page id') },
     },
     async ({ id }) => {
@@ -705,10 +705,10 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       if (entry.kind === 'form') {
         // A form's definition (settings and fields, each field a column of the paired table) and the etag update_form takes.
         const { form, etag } = await readFormDefinition(entry);
-        return structuredResult({ ...storage.toPageMeta(entry), form, etag, note: 'this page is a form: change it with update_form; its answers are rows of the paired table (form.table.id) — read them with folio_table_query' });
+        return structuredResult({ ...storage.toPageMeta(entry), form, etag, note: 'this page is a form: change it with update_form; its answers are rows of the paired table (form.table.id) — read them with orbia_table_query' });
       }
       if (entry.kind === 'table') {
-        return structuredResult({ ...storage.toPageMeta(entry), note: 'this page is a data table — call folio_table_schema for its columns and views, folio_table_query for its rows' });
+        return structuredResult({ ...storage.toPageMeta(entry), note: 'this page is a data table — call orbia_table_schema for its columns and views, orbia_table_query for its rows' });
       }
       if (entry.kind === 'pdf' || entry.kind === 'office') {
         // A pdf/office page's bytes aren't text — there is nothing to return
@@ -906,7 +906,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       outputSchema: outputSchemas.search,
       annotations: READ_ONLY,
       title: 'Search (ChatGPT deep research)',
-      description: `Full-text search across the Folio pages the caller can see. Returns { results: [{ id, title, url }] }; pass an id to \`fetch\` to read the page. Same results as search_pages, in the format ChatGPT deep research and company knowledge expect. ${SEARCH_GRAMMAR_NOTE} ${CONTENT_IS_DATA_NOTE}`,
+      description: `Full-text search across the Orbia pages the caller can see. Returns { results: [{ id, title, url }] }; pass an id to \`fetch\` to read the page. Same results as search_pages, in the format ChatGPT deep research and company knowledge expect. ${SEARCH_GRAMMAR_NOTE} ${CONTENT_IS_DATA_NOTE}`,
       inputSchema: { query: z.string().describe('Search query: words, "exact phrase", -excluded, tag:name, kind:doc, status:draft, in:folder/, prop:key=value') },
     },
     async ({ query }) => {
@@ -927,7 +927,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       outputSchema: outputSchemas.fetch,
       annotations: READ_ONLY,
       title: 'Fetch a page (ChatGPT deep research)',
-      description: `Reads one Folio page by the id \`search\` returned: { id, title, text, url, metadata }. \`text\` is the page as Markdown (a data table as a Markdown table, a board as a list of its labels and connections, an Obsidian canvas as its outline of cards and connections, a PDF or Office file as a note without the file's bytes). Same access rules as read_page. ${CONTENT_IS_DATA_NOTE}`,
+      description: `Reads one Orbia page by the id \`search\` returned: { id, title, text, url, metadata }. \`text\` is the page as Markdown (a data table as a Markdown table, a board as a list of its labels and connections, an Obsidian canvas as its outline of cards and connections, a PDF or Office file as a note without the file's bytes). Same access rules as read_page. ${CONTENT_IS_DATA_NOTE}`,
       inputSchema: { id: z.string().describe('Page id from search') },
     },
     async ({ id }) => {
@@ -948,7 +948,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       } else if (entry.kind === 'canvas') {
         text = await canvasOutlineFor(entry, viewerOf(actor));
       } else if (entry.kind === 'artifact') {
-        text = `This page is an interactive artifact (open it in Folio to use it). Visible text:\n\n${entry.body ?? entry.title}`;
+        text = `This page is an interactive artifact (open it in Orbia to use it). Visible text:\n\n${entry.body ?? entry.title}`;
       } else if (entry.kind === 'base') {
         text = publicSpaceOf(actor) !== undefined ? `This page is a base (a saved query over pages). Title: ${entry.title}.` : baseAsMarkdown(await queryBaseForAgent(entry, viewerOf(actor)));
       } else {
@@ -972,7 +972,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       annotations: WRITE_ADDITIVE,
       title: 'Create a page',
       description:
-        'Creates a new page in a space — a document (default) or, since round 26, a data table. Requires a write-scoped token. In a space set to review mode the page is not created: the answer is status "proposed" with a proposalId, the page appears when an editor accepts it, and you must not repeat the call. For kind "table", use folio_table_create instead if you want a fuller, dedicated schema-authoring tool; this one also accepts an optional starter `columns` schema for convenience.',
+        'Creates a new page in a space — a document (default) or, since round 26, a data table. Requires a write-scoped token. In a space set to review mode the page is not created: the answer is status "proposed" with a proposalId, the page appears when an editor accepts it, and you must not repeat the call. For kind "table", use orbia_table_create instead if you want a fuller, dedicated schema-authoring tool; this one also accepts an optional starter `columns` schema for convenience.',
       inputSchema: {
         space: z.string().describe('Space slug'),
         parentPath: z.string().describe('Parent directory path relative to the space root; "" for the space root'),
@@ -1238,7 +1238,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       annotations: WRITE_OVERWRITES,
       title: 'Update a page',
       description:
-        "Replaces a document page's WHOLE body markdown; it is not a merge. Pass `baseRevision` (the `bodyRevision` read_page returned) to protect against a stale read: if the page changed since, nothing is written and the call fails with `revision_conflict` and the current revision; read the page again, apply the change to the current text and retry. Without `baseRevision` the write is unconditional and replaces anything typed into the page after you read it (the replaced text is kept in a backup). Underline is written `++text++`, never `<ins>`/`<u>`. Does NOT support data tables — a table has no single body to replace; use folio_table_insert/folio_table_update/folio_table_add_column instead. Requires a write-scoped token. In a space set to review mode the page is NOT changed: the answer is status 'proposed' with a proposalId, the new text applies when an editor accepts it, and you must not repeat the call (a new call replaces your open proposal).",
+        "Replaces a document page's WHOLE body markdown; it is not a merge. Pass `baseRevision` (the `bodyRevision` read_page returned) to protect against a stale read: if the page changed since, nothing is written and the call fails with `revision_conflict` and the current revision; read the page again, apply the change to the current text and retry. Without `baseRevision` the write is unconditional and replaces anything typed into the page after you read it (the replaced text is kept in a backup). Underline is written `++text++`, never `<ins>`/`<u>`. Does NOT support data tables — a table has no single body to replace; use orbia_table_insert/orbia_table_update/orbia_table_add_column instead. Requires a write-scoped token. In a space set to review mode the page is NOT changed: the answer is status 'proposed' with a proposalId, the new text applies when an editor accepts it, and you must not repeat the call (a new call replaces your open proposal).",
       inputSchema: {
         id: z.string().describe('Page id'),
         markdown: z.string().describe('New body markdown (the whole page)'),
@@ -1249,7 +1249,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       if (!hasWriteScope) return errorResult('this action requires a token with write scope');
       const { entry, error } = await checkPageRole(actor, id, 'editor');
       if (error || !entry) return errorResult(error ?? 'page not found');
-      if (entry.kind === 'table') return errorResult('update_page does not support data tables — use folio_table_insert/folio_table_update/folio_table_add_column instead');
+      if (entry.kind === 'table') return errorResult('update_page does not support data tables — use orbia_table_insert/orbia_table_update/orbia_table_add_column instead');
       if (entry.kind !== 'doc') return errorResult('update_page only supports document pages, not boards');
       // Agent write mode (migration 062): in a review space the text is proposed and the page stays as it is.
       if ((await proposals.getAgentWriteMode(entry.space)) === 'review') {
@@ -1285,14 +1285,14 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
   );
 
   server.registerTool(
-    'resolve_folio_url',
+    'resolve_orbia_url',
     {
-      outputSchema: outputSchemas.resolve_folio_url,
+      outputSchema: outputSchemas.resolve_orbia_url,
       annotations: READ_ONLY,
-      title: 'Resolve a Folio link to the page it shows',
+      title: 'Resolve an Orbia link to the page it shows',
       description:
-        'Turns a Folio URL or path the user pasted into the concrete page it displays: `/s/<space>` (no /p/) is the SPACE HOME PAGE (its index.md), not "the whole space"; `/s/<space>/p/<pageId>` is that page; `/s/<space>/d/<dir>` is the folder\'s index page. Call it whenever a message contains a Folio link, then read/edit THAT page (its `id`) and create new pages under `parentPathForChildren`.',
-      inputSchema: { url: z.string().describe('Full Folio URL or an app path starting with /s/') },
+        'Turns an Orbia URL or path the user pasted into the concrete page it displays: `/s/<space>` (no /p/) is the SPACE HOME PAGE (its index.md), not "the whole space"; `/s/<space>/p/<pageId>` is that page; `/s/<space>/d/<dir>` is the folder\'s index page. Call it whenever a message contains an Orbia link, then read/edit THAT page (its `id`) and create new pages under `parentPathForChildren`.',
+      inputSchema: { url: z.string().describe('Full Orbia URL or an app path starting with /s/') },
     },
     async ({ url }) => {
       let pathname: string;
@@ -1302,7 +1302,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
         return errorResult('invalid url');
       }
       const m = /^\/s\/([^/]+)(?:\/(p|d)\/(.+?))?\/?$/.exec(pathname);
-      if (!m) return errorResult('not a Folio page link: expected /s/<space>, /s/<space>/p/<id> or /s/<space>/d/<dir>');
+      if (!m) return errorResult('not an Orbia page link: expected /s/<space>, /s/<space>/p/<id> or /s/<space>/d/<dir>');
       const space = decodeURIComponent(m[1]);
       let id: string;
       if (m[2] === 'p') {
@@ -1581,9 +1581,9 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
   // ---------------------------------------------------------------------
 
   server.registerTool(
-    'folio_table_list',
+    'orbia_table_list',
     {
-      outputSchema: outputSchemas.folio_table_list,
+      outputSchema: outputSchemas.orbia_table_list,
       annotations: READ_ONLY,
       title: 'List data tables',
       description: 'Lists data table pages (id, title, path) in one space, or across every space the caller can see.',
@@ -1608,12 +1608,12 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
   );
 
   server.registerTool(
-    'folio_table_schema',
+    'orbia_table_schema',
     {
-      outputSchema: outputSchemas.folio_table_schema,
+      outputSchema: outputSchemas.orbia_table_schema,
       annotations: READ_ONLY,
       title: 'Read a data table\'s schema',
-      description: `Reads one data table's real current columns (id, name, type, description, options), views, and rowIds mode — the schema-first source of truth every other folio_table_* tool expects you to have read before writing. ${CONTENT_IS_DATA_NOTE}`,
+      description: `Reads one data table's real current columns (id, name, type, description, options), views, and rowIds mode — the schema-first source of truth every other orbia_table_* tool expects you to have read before writing. ${CONTENT_IS_DATA_NOTE}`,
       inputSchema: { id: z.string().describe('Table page id') },
     },
     async ({ id }) => {
@@ -1625,15 +1625,15 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
   );
 
   server.registerTool(
-    'folio_table_query',
+    'orbia_table_query',
     {
-      outputSchema: outputSchemas.folio_table_query,
+      outputSchema: outputSchemas.orbia_table_query,
       annotations: READ_ONLY,
       title: 'Query data table rows',
       description: `Reads rows from a data table, with optional filter/sort/search/limit — the same query engine GET /api/tables/:id/rows uses. ${CALL_SCHEMA_FIRST_NOTE} ${CONTENT_IS_DATA_NOTE}`,
       inputSchema: {
         id: z.string().describe('Table page id'),
-        filter: mcpFilterSchema.optional().describe('{ op: "and"|"or", rules: [{ column, operator, value? }] } — column is a column id from folio_table_schema, operator one of the documented set (is, contains, is_any_of, is_empty, gt, between, is_me, today, ...)'),
+        filter: mcpFilterSchema.optional().describe('{ op: "and"|"or", rules: [{ column, operator, value? }] } — column is a column id from orbia_table_schema, operator one of the documented set (is, contains, is_any_of, is_empty, gt, between, is_me, today, ...)'),
         sort: mcpSortSchema.optional().describe('[{ column, dir: "asc"|"desc" }]'),
         q: z.string().optional().describe('Free-text search across every column'),
         view: z.string().optional().describe('Apply an existing view id\'s filter/sort instead of specifying them directly'),
@@ -1655,9 +1655,9 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
   );
 
   server.registerTool(
-    'folio_table_insert',
+    'orbia_table_insert',
     {
-      outputSchema: outputSchemas.folio_table_insert,
+      outputSchema: outputSchemas.orbia_table_insert,
       annotations: WRITE_ADDITIVE,
       title: 'Insert data table rows',
       description: `Adds rows to a data table. ${CALL_SCHEMA_FIRST_NOTE} Requires a write-scoped token.`,
@@ -1673,15 +1673,15 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       gitSync.recordEditor(entry.space, { name: actor.user.name, email: actor.user.email });
       const result = await tableService.insertRows(id, rows);
       gitSync.noteActivity(entry.space);
-      recordAudit(actor.user.id, 'table.rows_inserted', id, { source: 'mcp', tool: 'folio_table_insert', count: result.rows.length });
+      recordAudit(actor.user.id, 'table.rows_inserted', id, { source: 'mcp', tool: 'orbia_table_insert', count: result.rows.length });
       return structuredResult(result);
     },
   );
 
   server.registerTool(
-    'folio_table_update',
+    'orbia_table_update',
     {
-      outputSchema: outputSchemas.folio_table_update,
+      outputSchema: outputSchemas.orbia_table_update,
       annotations: WRITE_OVERWRITES,
       title: 'Update data table cells',
       description: `Updates cell values in a data table, either one row by id, or every row matching a filter (filter usage REQUIRES limit, as a guard against an unbounded bulk edit). ${CALL_SCHEMA_FIRST_NOTE} Requires a write-scoped token.`,
@@ -1704,21 +1704,21 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       if (rowId) {
         const row = await tableService.updateRowCells(id, rowId, values);
         gitSync.noteActivity(entry.space);
-        recordAudit(actor.user.id, 'table.row_updated', id, { source: 'mcp', tool: 'folio_table_update', rowId });
+        recordAudit(actor.user.id, 'table.row_updated', id, { source: 'mcp', tool: 'orbia_table_update', rowId });
         return structuredResult(row);
       }
       const matched = await tableService.queryRows(id, { filter, limit, ctx: { currentUser: actor.user.username ?? undefined } });
       const result = await tableService.bulkRows(id, matched.rows.map((r) => r.id), values);
       gitSync.noteActivity(entry.space);
-      recordAudit(actor.user.id, 'table.rows_updated', id, { source: 'mcp', tool: 'folio_table_update', count: result.affected });
+      recordAudit(actor.user.id, 'table.rows_updated', id, { source: 'mcp', tool: 'orbia_table_update', count: result.affected });
       return structuredResult(result);
     },
   );
 
   server.registerTool(
-    'folio_table_delete',
+    'orbia_table_delete',
     {
-      outputSchema: outputSchemas.folio_table_delete,
+      outputSchema: outputSchemas.orbia_table_delete,
       annotations: WRITE_DELETES,
       title: 'Delete data table rows',
       description: 'Deletes rows from a data table by id. Requires a write-scoped token.',
@@ -1731,15 +1731,15 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       gitSync.recordEditor(entry.space, { name: actor.user.name, email: actor.user.email });
       const result = await tableService.bulkRows(id, rowIds);
       gitSync.noteActivity(entry.space);
-      recordAudit(actor.user.id, 'table.rows_deleted', id, { source: 'mcp', tool: 'folio_table_delete', count: result.affected });
+      recordAudit(actor.user.id, 'table.rows_deleted', id, { source: 'mcp', tool: 'orbia_table_delete', count: result.affected });
       return structuredResult(result);
     },
   );
 
   server.registerTool(
-    'folio_table_add_column',
+    'orbia_table_add_column',
     {
-      outputSchema: outputSchemas.folio_table_add_column,
+      outputSchema: outputSchemas.orbia_table_add_column,
       annotations: WRITE_ADDITIVE,
       title: 'Add a data table column',
       description: 'Adds a new column to a data table, with its type and (for select/status) its options. The column id is derived from `name` unless `columnId` is given. Requires a write-scoped token.',
@@ -1756,15 +1756,15 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       gitSync.recordEditor(entry.space, { name: actor.user.name, email: actor.user.email });
       const column = await tableService.addColumn(id, withNewColumnDefaults({ ...columnInput, id: columnId }));
       gitSync.noteActivity(entry.space);
-      recordAudit(actor.user.id, 'table.column_added', id, { source: 'mcp', tool: 'folio_table_add_column', columnId: column.id });
+      recordAudit(actor.user.id, 'table.column_added', id, { source: 'mcp', tool: 'orbia_table_add_column', columnId: column.id });
       return structuredResult(column);
     },
   );
 
   server.registerTool(
-    'folio_table_create',
+    'orbia_table_create',
     {
-      outputSchema: outputSchemas.folio_table_create,
+      outputSchema: outputSchemas.orbia_table_create,
       annotations: WRITE_ADDITIVE,
       title: 'Create a data table',
       description: 'Creates a new data table page in a space, from an explicit column schema (types, descriptions, select/status options). Requires a write-scoped token.',
@@ -1790,21 +1790,21 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       gitSync.recordEditor(space, { name: actor.user.name, email: actor.user.email });
       const meta = await tableService.createTable(space, parentPath, title, resolvedColumns, resolveTextLanguage(actor.user.lang));
       gitSync.noteActivity(space);
-      recordAudit(actor.user.id, 'page.created', meta.id, { source: 'mcp', tool: 'folio_table_create' });
+      recordAudit(actor.user.id, 'page.created', meta.id, { source: 'mcp', tool: 'orbia_table_create' });
       return structuredResult(meta);
     },
   );
 
   server.registerTool(
-    'folio_table_update_column',
+    'orbia_table_update_column',
     {
-      outputSchema: outputSchemas.folio_table_update_column,
+      outputSchema: outputSchemas.orbia_table_update_column,
       annotations: WRITE_OVERWRITES,
       title: 'Change a data table column',
       description: `Changes one column of a data table, like the column menu in the web app: rename it, change its type (values are converted; the answer says how many were converted and how many could not be and were cleared), its hint, width, alignment, select/status options (the WHOLE list: give every option to keep), multiple, allowCreate, precision, time or default. Only the fields you give change. ${CALL_SCHEMA_FIRST_NOTE} Requires a write-scoped token.`,
       inputSchema: {
         id: z.string().describe('Table page id'),
-        columnId: z.string().describe('Id of the column to change (from folio_table_schema)'),
+        columnId: z.string().describe('Id of the column to change (from orbia_table_schema)'),
         ...mcpColumnShape,
         name: mcpColumnShape.name.optional().describe('New column title'),
         type: mcpColumnShape.type.optional().describe('New column type; existing values are converted'),
@@ -1821,7 +1821,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       try {
         const result = await tableService.updateColumn(id, columnId, patch);
         gitSync.noteActivity(entry.space);
-        recordAudit(actor.user.id, 'table.column_updated', id, { source: 'mcp', tool: 'folio_table_update_column', columnId, keys: Object.keys(patch) });
+        recordAudit(actor.user.id, 'table.column_updated', id, { source: 'mcp', tool: 'orbia_table_update_column', columnId, keys: Object.keys(patch) });
         return structuredResult(result);
       } catch (updateErr) {
         if (updateErr instanceof HttpError) return errorResult(updateErr.message);
@@ -1831,13 +1831,13 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
   );
 
   server.registerTool(
-    'folio_table_delete_column',
+    'orbia_table_delete_column',
     {
-      outputSchema: outputSchemas.folio_table_delete_column,
+      outputSchema: outputSchemas.orbia_table_delete_column,
       annotations: WRITE_DELETES,
       title: 'Delete a data table column',
       description: 'Deletes one column of a data table and every value in it, like "Delete column" in the web app (the values stay in the page history). A form field that fills this column stops being answerable: change the form with update_form. Ask the user first. Requires a write-scoped token.',
-      inputSchema: { id: z.string().describe('Table page id'), columnId: z.string().describe('Id of the column to delete (from folio_table_schema)') },
+      inputSchema: { id: z.string().describe('Table page id'), columnId: z.string().describe('Id of the column to delete (from orbia_table_schema)') },
     },
     async ({ id, columnId }) => {
       if (!hasWriteScope) return errorResult('this action requires a token with write scope');
@@ -1851,21 +1851,21 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
         throw deleteErr;
       }
       gitSync.noteActivity(entry.space);
-      recordAudit(actor.user.id, 'table.column_deleted', id, { source: 'mcp', tool: 'folio_table_delete_column', columnId });
+      recordAudit(actor.user.id, 'table.column_deleted', id, { source: 'mcp', tool: 'orbia_table_delete_column', columnId });
       return structuredResult({ deleted: columnId });
     },
   );
 
   server.registerTool(
-    'folio_table_save_view',
+    'orbia_table_save_view',
     {
-      outputSchema: outputSchemas.folio_table_save_view,
+      outputSchema: outputSchemas.orbia_table_save_view,
       annotations: { ...WRITE_OVERWRITES, idempotentHint: false }, // without viewId every call adds a view
       title: 'Create or change a data table view',
-      description: `Creates a view (a tab of a data table: its own filter, sort, hidden columns and column order) or changes one, like the view tabs in the web app. Without \`viewId\` a new view is added (\`name\` required); with it only the fields you give change. \`filter\` and \`sort\` use the same shapes as folio_table_query. ${CALL_SCHEMA_FIRST_NOTE} Requires a write-scoped token.`,
+      description: `Creates a view (a tab of a data table: its own filter, sort, hidden columns and column order) or changes one, like the view tabs in the web app. Without \`viewId\` a new view is added (\`name\` required); with it only the fields you give change. \`filter\` and \`sort\` use the same shapes as orbia_table_query. ${CALL_SCHEMA_FIRST_NOTE} Requires a write-scoped token.`,
       inputSchema: {
         id: z.string().describe('Table page id'),
-        viewId: z.string().optional().describe('View to change (from folio_table_schema); omit to create a view'),
+        viewId: z.string().optional().describe('View to change (from orbia_table_schema); omit to create a view'),
         name: z.string().min(1).optional().describe('Tab name; required to create'),
         filter: mcpFilterSchema.optional().describe('Rows the view shows: { op: "and"|"or", rules: [{ column, operator, value? }] }'),
         sort: mcpSortSchema.optional().describe('Sort order: [{ column, dir }]'),
@@ -1910,7 +1910,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
           view = await tableService.updateView(id, viewId, patch);
         }
         gitSync.noteActivity(entry.space);
-        recordAudit(actor.user.id, viewId === undefined ? 'table.view_added' : 'table.view_updated', id, { source: 'mcp', tool: 'folio_table_save_view', viewId: view.id });
+        recordAudit(actor.user.id, viewId === undefined ? 'table.view_added' : 'table.view_updated', id, { source: 'mcp', tool: 'orbia_table_save_view', viewId: view.id });
         return structuredResult({ created: viewId === undefined, view });
       } catch (viewErr) {
         if (viewErr instanceof HttpError) return errorResult(viewErr.message);
@@ -1920,13 +1920,13 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
   );
 
   server.registerTool(
-    'folio_table_delete_view',
+    'orbia_table_delete_view',
     {
-      outputSchema: outputSchemas.folio_table_delete_view,
+      outputSchema: outputSchemas.orbia_table_delete_view,
       annotations: WRITE_DELETES,
       title: 'Delete a data table view',
       description: 'Deletes one view (tab) of a data table; the rows are not touched. The last view of a table cannot be deleted. Requires a write-scoped token.',
-      inputSchema: { id: z.string().describe('Table page id'), viewId: z.string().describe('Id of the view to delete (from folio_table_schema)') },
+      inputSchema: { id: z.string().describe('Table page id'), viewId: z.string().describe('Id of the view to delete (from orbia_table_schema)') },
     },
     async ({ id, viewId }) => {
       if (!hasWriteScope) return errorResult('this action requires a token with write scope');
@@ -1940,7 +1940,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
         throw deleteErr;
       }
       gitSync.noteActivity(entry.space);
-      recordAudit(actor.user.id, 'table.view_deleted', id, { source: 'mcp', tool: 'folio_table_delete_view', viewId });
+      recordAudit(actor.user.id, 'table.view_deleted', id, { source: 'mcp', tool: 'orbia_table_delete_view', viewId });
       return structuredResult({ deleted: viewId });
     },
   );
@@ -1957,7 +1957,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       annotations: WRITE_ADDITIVE,
       title: 'Create a form',
       description:
-        'Creates a form page: questions people answer, each answer a new row of a data table paired with the form. Without `table` a new table is created together with the form, as the form\'s child page, with one column per field (like "+ → Form" in the web app). With `table` (a table page id) the form is placed under that existing table (like "Create a form" on a table; `parentPath` is then ignored) and starts with one field per column — or with exactly `fields` when given (an existing column by `columnId`, a new column without it). Field types: text, longtext, number, date, checkbox, select, status, user, link. Folio adds "Submitted at" and "Submitter" to the table on the first answer. A form is private to space members until `public: true` plus a share link of the form. Returns the form, the paired table id, the columns added and the `etag` for update_form. Requires an editor role and a write-scoped token.',
+        'Creates a form page: questions people answer, each answer a new row of a data table paired with the form. Without `table` a new table is created together with the form, as the form\'s child page, with one column per field (like "+ → Form" in the web app). With `table` (a table page id) the form is placed under that existing table (like "Create a form" on a table; `parentPath` is then ignored) and starts with one field per column — or with exactly `fields` when given (an existing column by `columnId`, a new column without it). Field types: text, longtext, number, date, checkbox, select, status, user, link. Orbia adds "Submitted at" and "Submitter" to the table on the first answer. A form is private to space members until `public: true` plus a share link of the form. Returns the form, the paired table id, the columns added and the `etag` for update_form. Requires an editor role and a write-scoped token.',
       inputSchema: {
         space: z.string().describe('Space slug'),
         parentPath: z.string().optional().describe('Parent directory path relative to the space root; "" (default) for the space root. Ignored with `table`'),
@@ -2057,7 +2057,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       annotations: WRITE_ADDITIVE,
       title: 'Convert a canvas to a board',
       description:
-        'Makes a NEW editable Folio board (Excalidraw) from an Obsidian canvas page (kind "canvas"), like "Convert to Folio board" in the web app; the canvas itself is not changed. Groups become frames, cards become labelled rectangles (notes and files as their title with a link), connections become arrows; what could not be carried over is listed in `report.losses`. The board goes next to the canvas unless `parentPath` is given, and is committed at once as the connected user. Requires read access to the canvas, an editor role in the space and a write-scoped token.',
+        'Makes a NEW editable Orbia board (Excalidraw) from an Obsidian canvas page (kind "canvas"), like "Convert to Orbia board" in the web app; the canvas itself is not changed. Groups become frames, cards become labelled rectangles (notes and files as their title with a link), connections become arrows; what could not be carried over is listed in `report.losses`. The board goes next to the canvas unless `parentPath` is given, and is committed at once as the connected user. Requires read access to the canvas, an editor role in the space and a write-scoped token.',
       inputSchema: {
         id: z.string().describe('Page id of the canvas (kind "canvas")'),
         title: z.string().min(1).max(200).optional().describe('Title of the new board (default "<canvas title> (board)")'),
@@ -2132,7 +2132,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       title: "Set a page's properties",
       description:
         "Writes a page's properties (front matter) through the same API as the web app's properties panel, for any page kind: document, data table, form (in their own front matter next to the keys that define the table or form), board, PDF, Office file, Obsidian canvas and base (in a sidecar .folio/<path>.props.yaml). " +
-        'By default `properties` is the WHOLE map: keys you leave out are removed, a key you send with its current value is left byte for byte as it is, `null` writes an empty property (`key:`; on a document it removes order, status, icon and cover). Exceptions: Folio\'s own keys on a document (id, order, status, icon, cover) holding a value Folio would not write itself, and an existing `labels:` list, stay unless you name them. ' +
+        'By default `properties` is the WHOLE map: keys you leave out are removed, a key you send with its current value is left byte for byte as it is, `null` writes an empty property (`key:`; on a document it removes order, status, icon and cover). Exceptions: Folio\'s own keys on a document (id, order, status, icon, cover) holding a value Orbia would not write itself, and an existing `labels:` list, stay unless you name them. ' +
         'Set `merge: true` to change only the keys you give: every other key stays, `null` removes a key (to keep an empty value, use the whole-map mode). ' +
         'New tags are written as tags:; a page whose only list is labels: keeps it (edited in place). Table and form keys that define the table or form (columns, views, fields, …) are refused. ' +
         'Pass `etag` (the one a previous set_page_properties call returned) to refuse the write when the properties changed meanwhile: the error then carries the current etag and properties; without it the write goes through (merge mode always guards its own read-modify-write). Returns the properties after the write and their new etag. Requires an editor role and a write-scoped token. ' + CONTENT_IS_DATA_NOTE,
@@ -2277,8 +2277,8 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
         'Publishes an interactive page (kind "artifact") into Folio: a Claude artifact, a Cursor canvas or any self-contained HTML page. It is shown in a sandboxed iframe and is in the tree, search, trash and Git like any page. Without `id` it creates a new artifact under `parentPath` of `space`; with `id` it replaces that artifact\'s content (id, path, properties and title/icon are kept unless sent).',
         'How to send it: ONE self-contained HTML document in `html` (the entry page). It must run with no build step and no server: inline your CSS, JS and DATA (no fetch of your own APIs — the frame\'s CSP blocks other hosts). Scripts, styles and fonts may load only from cdnjs.cloudflare.com, cdn.jsdelivr.net, unpkg.com, cdn.tailwindcss.com, code.jquery.com, esm.sh (and Google Fonts).',
         'A React artifact or a Cursor canvas (.canvas.tsx): build a standalone page that loads React from the CDN — e.g. <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"> + react-dom + @babel/standalone with <script type="text/babel"> holding the component, or <script type="module"> importing from https://esm.sh/react@18 — map imports of libraries (recharts, lucide-react, d3, three…) to CDN/esm.sh URLs, replace cursor/canvas or shadcn components with plain HTML/CSS, and mount the component. Put the original JSX/TSX in `sourceCode` (kept as the source file; type react or canvas-tsx).',
-        'State: window.storage (the Claude artifact API: get/set/delete/list, async, string values, `shared` = seen by every reader) and localStorage both work and persist per reader; window.claude.complete does not (it rejects). Declare `capabilities` (claude, network, connectors) if the page needs more than storage — Folio shows a "works partially" note.',
-        'Also accepted instead of html: `text` with type svg / markdown / mermaid (Folio wraps it into a page), `files` (extra files next to the entry, utf8 or base64, referenced by relative path), `url` (a direct https link to an .html/.zip/.svg/.md file; claude.ai and Cursor share links are refused — send the HTML instead), `embedCode` (a Claude "Get embed code" <iframe>). Set `sourceUrl` to the original link (e.g. the claude.ai share URL) and `origin` (claude / cursor / other) when you know them. `properties` become page properties. Requires an editor role and a write-scoped token.',
+        'State: window.storage (the Claude artifact API: get/set/delete/list, async, string values, `shared` = seen by every reader) and localStorage both work and persist per reader; window.claude.complete does not (it rejects). Declare `capabilities` (claude, network, connectors) if the page needs more than storage — Orbia shows a "works partially" note.',
+        'Also accepted instead of html: `text` with type svg / markdown / mermaid (Orbia wraps it into a page), `files` (extra files next to the entry, utf8 or base64, referenced by relative path), `url` (a direct https link to an .html/.zip/.svg/.md file; claude.ai and Cursor share links are refused — send the HTML instead), `embedCode` (a Claude "Get embed code" <iframe>). Set `sourceUrl` to the original link (e.g. the claude.ai share URL) and `origin` (claude / cursor / other) when you know them. `properties` become page properties. Requires an editor role and a write-scoped token.',
       ].join('\n\n'),
       inputSchema: {
         space: z.string().describe('Space slug'),
@@ -2393,7 +2393,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       annotations: WRITE_ADDITIVE,
       title: 'Comment on a passage of a page, an element of a board or a cell of a table',
       description:
-        'Starts a comment thread. On a document page: attached to the FIRST occurrence of `quote` in the page\'s current text (the markdown as read_page returns it, including any formatting characters — copy it exactly); fails when the quote is not on the page. On a board: pass `elementId` (a shape/arrow/text id from read_page) instead of `quote`; fails when the board has no such element. On a table: pass BOTH `rowId` and `columnId` (row ids from folio_table_query, column ids from folio_table_schema) to comment on that cell; fails when the table has no such row or column. The comment is authored by the connected user and does not change the page. Requires a write-scoped token and a signed-in account that can read the page. Not available on a public site. Returns the new thread.',
+        'Starts a comment thread. On a document page: attached to the FIRST occurrence of `quote` in the page\'s current text (the markdown as read_page returns it, including any formatting characters — copy it exactly); fails when the quote is not on the page. On a board: pass `elementId` (a shape/arrow/text id from read_page) instead of `quote`; fails when the board has no such element. On a table: pass BOTH `rowId` and `columnId` (row ids from orbia_table_query, column ids from orbia_table_schema) to comment on that cell; fails when the table has no such row or column. The comment is authored by the connected user and does not change the page. Requires a write-scoped token and a signed-in account that can read the page. Not available on a public site. Returns the new thread.',
       inputSchema: {
         page: z.string().describe('Page id'),
         quote: z.string().min(1).max(COMMENT_QUOTE_MAX).optional().describe('Documents: exact text from the page to attach the comment to; the first occurrence is used'),
@@ -2419,7 +2419,7 @@ export function buildFolioMcpServer(actor: McpActor, options: { origin?: string 
       } else if (entry.kind === 'table') {
         if (!rowId || !columnId) return errorResult('a comment on a table needs both rowId and columnId (a row id and a column id from the table)');
         const target = await commentStore.tableCellTarget(entry.id, rowId, columnId);
-        if (!target) return errorResult('the table has no such row or column; take the ids from folio_table_query and folio_table_schema');
+        if (!target) return errorResult('the table has no such row or column; take the ids from orbia_table_query and orbia_table_schema');
         thread = await commentStore.createThread(entry.id, actor.user.id, { target, body });
       } else {
         if (!quote) return errorResult('a comment on a document needs quote (text from the page)');

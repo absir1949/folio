@@ -65,8 +65,8 @@ function PlatformCard({ platform, status }: { platform: ChatPlatform; status: Ch
   const { t } = useTranslation('app');
   const download =
     platform === 'slack'
-      ? { href: '/api/admin/integrations/chat/slack-manifest.yaml', file: 'folio-slack-manifest.yaml', label: t('chatAdmin.slackManifest'), enabled: true }
-      : { href: '/api/admin/integrations/chat/teams-package.zip', file: 'folio-teams-app.zip', label: t('chatAdmin.teamsPackage'), enabled: status.env.FOLIO_TEAMS_APP_ID === true };
+      ? { href: '/api/admin/integrations/chat/slack-manifest.yaml', file: 'orbia-slack-manifest.yaml', label: t('chatAdmin.slackManifest'), enabled: true }
+      : { href: '/api/admin/integrations/chat/teams-package.zip', file: 'orbia-teams-app.zip', label: t('chatAdmin.teamsPackage'), enabled: status.env.ORBIA_TEAMS_APP_ID === true };
   return (
     <section className="rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
       <div className="mb-3 flex flex-wrap items-center gap-2">

@@ -356,7 +356,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
   });
 
   // -------------------------------------------------------------------
-  // Table creation helper (used by the folio_table_create MCP tool)
+  // Table creation helper (used by the orbia_table_create MCP tool)
   // -------------------------------------------------------------------
 
   describe('createTable', () => {

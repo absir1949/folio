@@ -122,12 +122,12 @@ describe('Onboarding — a first run (no space yet)', () => {
     // 2. What Folio can do — and not a word about the assistant here.
     await screen.findByRole('heading', { name: 'What you can do in Folio' });
     expect(screen.getAllByRole('listitem')).toHaveLength(6);
-    expect(document.body.textContent).not.toMatch(/Folio AI|assistant|agent/i);
+    expect(document.body.textContent).not.toMatch(/Orbia AI|assistant|agent/i);
     expect(posts(calls)).toHaveLength(0);
     click('Continue');
 
     // 3. Folio AI, on a screen of its own.
-    await screen.findByRole('heading', { name: 'Meet Folio AI' });
+    await screen.findByRole('heading', { name: 'Meet Orbia AI' });
     expect(screen.getByText('Ask')).toBeTruthy();
     expect(screen.getByText('Agent')).toBeTruthy();
     expect(posts(calls)).toHaveLength(0);

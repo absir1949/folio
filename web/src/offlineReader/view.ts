@@ -78,7 +78,7 @@ function topBar(labels: Labels): HTMLElement {
   const brand = document.createElement('a');
   brand.className = 'brand';
   brand.href = '/';
-  brand.append(mark(), element('span', 'Folio'));
+  brand.append(mark(), element('span', 'Orbia'));
   const pill = element('span', labels.pill);
   pill.className = 'pill';
   pill.title = labels.offline;

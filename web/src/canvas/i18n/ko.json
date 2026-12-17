@@ -1,6 +1,6 @@
 {
   "loading": "캔버스 불러오는 중…",
-  "readOnlyNote": "Obsidian 캔버스를 원본 그대로 읽기 전용으로 표시합니다. Folio는 파일을 변경하지 않습니다.",
+  "readOnlyNote": "Obsidian 캔버스를 원본 그대로 읽기 전용으로 표시합니다. Orbia는 파일을 변경하지 않습니다.",
   "errorTitle": "이 캔버스를 열 수 없습니다",
   "errorHint": "파일은 그대로 유지됩니다. Obsidian에서 열거나 Git에서 파일을 수정하여 복구해 주세요.",
   "warningsTitle": "이 캔버스의 일부 요소를 건너뛰었습니다({{count}}개)",
@@ -10,7 +10,7 @@
     "zoomIn": "확대",
     "zoomOut": "축소",
     "zoomReset": "100%로 보기",
-    "convert": "Folio 화이트보드로 변환"
+    "convert": "Orbia 화이트보드로 변환"
   },
   "card": {
     "noAccess": "접근 권한 없음",
@@ -32,7 +32,7 @@
     }
   },
   "convert": {
-    "title": "Folio 화이트보드로 변환",
+    "title": "Orbia 화이트보드로 변환",
     "intro": "이 캔버스에서 새 화이트보드를 만듭니다. 캔버스 자체는 그대로 유지됩니다.",
     "name": "화이트보드 이름",
     "location": "폴더",

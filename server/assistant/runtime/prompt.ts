@@ -50,7 +50,7 @@ export function buildAssistantPromptParts(workspace: PromptWorkspace, runMode: A
     '- `folio-mcp` — the list of tools and the rules for writing (read before the first change to data);',
     '- `folio-content` — the syntax of Folio pages (before creating or editing markdown);',
     '- `folio-boards` — the `sketch` DSL for whiteboards (before create_board/update_board);',
-    '- `folio-tables` — data tables: rows, columns, views (before folio_table_*);',
+    '- `folio-tables` — data tables: rows, columns, views (before orbia_table_*);',
     '- `folio-forms` — forms and the table their answers go to (before create_form/update_form);',
     '- `folio-bases` — bases, saved queries over pages: YAML syntax and an example (before save_base);',
     '- `folio-artifacts` — interactive pages: dashboards, calculators, filterable reports (before publish_artifact).',

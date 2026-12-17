@@ -5,11 +5,11 @@
  */
 import type { ChatCard, ChatCardResult } from './card.js';
 
-export const OPEN_IN_FOLIO = 'Open in Folio';
-export const CONNECT_FOLIO = 'Connect Folio';
-export const NOACCESS_TITLE = 'Folio page';
-export const NOACCESS_TEXT = 'No preview: the page is not available to the person who shared the link. Open it in Folio to sign in or request access.';
-export const SIGNIN_TEXT = 'Connect your Folio account to see previews of Folio links you share.';
+export const OPEN_IN_FOLIO = 'Open in Orbia';
+export const CONNECT_FOLIO = 'Connect Orbia';
+export const NOACCESS_TITLE = 'Orbia page';
+export const NOACCESS_TEXT = 'No preview: the page is not available to the person who shared the link. Open it in Orbia to sign in or request access.';
+export const SIGNIN_TEXT = 'Connect your Orbia account to see previews of Orbia links you share.';
 export const RESTRICTED_NOTE = '🔒 Restricted page: content is not shown in chat.';
 
 export function breadcrumbLine(card: ChatCard): string {
@@ -28,16 +28,16 @@ export function kindLine(card: ChatCard): string | undefined {
     case 'form':
       return card.form ? `Form · ${card.form.fields} ${card.form.fields === 1 ? 'field' : 'fields'}` : 'Form';
     case 'board':
-      return 'Whiteboard: open it in Folio to see the drawing.';
+      return 'Whiteboard: open it in Orbia to see the drawing.';
     case 'canvas':
-      return 'Obsidian canvas: open it in Folio to see it.';
+      return 'Obsidian canvas: open it in Orbia to see it.';
     case 'pdf':
     case 'office':
       return card.file ? `${card.file} file` : 'File';
     case 'base':
-      return 'Base: a view over pages — open it in Folio.';
+      return 'Base: a view over pages — open it in Orbia.';
     case 'artifact':
-      return 'Interactive artifact: open it in Folio to use it.';
+      return 'Interactive artifact: open it in Orbia to use it.';
     case 'space':
       return 'Space';
     default:
